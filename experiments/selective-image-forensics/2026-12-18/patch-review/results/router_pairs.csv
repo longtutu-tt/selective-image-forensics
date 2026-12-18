@@ -1,0 +1,7 @@
+detector,head,better,worse,median
+bfree,recal,4,9,0.0
+bfree,patch,24,5,9.0
+bfree,direct,26,3,10.0
+drct,recal,4,26,-23.5
+drct,patch,9,21,-11.5
+drct,direct,10,20,-21.5

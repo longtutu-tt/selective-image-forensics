@@ -1,0 +1,13 @@
+detector,reference,set,n,sent,original_errors,new_errors,fixed,broken,net
+bfree,pooled,imagenet_adm,1000,203,180,145,48,13,35
+bfree,pooled,socialrf,1000,262,152,164,47,59,-12
+bfree,pooled,whichface,998,274,400,236,173,9,164
+bfree,exclude,imagenet_adm,1000,201,180,158,34,12,22
+bfree,exclude,socialrf,1000,277,152,182,47,77,-30
+bfree,exclude,whichface,998,295,400,329,74,3,71
+drct,pooled,imagenet_adm,1000,232,468,420,54,6,48
+drct,pooled,socialrf,1000,329,315,271,77,33,44
+drct,pooled,whichface,998,81,487,439,50,2,48
+drct,exclude,imagenet_adm,1000,240,468,488,35,55,-20
+drct,exclude,socialrf,1000,397,315,303,110,98,12
+drct,exclude,whichface,998,51,487,458,36,7,29

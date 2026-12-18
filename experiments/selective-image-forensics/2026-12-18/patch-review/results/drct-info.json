@@ -1,0 +1,19 @@
+{
+  "sha256": "d3de0fe494bf345cb165334741cc2bc18bed62c3b858bc090ee406bd41d13861",
+  "versions": [
+    "2.9.1+cu128",
+    "0.24.1+cu128",
+    "1.0.22"
+  ],
+  "gpu": "NVIDIA GeForce RTX 5060 Laptop GPU",
+  "check_n": 16,
+  "max_difference": 0.0,
+  "n": 3498,
+  "new": 3498,
+  "center_ms_per_image_batch12_p50_p95": [
+    5.496441667977099,
+    5.89166666516879
+  ],
+  "gpu_peak_mib": 625.9,
+  "elapsed_s": 132.81308069999795
+}
