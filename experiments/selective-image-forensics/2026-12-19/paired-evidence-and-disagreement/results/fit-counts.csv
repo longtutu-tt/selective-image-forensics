@@ -1,0 +1,17 @@
+fit,det,default,challenger,n,disagree,win
+public256,drct,bfree,dda,256,23,3
+public256,drct,bfree,resnetnd,256,52,16
+public256,bfree,dda,drct,256,22,5
+public256,bfree,dda,resnetnd,256,30,4
+public256,resnetnd,bfree,dda,256,4,1
+public256,resnetnd,bfree,drct,256,6,0
+public256,dda,bfree,drct,256,33,2
+public256,dda,bfree,resnetnd,256,45,7
+mixed256,drct,bfree,dda,256,20,5
+mixed256,drct,bfree,resnetnd,256,57,22
+mixed256,bfree,dda,drct,256,19,3
+mixed256,bfree,dda,resnetnd,256,23,3
+mixed256,resnetnd,bfree,dda,256,3,0
+mixed256,resnetnd,bfree,drct,256,8,0
+mixed256,dda,bfree,drct,256,26,2
+mixed256,dda,bfree,resnetnd,256,39,5

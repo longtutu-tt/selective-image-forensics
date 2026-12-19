@@ -1,0 +1,32 @@
+[
+  {
+    "path": "DDA-COCO.zip",
+    "bytes": 4301452066,
+    "sha256": "8cd600779aaecef21605b07bff9ab3963a7fb9b9614a3d9a0588cd4a5e099c24"
+  },
+  {
+    "path": "data/dev-00000-of-00004-f147d414270a90e1.parquet",
+    "bytes": 386604794,
+    "sha256": "db6789cd858412dec664f9834a6309e9f998bcc827ac70d3f78252da10be4f97"
+  },
+  {
+    "path": "data/dev-00001-of-00004-8ef3de1dc8cb8a6a.parquet",
+    "bytes": 380080721,
+    "sha256": "b24b742434693a74e9d850e43e09898ce82287cbb85fb363eb64433f4a90bff5"
+  },
+  {
+    "path": "data/dev-00002-of-00004-54c4d7b0a9e49db5.parquet",
+    "bytes": 374144282,
+    "sha256": "1cd48ed4cedcf31f66b891ea3fa16ae843b611a7d11655c2a3ca98bdee6687fc"
+  },
+  {
+    "path": "data/dev-00003-of-00004-384b81a61c93b7e3.parquet",
+    "bytes": 380369696,
+    "sha256": "87c6316cf2ef36b157954d4a3df1efcb8f3b6f7e8872101a769919d8ad088bbf"
+  },
+  {
+    "path": "val2017.zip",
+    "bytes": 815585330,
+    "sha256": "4f7e2ccb2866ec5041993c9cf2a952bbed69647b115d0f74da7ce8f4bef82f05"
+  }
+]
