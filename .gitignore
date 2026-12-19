@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+.venv/
+.env*
+*.rgb
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+*.parquet
+*.partial
+raw-data/
