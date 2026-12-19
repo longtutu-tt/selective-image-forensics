@@ -1,0 +1,38 @@
+{
+  "32": {
+    "drct": "bfree",
+    "bfree": "dda",
+    "resnetnd": "bfree",
+    "dda": "bfree"
+  },
+  "64": {
+    "drct": "bfree",
+    "bfree": "dda",
+    "resnetnd": "bfree",
+    "dda": "bfree"
+  },
+  "128": {
+    "drct": "bfree",
+    "bfree": "dda",
+    "resnetnd": "bfree",
+    "dda": "bfree"
+  },
+  "256": {
+    "drct": "bfree",
+    "bfree": "dda",
+    "resnetnd": "bfree",
+    "dda": "bfree"
+  },
+  "strong": {
+    "drct": "bfree",
+    "bfree": "dda",
+    "resnetnd": "bfree",
+    "dda": "bfree"
+  },
+  "512": {
+    "drct": "bfree",
+    "bfree": "dda",
+    "resnetnd": "bfree",
+    "dda": "bfree"
+  }
+}

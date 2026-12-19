@@ -1,0 +1,13 @@
+omitted,det,peer,strong,difference
+drct,bfree,dda,dda,0.0
+drct,resnetnd,bfree,bfree,0.0
+drct,dda,bfree,bfree,0.0
+bfree,drct,dda,dda,0.0
+bfree,resnetnd,dda,dda,0.0
+bfree,dda,resnetnd,resnetnd,0.0
+resnetnd,drct,bfree,bfree,0.0
+resnetnd,bfree,dda,dda,0.0
+resnetnd,dda,bfree,bfree,0.0
+dda,drct,bfree,bfree,0.0
+dda,bfree,resnetnd,resnetnd,0.0
+dda,resnetnd,bfree,bfree,0.0
