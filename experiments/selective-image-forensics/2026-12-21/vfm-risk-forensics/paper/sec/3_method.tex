@@ -66,7 +66,7 @@ selecting $(\lambda, \eta)$ by held-out pair MSE inside $\mathcal{D}_A$, anchori
 s_{\text{DiffCal}}(z) = \frac{z^\top w - p_\lambda(z)^\top \hat{o} - \mu_0}{\sigma_0}.
 \label{eq:diffcal_score}
 \end{equation}
-Global standardization preserves score ordering across VFMs while avoiding per-prototype variance division, which inflated right-tail FPR on sharp photos (\cref{sec:ablations}). Whenever Fold-A validation $R^2 < 0.55$, \diffcal automatically gates off compound prototypes and keeps only the $K_0 = 35$ lossless prototypes with $\Omega_\perp$ (zero Fold-B/test feedback). When composing with Image-Type/Content (\texttt{Diff3F}) or non-photographic assets (authentic screenshots), the same strictly $w$-orthogonal GDA subtracts $\max((\mu_t - \mu_{\text{photo}})^\top w, 0)$ and re-standardizes $(\mu_0, \sigma_0)$ on $\mathcal{D}_A$.
+Global standardization preserves ordering across VFMs without per-prototype variance division, which inflated sharp-photo FPR (\cref{sec:ablations}). Whenever Fold-A $R^2 < 0.55$, \diffcal gates off compound prototypes and keeps only the $K_0 = 35$ lossless prototypes with $\Omega_\perp$. For Image-Type/Content (\texttt{Diff3F}) or narrow non-photographic subtypes (e.g., mobile UI screenshots), the same $w$-orthogonal GDA subtracts $\max((\mu_t - \mu_{\text{photo}})^\top w, 0)$ gated by a zero-fake leave-one-out orthogonal cosine cap $g_{\text{sup}}(z) = \sigma(\kappa(u(z)^\top \mu_t^\perp - \tau_{\text{cos}}))$ ($u(z) = P_\perp z / \|P_\perp z\|_2$), preventing unbounded half-space bleed while preserving exact $w$-invariance.
 
 \subsection{Single-View Conformal Risk Control and Cascades}
 \label{sec:conformal_cascade}

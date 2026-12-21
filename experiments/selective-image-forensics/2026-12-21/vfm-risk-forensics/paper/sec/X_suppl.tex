@@ -277,6 +277,31 @@ Detector & Suite & AUROC & Native ($t=0$) & Pool@5\% & Grp@5\% & Pool@1\% & Exac
 }
 \end{table*}
 
+\begin{table*}[h]
+\centering
+\caption{External smartphone screenshot audit (48 independent authentic mobile UI screenshots: 44 PNG, 4 JPEG, zero benchmark overlap) comparing photo-only \diffcalgrp (\texttt{Base}), unbounded 2-class $w$-orthogonal GDA (\texttt{GDA}), and support-gated localized $w$-orthogonal calibration (\texttt{LocOrth}, zero-fake leave-one-out cosine cap, $w$-invariance error $< 10^{-16}$). Bottom rows confirm \texttt{LocOrth} preserves in-domain gains on +25 authentic \texttt{MLLMGenSet-Large Hybrid PNG} images (10 photo-disjoint splits).}
+\label{tab:suppl_ext_phone}
+\setlength{\tabcolsep}{3.5pt}
+\footnotesize
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llccccccc}
+\toprule
+Backbone & Mode & Unseen Phone FPR & \texttt{MLLM-Clean} TPR & \texttt{MLLM-Chain} TPR & \texttt{mllml\_cl} Str TPR & \texttt{mllml\_ch} Str TPR & \texttt{CF-Max} & U1-B (+25 Hyb) AUC / T@5 / FPR \\
+\midrule
+\multirow{3}{*}{\texttt{PE-Core-bigG}}
+& \texttt{Base}    & 14.6\% & 77.0\% & 48.2\% & 38.2\% & 14.7\% & 5.0\% & 87.1 / 55.1 / 28.9\% \\
+& \texttt{GDA}     & \textbf{0.0\%}  & 62.6\% ($-14.4$) & 37.4\% ($-10.8$) & 16.3\% ($-21.9$) &  7.5\% ($-7.2$)  & 5.0\% & 94.2 / 76.8 / 1.0\% \\
+& \texttt{LocOrth} & \textbf{4.2\%}  & \textbf{77.0\% ($+0.0$)}  & \textbf{48.2\% ($+0.0$)}  & \textbf{36.9\% ($-1.3$)}  & \textbf{14.7\% ($+0.0$)}  & \textbf{5.0\%} & \textbf{92.1 / 71.3 / 4.6\%} \\
+\midrule
+\multirow{3}{*}{\texttt{PE-Core-L}}
+& \texttt{Base}    & 25.0\% & 59.7\% & 12.2\% & 24.2\% &  3.3\% & 2.8\% & 80.8 / 44.4 / 22.3\% \\
+& \texttt{GDA}     & \textbf{2.1\%}  & 28.8\% ($-30.9$) &  7.2\% ($-5.0$)  &  2.9\% ($-21.3$) &  0.7\% ($-2.6$)  & 2.8\% & 89.8 / 66.9 / 1.0\% \\
+& \texttt{LocOrth} & \textbf{2.1\%}  & \textbf{56.1\% ($-3.6$)}  & \textbf{12.2\% ($+0.0$)}  & \textbf{20.3\% ($-3.9$)}  & \textbf{2.9\% ($-0.4$)}  & \textbf{2.8\%} & \textbf{87.3 / 61.4 / 3.5\%} \\
+\bottomrule
+\end{tabular}%
+}
+\end{table*}
+
 \section{Proof Details for Theorem~\ref{thm:conformal}}
 \label{sec:suppl_proof}
 Condition on $\mathcal{D}_A$, which fixes the deterministic scoring map $S(\cdot) \in \{s_{\text{DiffCal}}, S_{\text{casc}}\}$. Because each unique photo in $\mathcal{D}_B = \{X_1, \dots, X_{n_B}\}$ is drawn independently from $P_0^{\mathcal{D}_B}$ and contributes strictly one independently sampled benign view, the random variables $U_i = S(X_i)$ ($i=1,\dots,n_B$) and $U_{n_B+1} = S(X_{\text{test}})$ are i.i.d.\ and hence exchangeable under $P_0^{\text{test}} = P_0^{\mathcal{D}_B}$. By the standard rank argument of Split Conformal Prediction~\cite{vovk2005conformal,lei2018splitconformal}, the empirical quantile $\hat{\tau}_\alpha = U_{(\lceil (1-\alpha)(n_B+1)\rceil)}$ satisfies $\mathbb{P}(U_{n_B+1} > \hat{\tau}_\alpha \mid \mathcal{D}_A) \le \alpha$, with lower bound $\alpha - 1/(n_B+1)$ when the score law is continuous. Under distribution shift $P_0^{\text{test}} \neq P_0^{\mathcal{D}_B}$, for the measurable event $E = \{s > \hat{\tau}_\alpha\}$, $|\mathbb{P}_{P_0^{\text{test}}}(E) - \mathbb{P}_{P_0^{\mathcal{D}_B}}(E)| \le \TV(\mathcal{L}(S \mid P_0^{\text{test}}), \mathcal{L}(S \mid P_0^{\mathcal{D}_B}))$, giving part (2). For any mixture $P_0^{\text{test}} = \sum_{g \in \mathcal{G}} \omega_g P_0^{(g)}$, monotonicity of the survival function and $\hat{\tau}_\alpha^{\text{grp}} = \max_g \hat{\tau}_\alpha^{(g)} \ge \hat{\tau}_\alpha^{(g)}$ yield
