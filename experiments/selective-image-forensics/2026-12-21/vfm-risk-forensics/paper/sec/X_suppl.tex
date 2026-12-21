@@ -1,5 +1,9 @@
 \clearpage
 \setcounter{page}{1}
+\setcounter{figure}{0}
+\setcounter{table}{0}
+\renewcommand{\thefigure}{S\arabic{figure}}
+\renewcommand{\thetable}{S\arabic{table}}
 \maketitlesupplementary
 
 \section{Implementation and Degradation Specifications}
@@ -19,15 +23,29 @@ The held-out evaluation chain (\texttt{WildFake-Chain}, \texttt{MLLMGenSet-Chain
 
 \begin{figure*}[t]
   \centering
+  \includegraphics[width=\textwidth]{figures/fig4_pebigg_flagship.pdf}
+  \caption{Flagship \texttt{PE-Core-bigG-14-448} under strict LOSO single-view Split Conformal calibration ($\alpha = 5\%$). (a) Deployed TPR across the seven core evaluation suites. (b) Non-edited real counterfactual FPR: raw scores reach $27.8\%$ on \texttt{WebP50} and \saysee reaches $7.5\%$ on unseen bicubic rescaling, whereas \diffcalgrp ($5.0\%$) and \texttt{Diff3F-Grp} ($4.2\%$) satisfy $\le 5.0\%$ on all four counterfactuals.}
+  \label{fig:suppl_pebigg}
+\end{figure*}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig2_mllm_large_confound_free.pdf}
+  \caption{Confound-free evaluation on \texttt{MLLMGenSet-Large} ($n=2{,}000$, resolution-matched \texttt{Matched-768}, $451$ native real PNGs) under \diffcal. (a) AUROC across all samples, codec- and category-matched \texttt{Hybrid PNG-ONLY}, natural photography (\texttt{Texture}), and documents/receipts (\texttt{Structure}). (b) Strictly matched $5.0\%$ FPR TPR (\texttt{T@5}): zero-shot VLM directions outperform supervised probes by $1.71\times$ within identical \texttt{SigLIP2} features and $3.29\times$ between \texttt{PE-Core-L} and \texttt{DINOv3-L}.}
+  \label{fig:suppl_mllm}
+\end{figure*}
+
+\begin{figure*}[t]
+  \centering
   \includegraphics[width=\textwidth]{figures/fig1_diffcal_and_cov_ablation.pdf}
-  \caption{Supplementary Figure S1: Counterfactual FPR suppression on \texttt{PE-Core-L-14-336} and strictly single-variable, zero-LOSO-leakage semantic covariance ablation holding paired transitions, compound prototypes, and single-view Fold-B calibration identical.}
+  \caption{Counterfactual FPR suppression on \texttt{PE-Core-L-14-336} and strictly single-variable, zero-LOSO-leakage semantic covariance ablation holding paired transitions, compound prototypes, and single-view Fold-B calibration identical.}
   \label{fig:suppl_cov}
 \end{figure*}
 
 \begin{figure*}[t]
   \centering
   \includegraphics[width=\textwidth]{figures/fig5_fast_to_flagship_cascade.pdf}
-  \caption{Supplementary Figure S2: Per-suite breakdown and latency-versus-TPR Pareto frontier of the strictly zero-fake Fast-to-Flagship Split-Conformal cascade (\texttt{PE-Core-L} $101.8$\,ms $\to$ \texttt{PE-Core-bigG-14-448} $1{,}001.4$\,ms, photo-disjoint single-view Fold B, $\alpha = 5\%$).}
+  \caption{Per-suite breakdown and latency-versus-TPR Pareto frontier of the strictly zero-fake Fast-to-Flagship Split-Conformal cascade (\texttt{PE-Core-L} $101.8$\,ms $\to$ \texttt{PE-Core-bigG-14-448} $1{,}001.4$\,ms, photo-disjoint single-view Fold B, $\alpha = 5\%$).}
   \label{fig:suppl_cascade}
 \end{figure*}
 
@@ -38,8 +56,9 @@ The held-out evaluation chain (\texttt{WildFake-Chain}, \texttt{MLLMGenSet-Chain
 \centering
 \caption{Flagship \texttt{PE-Core-bigG-14-448} at strict extreme-tail target $\alpha = 1.0\%$ ($n_B = 550$ unique photos). Entries show FPR / TPR (\%) on binary suites and FPR (\%) on counterfactuals.}
 \label{tab:suppl_a1}
-\setlength{\tabcolsep}{4pt}
+\setlength{\tabcolsep}{3.5pt}
 \footnotesize
+\resizebox{\columnwidth}{!}{%
 \begin{tabular}{lcccc}
 \toprule
 Suite & Raw & \saysee-1F & \diffcal (Pool) & \diffcalgrp \\
@@ -57,7 +76,8 @@ Suite & Raw & \saysee-1F & \diffcal (Pool) & \diffcalgrp \\
 \texttt{CF-Triple-Repost} & 1.0 & 0.0 & 0.0 & \textbf{0.0} \\
 \texttt{CF-WebP50}        & 3.8 & 0.0 & 0.0 & \textbf{0.0} \\
 \bottomrule
-\end{tabular}
+\end{tabular}%
+}
 \end{table}
 
 \begin{table}[h]
@@ -66,6 +86,7 @@ Suite & Raw & \saysee-1F & \diffcal (Pool) & \diffcalgrp \\
 \label{tab:suppl_siglip_gate}
 \setlength{\tabcolsep}{2.5pt}
 \footnotesize
+\resizebox{\columnwidth}{!}{%
 \begin{tabular}{lcccc}
 \toprule
 Suite & \saysee-Grp & Ungated $K=65$ & Gated $K=35$ & $\Delta$ vs. SeeGrp [CI] \\
@@ -86,15 +107,17 @@ Suite & \saysee-Grp & Ungated $K=65$ & Gated $K=35$ & $\Delta$ vs. SeeGrp [CI] \
 \texttt{CF-Repost}   & 3.2 & 7.2 & \textbf{3.5} & $+0.2\,[-1.3,\,+1.7]$ \\
 \texttt{CF-WebP50}   & 1.2 & 4.0 & \textbf{1.0} & $-0.3\,[-0.8,\,+0.0]$ \\
 \bottomrule
-\end{tabular}
+\end{tabular}%
+}
 \end{table}
 
 \begin{table}[h]
 \centering
 \caption{Complete FPR-aligned selective abstention comparison (\texttt{Margin} vs. supervised \reside, $\alpha = 5\%$) reporting AURC and 1,000-bootstrap 95\% CI of $\Delta\mathrm{AURC} = \mathrm{AURC}_{\text{Margin}} - \mathrm{AURC}_{\text{ReSIDe}}$ (negative favors zero-fake \texttt{Margin}). Asterisk denotes \reside's training family.}
 \label{tab:suppl_reside}
-\setlength{\tabcolsep}{3.0pt}
+\setlength{\tabcolsep}{2.8pt}
 \footnotesize
+\resizebox{\columnwidth}{!}{%
 \begin{tabular}{llccc}
 \toprule
 Backbone & Suite & Margin & \reside & $\Delta\mathrm{AURC}$ [95\% CI] \\
@@ -117,15 +140,17 @@ Backbone & Suite & Margin & \reside & $\Delta\mathrm{AURC}$ [95\% CI] \\
 & \texttt{MLLM-Clean} & \textbf{0.1761} & 0.1793 & $-0.0032\,[-0.0098,\,+0.0041]$ \\
 & \texttt{MLLM-Chain} & 0.2544 & \textbf{0.2525} & $+0.0020\,[-0.0084,\,+0.0125]$ \\
 \bottomrule
-\end{tabular}
+\end{tabular}%
+}
 \end{table}
 
 \begin{table}[h]
 \centering
 \caption{Flagship orthogonal peer cascade (\texttt{PE-Core-bigG-14-448} $1{,}001.4$\,ms $\to$ \texttt{DINOv3-L-Full} $42.6$\,ms, $T_{\text{LSE}}$, photo-disjoint Fold-A/B, \diffcalgrp $\alpha=5\%$).}
 \label{tab:suppl_orth_flagship}
-\setlength{\tabcolsep}{3.5pt}
+\setlength{\tabcolsep}{3.0pt}
 \footnotesize
+\resizebox{\columnwidth}{!}{%
 \begin{tabular}{lcccc}
 \toprule
 Suite & \texttt{bigG} Only & \texttt{DINOv3} & \texttt{LSE-Full} & \texttt{Casc$\sim$10\%} (Call) \\
@@ -138,15 +163,17 @@ Suite & \texttt{bigG} Only & \texttt{DINOv3} & \texttt{LSE-Full} & \texttt{Casc$
 \texttt{MLLM-Clean}    & 5.3 / 77.0 & 1.4 / 5.0  & 5.3 / 71.9 & 4.8 / 74.1 (10.7\%) \\
 \texttt{MLLM-Chain}    & 0.8 / 48.2 & 1.7 / 0.0  & 2.0 / 40.3 & 1.1 / 42.4 (11.7\%) \\
 \bottomrule
-\end{tabular}
+\end{tabular}%
+}
 \end{table}
 
 \begin{table}[h]
 \centering
 \caption{Zero-fake strictly $w$-orthogonal real-screenshot prototype calibration on \texttt{MLLMGenSet-Large} (10 photo-disjoint splits, held-out 900 All Reals / 349 Hybrid PNG Reals / 1,000 Fakes, $\alpha = 5\%$).}
 \label{tab:suppl_scr}
-\setlength{\tabcolsep}{2.5pt}
+\setlength{\tabcolsep}{2.4pt}
 \footnotesize
+\resizebox{\columnwidth}{!}{%
 \begin{tabular}{llccccc}
 \toprule
 Model & Setting & All AUC & All \texttt{T@5} & Hyb FPR & Tex TPR & CF-Max \\
@@ -167,15 +194,17 @@ Model & Setting & All AUC & All \texttt{T@5} & Hyb FPR & Tex TPR & CF-Max \\
 & 0 scr (Base) & 81.0 & 45.0 & 21.9 & 60.2 & 2.8 \\
 & +25 Real Scr & \textbf{89.9} & \textbf{67.0} & \textbf{0.7} & 60.1 & 2.8 \\
 \bottomrule
-\end{tabular}
+\end{tabular}%
+}
 \end{table}
 
 \begin{table}[h]
 \centering
 \caption{Hyperparameter sensitivity on flagship \texttt{PE-Core-bigG-14-448} and \texttt{PE-Core-L-14-336} (\diffcalgrp, $\alpha = 5\%$, exact Fold-A/B parity). Default setting is $\alpha_{\text{cov}} = 0.50$, $K_c = 45$.}
 \label{tab:suppl_sens}
-\setlength{\tabcolsep}{2.5pt}
+\setlength{\tabcolsep}{2.4pt}
 \footnotesize
+\resizebox{\columnwidth}{!}{%
 \begin{tabular}{llccccc}
 \toprule
 Backbone & Setting & $R^2$ & CF-Max & \texttt{OF-Red} AUC & \texttt{MLLM-Cl} T & \texttt{WF-Ch} T \\
@@ -201,8 +230,52 @@ Backbone & Setting & $R^2$ & CF-Max & \texttt{OF-Red} AUC & \texttt{MLLM-Cl} T &
 & \textbf{45 ($K=69$)} & 0.610 & 2.8 & \textbf{55.3} & \textbf{59.7} & \textbf{86.8} \\
 & 60 ($K=66$) & 0.597 & 2.5 & 55.1 & 56.1 & 86.6 \\
 \bottomrule
-\end{tabular}
+\end{tabular}%
+}
 \end{table}
+
+\begin{table*}[h]
+\centering
+\caption{Complete 11-suite and 4-counterfactual evaluation of external end-to-end supervised SOTA detectors \texttt{B-Free} (CVPR'25, $88.9$\,ms/img) and \texttt{DDA} (NeurIPS'25, $41.7$\,ms/img) on pixel-identical views under native $t=0$ thresholding and our exact single-view Fold-B Split Conformal protocol ($n_B = 1{,}300$). Entries show AUROC, FPR/TPR (\%), exact matched-$5\%$ FPR TPR (\texttt{T@5}), and low-prevalence precision $\mathrm{PPV}(\pi=5\%)$ under \texttt{Grp@5\%}.}
+\label{tab:suppl_sota_e2e}
+\setlength{\tabcolsep}{3.5pt}
+\footnotesize
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llccccccc}
+\toprule
+Detector & Suite & AUROC & Native ($t=0$) & Pool@5\% & Grp@5\% & Pool@1\% & Exact \texttt{T@5} & Grp $\mathrm{PPV}(5\%)$ \\
+\midrule
+\multirow{12}{*}{\texttt{B-Free} (CVPR'25)}
+& \texttt{WildFake-Clean}   & 77.0 & 12.2 / 57.6 &  8.6 / 50.8 & 2.6 / 35.4 & 0.8 / 26.6 & 45.0 & 41.7 \\
+& \texttt{WildFake-Chain}   & 73.7 & 22.6 / 61.0 & 15.0 / 53.6 & 5.8 / 39.0 & 2.2 / 28.0 & 36.2 & 26.1 \\
+& \texttt{AI-vs-Real}       & 45.5 & 17.2 / 19.0 & 11.8 / 14.0 & 7.8 / 10.2 & 5.0 /  7.5 &  7.8 &  6.5 \\
+& \texttt{OpenFake-Core}    & 72.9 &  6.5 / 44.2 &  3.2 / 36.5 & 1.0 / 29.8 & 0.2 / 24.0 & 43.2 & 61.0 \\
+& \texttt{OpenFake-Reddit}  & 83.4 & 15.0 / 66.2 &  6.5 / 53.0 & 1.2 / 40.5 & 1.0 / 24.0 & 50.0 & 63.0 \\
+& \texttt{OF-Red-Cap1024}   & 88.0 &  7.2 / 62.5 &  2.8 / 50.2 & 1.5 / 38.5 & 0.8 / 23.2 & 57.8 & 57.5 \\
+& \texttt{MLLMGenSet-Clean} & 78.2 & 16.0 / 61.2 &  8.7 / 48.9 & 5.3 / 36.0 & 2.0 / 20.9 & 36.0 & 26.2 \\
+& \texttt{MLLMGenSet-Chain} & 74.3 & 20.7 / 58.3 & 10.4 / 48.9 & 7.0 / 31.7 & 2.0 / 10.8 & 29.5 & 19.2 \\
+& \texttt{mllml\_clean}     & 67.0 & 17.2 / 48.4 & 10.3 / 37.5 & 5.7 / 23.9 & 2.8 / 11.4 & 21.6 & 18.1 \\
+& \texttt{mllml\_matched768}& 54.1 & 12.6 / 33.7 &  6.2 / 24.1 & 3.1 / 13.9 & 0.7 /  4.9 & 19.3 & 19.1 \\
+& \texttt{mllml\_chain}     & 55.8 & 27.0 / 40.7 & 13.4 / 26.6 & 7.0 / 11.5 & 2.8 /  3.7 &  8.6 &  8.0 \\
+& \texttt{CF-Orig / Resc / Rep / W50} & --- & 1.0 / 0.8 / 4.5 / 4.0 & 0.5 / 0.0 / 3.0 / 2.2 & 0.2 / 0.0 / 1.2 / 0.8 & 0.0 / 0.0 / 0.0 / 0.2 & --- & --- \\
+\midrule
+\multirow{12}{*}{\texttt{DDA} (NeurIPS'25)}
+& \texttt{WildFake-Clean}   & 85.1 & 13.4 / 70.4 &  7.2 / 60.4 & 1.8 / 37.8 & 0.6 / 26.0 & 51.6 & 52.5 \\
+& \texttt{WildFake-Chain}   & 80.0 & 38.4 / 79.8 & 21.6 / 67.8 & 6.6 / 45.8 & 4.6 / 31.6 & 33.8 & 26.8 \\
+& \texttt{AI-vs-Real}       & 53.8 & 19.2 / 29.2 &  8.2 / 21.0 & 3.8 / 14.0 & 0.8 /  9.0 & 15.8 & 16.4 \\
+& \texttt{OpenFake-Core}    & 75.8 &  8.0 / 42.8 &  3.8 / 35.2 & 2.8 / 30.0 & 1.8 / 23.2 & 38.2 & 36.5 \\
+& \texttt{OpenFake-Reddit}  & 83.1 & 12.0 / 58.2 &  6.2 / 43.5 & 4.5 / 35.2 & 2.5 / 24.2 & 37.0 & 29.2 \\
+& \texttt{OF-Red-Cap1024}   & 88.7 &  8.8 / 58.8 &  5.0 / 43.8 & 4.8 / 34.5 & 1.8 / 26.2 & 45.8 & 27.7 \\
+& \texttt{MLLMGenSet-Clean} & 92.7 &  6.2 / 71.2 &  2.8 / 56.8 & 1.4 / 47.5 & 0.8 / 32.4 & 68.3 & 64.1 \\
+& \texttt{MLLMGenSet-Chain} & 62.5 & 13.2 / 17.3 &  5.9 /  8.6 & 2.8 /  6.5 & 0.3 /  3.6 &  8.6 & 10.8 \\
+& \texttt{mllml\_clean}     & 92.1 &  7.3 / 75.8 &  2.4 / 59.9 & 0.9 / 48.7 & 0.4 / 36.7 & 70.4 & 74.0 \\
+& \texttt{mllml\_matched768}& 82.5 &  4.0 / 55.7 &  1.0 / 38.9 & 0.4 / 30.2 & 0.1 / 20.1 & 57.0 & 79.9 \\
+& \texttt{mllml\_chain}     & 51.1 & 11.4 / 11.7 &  3.7 /  4.3 & 2.2 /  3.3 & 0.4 /  1.7 &  5.4 &  7.3 \\
+& \texttt{CF-Orig / Resc / Rep / W50} & --- & 1.2 / 2.0 / 4.2 / 1.8 & 0.5 / 1.2 / 1.5 / 0.0 & 0.5 / 0.5 / 1.0 / 0.0 & 0.2 / 0.2 / 0.5 / 0.0 & --- & --- \\
+\bottomrule
+\end{tabular}%
+}
+\end{table*}
 
 \section{Proof Details for Theorem~\ref{thm:conformal}}
 \label{sec:suppl_proof}

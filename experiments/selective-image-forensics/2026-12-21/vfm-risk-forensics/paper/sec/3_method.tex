@@ -4,37 +4,36 @@
 \subsection{Problem Setup and Zero-Fake Assets}
 \label{sec:setup}
 
-Let $\phi: \mathcal{X} \to \mathbb{S}^{d-1}$ be a frozen VFM producing unit-normalized five-crop averaged image embeddings $z = \phi(x)$, and let $w \in \mathbb{S}^{d-1}$ ($\|w\|_2 = 1$) denote a fixed unit-norm authenticity scoring direction. In our experiments, $w$ is either constructed strictly from paired real-versus-synthetic text descriptions (\saysee)~\cite{xu2026saysee} with zero synthetic images, or taken as a frozen linear probe direction~\cite{zhou2026simplicity}. Incoming deployment traffic follows a low-prevalence mixture $P_{\text{test}} = (1 - \pi) P_0^{\text{test}} + \pi P_1^{\text{test}}$ with $\pi \in [0.5\%, 10\%]$, where $P_0^{\text{test}}$ reflects authentic images after unseen multi-step social-media propagation chains and $P_1^{\text{test}}$ is an unknown synthetic distribution.
-
-Our calibration and risk-control pipeline accesses only authentic images and zero generated images:
-\begin{enumerate}
-\item A paired single-step format grid $\{z_{m,k}\}_{m=1,k=1}^{M,K_0}$ built from $M=80$ authentic photographs across $K_0=35$ size-by-codec conditions (five short-side sizes $\times$ seven lossless/JPEG/WebP codecs, anchored at reference condition $k_0$: $1024$\,px lossless).
-\item A multi-source unlabeled real pool $\mathcal{D}_{\text{real}} = \bigcup_{g \in \mathcal{G}} \mathcal{D}_{\text{real}}^{(g)}$ strictly disjoint from evaluation sources under leave-one-source-out (LOSO) testing. We partition $\mathcal{D}_{\text{real}}$ at the unique-photo level (50\%/50\%) into a Fitting Fold $\mathcal{D}_A$ and a Calibration Fold $\mathcal{D}_B$. Every photo in $\mathcal{D}_A$ is augmented with two generic 1--4 step random benign propagation views (distinct from all evaluation chains and counterfactuals) to form paired transitions $(z_i^{\text{src}}, z_i^{\text{dst}})$. In $\mathcal{D}_B$, each unique photo contributes strictly one independently sampled benign view ($n_B = |\mathcal{D}_B|$ independent observations).
+Let $\phi: \mathcal{X} \to \mathbb{S}^{d-1}$ be a frozen VFM producing unit-normalized five-crop averaged embeddings $z = \phi(x)$, and let $w \in \mathbb{S}^{d-1}$ ($\|w\|_2 = 1$) be a fixed authenticity direction derived either strictly from paired real-vs.-synthetic text prompts (\saysee)~\cite{xu2026saysee} with zero synthetic images, or from a frozen linear probe~\cite{zhou2026simplicity}. Deployment traffic follows $P_{\text{test}} = (1 - \pi) P_0^{\text{test}} + \pi P_1^{\text{test}}$ with low synthetic prevalence $\pi \in [0.5\%, 10\%]$, where $P_0^{\text{test}}$ contains authentic photos after unseen multi-step social-media propagation chains. Our calibration and risk-control pipeline accesses strictly authentic images and zero generated images:
+\begin{enumerate}\setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}
+\item A single-step format grid $\{z_{m,k}\}_{m=1,k=1}^{M,K_0}$ of $M=80$ authentic photos across $K_0=35$ size-by-codec conditions (5 short sides $\times$ 7 lossless/JPEG/WebP codecs, reference $k_0$: $1024$\,px lossless).
+\item A multi-source unlabeled real pool $\mathcal{D}_{\text{real}} = \bigcup_{g \in \mathcal{G}} \mathcal{D}_{\text{real}}^{(g)}$, strictly source-disjoint from evaluation domains under leave-one-source-out (LOSO) testing, partitioned 50/50 at the unique-photo level into Fitting Fold $\mathcal{D}_A$ and Calibration Fold $\mathcal{D}_B$. Each Fold-A photo receives two generic 1--4 step benign propagation views (disjoint from test chains and counterfactuals) forming paired transitions $(z_i^{\text{src}}, z_i^{\text{dst}})$. Each Fold-B photo contributes strictly one independent benign view ($n_B = |\mathcal{D}_B|$).
 \end{enumerate}
-
-Given a target real-image false positive rate $\alpha \in \{1\%, 5\%\}$, our objective is to output $\hat{y}(x) \in \{0, 1, \bot\}$ (authentic, synthetic, or abstain/escalate) with finite-sample real-image FPR control, low-overhead calibration, and budgeted escalation.
+Given target real-image FPR $\alpha \in \{1\%, 5\%\}$, we output $\hat{y}(x) \in \{0, 1, \bot\}$ (authentic, synthetic, or abstain/escalate) with finite-sample FPR control and budgeted escalation.
 
 \subsection{Balanced-Covariance Differential Calibration (\diffcal)}
 \label{sec:diffcal}
 
-Prior single-step format calibration (\saysee)~\cite{xu2026saysee} infers condition posteriors using a non-orthogonal within-condition covariance $\hat{\Sigma}_f$ fit on a single narrow dataset (80 COCO photographs) and anchors offsets at a lossless reference. As demonstrated in \cref{sec:ablations}, this allows semantic and generator shifts along $w$ and along low-variance semantic directions to be misclassified as heavy compression, while leaving unseen compound degradations and pre-compressed web photos unmodeled. \diffcal resolves all three failures in three closed-form steps fit strictly on $\mathcal{D}_A$.
+Prior format calibration (\saysee)~\cite{xu2026saysee} fits a non-orthogonal within-condition covariance $\hat{\Sigma}_f$ on 80 single-source COCO photos and anchors offsets at a lossless origin, leaking semantic/generator shifts into format offsets and missing compound degradations. \diffcal resolves all three failures in closed form strictly on $\mathcal{D}_A$.
 
 \paragraph{Balanced 50/50 strictly $w$-orthogonal semantic precision.}
-Let $P_\perp = I - w w^\top$ project embeddings onto the subspace orthogonal to $w$. Using Ledoit--Wolf shrinkage~\cite{ledoit2004shrinkage}, we estimate the within-format covariance $\hat{\Sigma}_f$ from paired format-grid residuals $\{z_{m,k} - \mu_k\}$ and the multi-source clean semantic covariance $\hat{\Sigma}_{\text{sem}}$ from unique Fold-A authentic embeddings $\{z_i - \bar{z}_{\text{clean}}\}_{i \in \mathcal{D}_A}$:
+With $P_\perp = I - w w^\top$, we apply Ledoit--Wolf shrinkage~\cite{ledoit2004shrinkage} to format-grid residuals $\{z_{m,k} - \mu_k\}$ and multi-source unique Fold-A authentic embeddings $\{z_i - \bar{z}_{\text{clean}}\}_{i \in \mathcal{D}_A}$:
 \begin{align}
 \hat{\Sigma}_f &= P_\perp\,\LW\!\big(\{z_{m,k} - \mu_k\} P_\perp\big) P_\perp, \\
 \hat{\Sigma}_{\text{sem}} &= P_\perp\,\LW\!\big(\{z_i - \bar{z}_{\text{clean}}\}_{i \in \mathcal{D}_A} P_\perp\big) P_\perp.
 \end{align}
-Combining them with equal weight prevents the $80 \times 35 = 2{,}800$ single-source grid rows from dominating multi-source semantic diversity:
+Combining both with equal weight prevents the $80 \times 35$ single-source grid rows from dominating multi-source semantic variance ($\epsilon = 10^{-4}$):
 \begin{equation}
-\hat{\Sigma}_{\text{bal}} = P_\perp\!\left(\tfrac{1}{2}\hat{\Sigma}_f + \tfrac{1}{2}\hat{\Sigma}_{\text{sem}}\right)P_\perp, \quad
-\Omega_\perp = P_\perp (\hat{\Sigma}_{\text{bal}} + \epsilon I)^{-1} P_\perp,
+\begin{aligned}
+\hat{\Sigma}_{\text{bal}} &= P_\perp\!\left(\tfrac{1}{2}\hat{\Sigma}_f + \tfrac{1}{2}\hat{\Sigma}_{\text{sem}}\right)P_\perp, \\
+\Omega_\perp &= P_\perp (\hat{\Sigma}_{\text{bal}} + \epsilon I)^{-1} P_\perp.
+\end{aligned}
 \label{eq:omega_perp}
 \end{equation}
-with $\epsilon = 10^{-4}$. By construction, $\Omega_\perp w = 0$ identically (verified $< 10^{-6}$ numerically across all backbones).
+By construction, $\Omega_\perp w = 0$ identically (verified $< 10^{-6}$ across all backbones).
 
 \paragraph{Semantic-free paired-displacement compound prototypes.}
-For each paired compound transition $(z_i^{\text{clean}}, z_i^{\text{comp}})$ in $\mathcal{D}_A$, the displacement $\delta_i = z_i^{\text{comp}} - z_i^{\text{clean}}$ cancels scene semantics identically. We cluster whitened orthogonal displacements $\tilde{\delta}_i = (\delta_i P_\perp) \hat{\Sigma}_f^{-1/2}$ into $K_c \le 45$ mini-batch $k$-means clusters (retaining clusters with $\ge 8$ pairs), anchor each cluster mean at the lossless reference centroid $\mu_{K_0+c} = \bar{z}_{\text{ref}} + \bar{\delta}_c$, and concatenate them with the $K_0=35$ grid prototypes to form $\{\mu_k\}_{k=1}^{K_{\text{tot}}}$ with paired offset priors
+For each paired compound transition $(z_i^{\text{clean}}, z_i^{\text{comp}})$ in $\mathcal{D}_A$, the displacement $\delta_i = z_i^{\text{comp}} - z_i^{\text{clean}}$ cancels scene semantics. We cluster whitened orthogonal displacements $\tilde{\delta}_i = (\delta_i P_\perp) \hat{\Sigma}_f^{-1/2}$ into $K_c \le 45$ mini-batch $k$-means clusters (size $\ge 8$), anchor each cluster mean at the lossless centroid $\mu_{K_0+c} = \bar{z}_{\text{ref}} + \bar{\delta}_c$, and combine with the $K_0=35$ grid prototypes with priors
 \begin{equation}
 o_k^{\text{prior}} =
 \begin{cases}
@@ -42,88 +41,79 @@ o_k^{\text{prior}} =
 \bar{\delta}_{k-K_0}^\top w, & k > K_0.
 \end{cases}
 \end{equation}
-For any test embedding $z$, its $w$-invariant prototype posterior is
+Any test embedding $z$ then induces a strictly $w$-invariant prototype posterior:
 \begin{equation}
 p_\lambda(k \mid z) = \softmax_k\!\left(\lambda\!\left(\mu_k^\top \Omega_\perp z - \tfrac{1}{2}\mu_k^\top \Omega_\perp \mu_k\right)\right).
 \label{eq:posterior}
 \end{equation}
 
-\paragraph{Reference-invariant differential offset solver and global standardization.}
-Parameterizing the format bias field as the bounded convex combination $b(z) = p_\lambda(z)^\top o$, any authentic photo $z_{\text{src}}$ (even an already-compressed web image with unknown prior offset) and its degraded view $z_{\text{dst}} = T(x)$ satisfy
+\paragraph{Reference-invariant differential solver and automatic $R^2$ gate.}
+Modeling the format offset field as $b(z) = p_\lambda(z)^\top o$, any authentic photo $z_{\text{src}}$ (even pre-compressed on the web) and its benign transform $z_{\text{dst}} = T(x)$ satisfy
 \begin{equation}
 \big(p_\lambda(z_{\text{dst}}) - p_\lambda(z_{\text{src}})\big)^\top o = (z_{\text{dst}} - z_{\text{src}})^\top w,
 \label{eq:diff_eq}
 \end{equation}
-in which the unknown initial state of $z_{\text{src}}$ cancels identically. Stacking $\Delta P_i^\top = (p_\lambda(z_i^{\text{dst}}) - p_\lambda(z_i^{\text{src}}))^\top$ and $\Delta s_i = (z_i^{\text{dst}} - z_i^{\text{src}})^\top w$ across single-step grid pairs, clean-to-compound pairs, and compound-to-compound pairs in $\mathcal{D}_A$, we solve the prior-anchored ridge problem
+canceling the unknown prior state of $z_{\text{src}}$ identically. Stacking $\Delta P_i^\top = (p_\lambda(z_i^{\text{dst}}) - p_\lambda(z_i^{\text{src}}))^\top$ and $\Delta s_i = (z_i^{\text{dst}} - z_i^{\text{src}})^\top w$ across grid, clean-to-compound, and compound-to-compound pairs in $\mathcal{D}_A$, we solve the prior-anchored ridge objective
 \begin{equation}
-\hat{o} = o^{\text{prior}} + \left(\frac{1}{N_{\text{pair}}}\Delta P^\top \Delta P + \eta I\right)^{-1}\frac{1}{N_{\text{pair}}}\Delta P^\top\big(\Delta s - \Delta P\,o^{\text{prior}}\big),
+\begin{aligned}
+\hat{o} = o^{\text{prior}} &+ \left(\tfrac{1}{N_{\text{pair}}}\Delta P^\top \Delta P + \eta I\right)^{-1} \\
+&\quad \times \tfrac{1}{N_{\text{pair}}}\Delta P^\top\big(\Delta s - \Delta P\,o^{\text{prior}}\big),
+\end{aligned}
 \label{eq:ridge}
 \end{equation}
-choosing $(\lambda, \eta)$ by held-out pair MSE strictly inside $\mathcal{D}_A$, anchoring $\hat{o} \leftarrow \hat{o} - \bar{p}_{\text{ref}}^\top \hat{o}$, and standardizing globally using Fold-A residual mean $\mu_0$ and standard deviation $\sigma_0$:
+selecting $(\lambda, \eta)$ by held-out pair MSE inside $\mathcal{D}_A$, anchoring $\hat{o} \leftarrow \hat{o} - \bar{p}_{\text{ref}}^\top \hat{o}$, and globally standardizing with Fold-A residual mean $\mu_0$ and std $\sigma_0$:
 \begin{equation}
 s_{\text{DiffCal}}(z) = \frac{z^\top w - p_\lambda(z)^\top \hat{o} - \mu_0}{\sigma_0}.
 \label{eq:diffcal_score}
 \end{equation}
-Global affine standardization places all frozen backbones on a unified mean-0, unit-variance real-image scale while preserving exact score ordering; we explicitly omit per-prototype heteroscedastic denominator division ($\sqrt{p_\lambda(z)^\top \hat{v}}$), which amplified right-tail scores on sharp images in our ablations (\cref{sec:ablations}). To guard against compound-prototype overfitting on encoders whose features poorly capture compound propagation, we gate compound prototypes automatically on Fold $\mathcal{D}_A$: whenever held-out Fold-A differential validation $R^2 < 0.55$, \diffcal retains only the $K_0 = 35$ single-step lossless prototypes with balanced strictly $w$-orthogonal precision $\Omega_\perp$ (requiring zero Fold-B or test feedback). When composing with Image-Type and Content families (\texttt{DiffCal-3F}) or non-photographic assets (such as authentic webpage screenshots), the exact same strictly $w$-orthogonal GDA formulation subtracts the one-sided positive offset $\max((\mu_t - \mu_{\text{photo}})^\top w, 0)$ in identical unit-norm coordinates and re-computes $(\mu_0, \sigma_0)$ on $\mathcal{D}_A$.
+Global standardization preserves score ordering across VFMs while avoiding per-prototype variance division, which inflated right-tail FPR on sharp photos (\cref{sec:ablations}). Whenever Fold-A validation $R^2 < 0.55$, \diffcal automatically gates off compound prototypes and keeps only the $K_0 = 35$ lossless prototypes with $\Omega_\perp$ (zero Fold-B/test feedback). When composing with Image-Type/Content (\texttt{Diff3F}) or non-photographic assets (authentic screenshots), the same strictly $w$-orthogonal GDA subtracts $\max((\mu_t - \mu_{\text{photo}})^\top w, 0)$ and re-standardizes $(\mu_0, \sigma_0)$ on $\mathcal{D}_A$.
 
 \subsection{Single-View Conformal Risk Control and Cascades}
 \label{sec:conformal_cascade}
 
-All parameters of $s_{\text{DiffCal}}$ are frozen after fitting on $\mathcal{D}_A$. On the photo-disjoint single-view Calibration Fold $\mathcal{D}_B = \{X_1, \dots, X_{n_B}\}$, we compute the pooled Split Conformal threshold~\cite{vovk2005conformal,lei2018splitconformal}
-\begin{equation}
-\hat{\tau}_\alpha = \Quantile_{\lceil (1-\alpha)(n_B + 1)\rceil / n_B}\!\big(\{s_{\text{DiffCal}}(\phi(X_i))\}_{i=1}^{n_B}\big).
-\label{eq:tau_pool}
-\end{equation}
-Because authentic web photography exhibits inter-source mean shift across domains $g \in \mathcal{G}$, our default operational layer at $\alpha = 5\%$ is Group-Conditional (worst-source) Split Conformal (\diffcalgrp):
-\begin{equation}
-\hat{\tau}_\alpha^{\text{grp}} = \max_{g \in \mathcal{G}}\;\Quantile_{\lceil (1-\alpha)(n_{B,g} + 1)\rceil / n_{B,g}}\!\big(\{s_{\text{DiffCal}}(\phi(X_i))\}_{i \in \mathcal{D}_B^{(g)}}\big).
-\label{eq:tau_grp}
-\end{equation}
-At extreme tails ($\alpha = 1\%$) when per-source $n_{B,g}$ is small ($n_{B,g} \le 300$), taking the maximum 99th percentile across groups can be sensitive to single-source outliers, so pooled $\hat{\tau}_\alpha$ provides a better operating tradeoff.
+With $s_{\text{DiffCal}}$ frozen after $\mathcal{D}_A$, we compute pooled Split Conformal~\cite{vovk2005conformal,lei2018splitconformal} and Group-Conditional (worst-source, \diffcalgrp) thresholds on single-view photo-disjoint Fold $\mathcal{D}_B = \{X_1, \dots, X_{n_B}\}$:
+\begin{align}
+\hat{\tau}_\alpha &= \Quantile_{\lceil (1-\alpha)(n_B + 1)\rceil / n_B}\!\big(\{s_{\text{DiffCal}}(\phi(X_i))\}_{i=1}^{n_B}\big), \label{eq:tau_pool} \\
+\hat{\tau}_\alpha^{\text{grp}} &= \max_{g \in \mathcal{G}}\;\Quantile_{\lceil (1-\alpha)(n_{B,g} + 1)\rceil / n_{B,g}} \nonumber \\
+&\qquad\qquad \big(\{s_{\text{DiffCal}}(\phi(X_i))\}_{i \in \mathcal{D}_B^{(g)}}\big). \label{eq:tau_grp}
+\end{align}
+We default to \diffcalgrp at $\alpha = 5\%$ to absorb inter-source mean shift; at extreme tails ($\alpha = 1\%$) with small per-source folds ($n_{B,g} \le 300$), pooled $\hat{\tau}_\alpha$ avoids single-source outlier conservatism.
 
-\paragraph{Zero-fake selective abstention.}
-Given $\hat{\tau}_\alpha$, the threshold-aligned decision margin $m(x) = |s_{\text{DiffCal}}(\phi(x)) - \hat{\tau}_\alpha| / \hat{\sigma}_{B,m}$ ranks prediction reliability using zero fake labels and zero extra forward passes.
-
-\paragraph{Budgeted two-stage Split-Conformal cascades.}
-Given two frozen VFMs $(\phi_1, \phi_2)$ with Fold-A standardized scores $z_1(x)$ and $z_2(x)$ and fixed Fold-A escalation gates $q_{\text{lo}} < q_{\text{hi}}$ (zero Fold-B tuning), define the deterministic cascade score
+\paragraph{Zero-fake selective abstention and budgeted cascades.}
+Given $\hat{\tau}_\alpha$, the threshold-aligned margin $m(x) = |s_{\text{DiffCal}}(\phi(x)) - \hat{\tau}_\alpha| / \hat{\sigma}_{B,m}$ ranks reliability with zero fake labels and zero extra forward passes. For budgeted cascades across two frozen VFMs $(\phi_1, \phi_2)$ with Fold-A standardized scores $(z_1, z_2)$ and fixed Fold-A escalation gates $q_{\text{lo}} < q_{\text{hi}}$, we define
 \begin{equation}
 S_{\text{casc}}(x) =
 \begin{cases}
-100 + z_1(x), & z_1(x) > q_{\text{hi}} \;\; (\text{Stage 1 fake}), \\
--100 + z_1(x), & z_1(x) < q_{\text{lo}} \;\; (\text{Stage 1 real}), \\
-T_{\text{esc}}(z_1(x), z_2(x)), & q_{\text{lo}} \le z_1(x) \le q_{\text{hi}} \;\; (\text{escalate}).
+100 + z_1(x), & z_1(x) > q_{\text{hi}} \;\; (\text{fake}), \\
+-100 + z_1(x), & z_1(x) < q_{\text{lo}} \;\; (\text{real}), \\
+T_{\text{esc}}(z_1(x), z_2(x)), & q_{\text{lo}} \le z_1(x) \le q_{\text{hi}} \;\; (\text{esc.}).
 \end{cases}
 \label{eq:cascade}
 \end{equation}
-We match $T_{\text{esc}}$ to the backbone pairing. For a strictly zero-fake fast-to-flagship cascade (\texttt{PE-Core-L} $\to$ \texttt{PE-Core-bigG-14-448}) within the same VLM family, the flagship model strictly dominates on hard samples, so we use direct Stage-2 handoff $T_{\text{esc}}(z_1, z_2) = z_2$. For cross-family orthogonal peers (a zero-shot VLM escalating to a supervised probe that may be blind to unseen 2026 MLLMs), we use asymmetric log-sum-exp consensus $T_{\text{esc}}(z_1, z_2) = \frac{1}{\gamma}\log\!\big(\frac{1}{2}(e^{\gamma z_1} + e^{\gamma z_2})\big)$ ($\gamma = 2.0$), preventing a blind peer from vetoing a confident Stage-1 detection. Both models are fitted strictly on identical Fold-A photo IDs and calibrated jointly via \cref{eq:tau_pool,eq:tau_grp} on the exact same single-view Fold $\mathcal{D}_B$.
+For fast-to-flagship cascades (\texttt{PE-Core-L} $\to$ \texttt{PE-Core-bigG}), we use direct handoff $T_{\text{esc}} = z_2$. For cross-family orthogonal peers (zero-shot VLM escalating to a supervised probe potentially blind to unseen MLLMs), log-sum-exp consensus $T_{\text{esc}}(z_1, z_2) = \frac{1}{\gamma}\log(\frac{1}{2}(e^{\gamma z_1} + e^{\gamma z_2}))$ ($\gamma = 2.0$) prevents blind-peer veto. Both encoders fit on identical Fold-A IDs and calibrate jointly via \cref{eq:tau_pool,eq:tau_grp} on $\mathcal{D}_B$.
 
 \subsection{Theoretical Properties}
 \label{sec:theory}
 
-\begin{proposition}[Invariance, Boundedness, and Reference Cancellation]
+\begin{proposition}[Invariance, Boundedness, Reference Cancellation]
 \label{prop:diffcal}
-Under the construction of \diffcal in \cref{sec:diffcal}:
-(1) \emph{Exact $w$-axis invariance:} for every $z \in \mathbb{R}^d$ and $\gamma \in \mathbb{R}$, $p_\lambda(k \mid z + \gamma w) = p_\lambda(k \mid z)$ for all $k$ and $b(z + \gamma w) = b(z)$.
-(2) \emph{Uniform boundedness:} for every $z \in \mathbb{R}^d$, $b(z) \in [\min_k \hat{o}_k,\, \max_k \hat{o}_k]$.
-(3) \emph{Reference-origin cancellation:} if an authentic image $z_i^{\text{src}}$ already underwent unknown degradation with true offset $b^*(z_i^{\text{src}})$ relative to lossless, any subsequent benign transform $T$ producing $z_i^{\text{dst}}$ satisfies $b^*(z_i^{\text{dst}}) - b^*(z_i^{\text{src}}) = \mathbb{E}[(z_i^{\text{dst}} - z_i^{\text{src}})^\top w \mid z_i^{\text{src}}, T]$ independently of the unknown initial state.
+Under \cref{sec:diffcal}:
+(1) \emph{Exact $w$-axis invariance:} $\forall z \in \mathbb{R}^d, \gamma \in \mathbb{R}$, $p_\lambda(k \mid z + \gamma w) = p_\lambda(k \mid z)$ and $b(z + \gamma w) = b(z)$.
+(2) \emph{Uniform boundedness:} $b(z) \in [\min_k \hat{o}_k,\, \max_k \hat{o}_k]$ $\forall z \in \mathbb{R}^d$.
+(3) \emph{Reference-origin cancellation:} for any authentic $z_i^{\text{src}}$ with unknown prior offset $b^*(z_i^{\text{src}})$ and benign transform $T$, $b^*(z_i^{\text{dst}}) - b^*(z_i^{\text{src}}) = \mathbb{E}[(z_i^{\text{dst}} - z_i^{\text{src}})^\top w \mid z_i^{\text{src}}, T]$ independently of the initial state.
 \end{proposition}
 \begin{proof}
-Since $\Omega_\perp = P_\perp (\hat{\Sigma}_{\text{bal}} + \epsilon I)^{-1} P_\perp$ satisfies $\Omega_\perp w = 0$, every logit $\mu_k^\top \Omega_\perp (z + \gamma w) - \frac{1}{2}\mu_k^\top \Omega_\perp \mu_k$ is independent of $\gamma$, proving (1). Property (2) follows because $p_\lambda(\cdot \mid z)$ lies on the probability simplex. Property (3) follows directly by subtracting $b^*(z) = \mathbb{E}[(z - z_{\text{lossless}})^\top w \mid z]$ at $z_i^{\text{dst}}$ and $z_i^{\text{src}}$.
+Since $\Omega_\perp w = 0$, every logit $\mu_k^\top \Omega_\perp (z + \gamma w) - \frac{1}{2}\mu_k^\top \Omega_\perp \mu_k$ is invariant to $\gamma$, proving (1). Simplex weights yield (2); subtracting $b^*(z) = \mathbb{E}[(z - z_{\text{lossless}})^\top w \mid z]$ at $z_i^{\text{dst}}$ and $z_i^{\text{src}}$ yields (3).
 \end{proof}
 
 \begin{theorem}[Finite-Sample Real-Image FPR Control]
 \label{thm:conformal}
-Let $\mathcal{D}_A$ and $\mathcal{D}_B = \{X_1, \dots, X_{n_B}\}$ be photo-disjoint authentic folds where each unique photo in $\mathcal{D}_B$ contributes strictly one independently sampled view, and all parameters of $S(\cdot) \in \{s_{\text{DiffCal}}, S_{\text{casc}}\}$ are fitted strictly on $\mathcal{D}_A$. For an independent authentic test image $X_{\text{test}} \sim P_0^{\text{test}}$:
-\begin{enumerate}
-\item \emph{Exchangeable regime ($P_0^{\text{test}} = P_0^{\mathcal{D}_B}$):} conditional on $\mathcal{D}_A$, the pooled Split Conformal threshold $\hat{\tau}_\alpha$ satisfies
-$\alpha - \frac{1}{n_B + 1} \le \mathbb{P}_{P_0^{\text{test}}}(S(X_{\text{test}}) > \hat{\tau}_\alpha \mid \mathcal{D}_A) \le \alpha$
-(lower bound under tie-free scores).
-\item \emph{Shifted regime ($P_0^{\text{test}} \neq P_0^{\mathcal{D}_B}$):} letting $\mathcal{L}(S \mid P_0)$ denote the induced score law,
-$\mathbb{P}_{P_0^{\text{test}}}(S(X_{\text{test}}) > \hat{\tau}_\alpha \mid \mathcal{D}_A) \le \alpha + \TV(\mathcal{L}(S \mid P_0^{\text{test}}),\, \mathcal{L}(S \mid P_0^{\mathcal{D}_B}))$.
-\item \emph{Group-conditional mixture guarantee:} for any unknown convex mixture $P_0^{\text{test}} = \sum_{g \in \mathcal{G}} \omega_g P_0^{(g)}$ over calibration sources, $\hat{\tau}_\alpha^{\text{grp}}$ satisfies
-$\mathbb{P}_{P_0^{\text{test}}}(S(X_{\text{test}}) > \hat{\tau}_\alpha^{\text{grp}} \mid \mathcal{D}_A) \le \sum_{g} \omega_g \mathbb{P}_{P_0^{(g)}}(S(X_{\text{test}}) > \hat{\tau}_\alpha^{(g)} \mid \mathcal{D}_A) \le \alpha$
-uniformly for all $\omega \in \Delta^{|\mathcal{G}|-1}$ without density-ratio estimation.
-\item \emph{Joint cascade corollary:} because $S_{\text{casc}}$ is a deterministic function frozen after $\mathcal{D}_A$, (1)--(3) hold verbatim for $S_{\text{casc}}$ without Bonferroni union-bound inflation.
+Let $\mathcal{D}_A, \mathcal{D}_B = \{X_1, \dots, X_{n_B}\}$ be photo-disjoint authentic folds with one independent view per unique photo in $\mathcal{D}_B$, and let $S \in \{s_{\text{DiffCal}}, S_{\text{casc}}\}$ be frozen after $\mathcal{D}_A$. For an independent authentic test image $X_{\text{test}} \sim P_0^{\text{test}}$:
+\begin{enumerate}\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
+\item \emph{Exchangeable ($P_0^{\text{test}} = P_0^{\mathcal{D}_B}$):} $\alpha - \frac{1}{n_B + 1} \le \mathbb{P}(S(X_{\text{test}}) > \hat{\tau}_\alpha \mid \mathcal{D}_A) \le \alpha$ (lower bound for continuous scores).
+\item \emph{Shifted ($P_0^{\text{test}} \neq P_0^{\mathcal{D}_B}$):} $\mathbb{P}(S(X_{\text{test}}) > \hat{\tau}_\alpha \mid \mathcal{D}_A) \le \alpha + \TV(\mathcal{L}(S \mid P_0^{\text{test}}),\, \mathcal{L}(S \mid P_0^{\mathcal{D}_B}))$.
+\item \emph{Group-conditional mixture:} for any unknown mixture $P_0^{\text{test}} = \sum_{g \in \mathcal{G}} \omega_g P_0^{(g)}$, $\mathbb{P}_{P_0^{\text{test}}}(S(X_{\text{test}}) > \hat{\tau}_\alpha^{\text{grp}} \mid \mathcal{D}_A) \le \alpha$ uniformly over $\omega \in \Delta^{|\mathcal{G}|-1}$ without density ratios.
+\item \emph{Joint cascade corollary:} because $S_{\text{casc}}$ is deterministic and frozen after $\mathcal{D}_A$, (1)--(3) hold verbatim for $S_{\text{casc}}$ with zero Bonferroni penalty.
 \end{enumerate}
 \end{theorem}
-\noindent The proof follows standard finite-sample Split Conformal exchangeability~\cite{vovk2005conformal,lei2018splitconformal}, the variational definition of total variation distance, and the fact that $\hat{\tau}_\alpha^{\text{grp}} \ge \hat{\tau}_\alpha^{(g)}$ for every $g \in \mathcal{G}$ (details in the supplementary material).
+\noindent Proof follows Split Conformal exchangeability~\cite{vovk2005conformal,lei2018splitconformal}, the variational form of $\TV$, and $\hat{\tau}_\alpha^{\text{grp}} \ge \hat{\tau}_\alpha^{(g)}$ (details in the supplement).
