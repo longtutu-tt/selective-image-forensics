@@ -12,8 +12,10 @@ To avoid overfitting to training generators and dataset shortcuts~\cite{grommelt
 
 \begin{figure*}[t]
   \centering
-  \includegraphics[width=0.88\textwidth]{figures/fig0_pipeline_overview.pdf}
+  \includegraphics[width=0.80\textwidth]{figures/fig0_pipeline_overview.pdf}
+  \vspace{-5pt}
   \caption{Overview of our zero-fake differential risk calibration and budgeted two-stage cascade framework. \textbf{Stage A} fits balanced 50/50 strictly $w$-orthogonal semantic precision ($\Omega_\perp w = 0$), paired-displacement compound prototypes, and a reference-invariant differential offset solver ($0.0072$\,ms/img) on Fold $\mathcal{D}_A$. \textbf{Stage B} draws one independent view per unique photo in photo-disjoint Fold $\mathcal{D}_B$ for Group-Conditional Split Conformal thresholding (\diffcalgrp, Theorem~\ref{thm:conformal}). \textbf{Stage C} routes confident inputs through fast \texttt{PE-Core-L} ($101.8$\,ms) and escalates only boundary cases ($\sim 13\%$--$20\%$) to flagship \texttt{PE-Core-bigG} ($1{,}001.4$\,ms) under an exact joint conformal threshold without Bonferroni inflation.}
+  \vspace{-6pt}
   \label{fig:pipeline}
 \end{figure*}
 

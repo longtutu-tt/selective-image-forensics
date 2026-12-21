@@ -110,7 +110,9 @@ Under photo-only calibration, \texttt{PE-Core-bigG}'s \texttt{All-768} \texttt{T
 \begin{figure*}[t]
   \centering
   \includegraphics[width=0.76\textwidth]{figures/fig3_fair_reside_and_cascade.pdf}
+  \vspace{-4pt}
   \caption{FPR-aligned abstention and cross-family cascade ($\alpha = 5\%$, single-view Split Conformal). (a) Under identical \diffcal scores and thresholds on \texttt{PE-Core-L}, our zero-fake margin beats supervised \reside (2,000 labeled \texttt{OpenFake} images) in AURC on unseen \texttt{MLLMGenSet-Clean/Chain}. (b) Escalating boundary inputs from \texttt{PE-Core-L} to \texttt{DINOv3-L} via $T_{\text{LSE}}$ recovers \texttt{OF-Reddit} TPR while preventing blind-peer veto on MLLMs.}
+  \vspace{-5pt}
   \label{fig:reside_cascade}
 \end{figure*}
 
@@ -154,8 +156,10 @@ Suite & \texttt{PE-L} & \texttt{Rand@20} & \texttt{Casc$\sim$10\%} & \texttt{Cas
 
 \begin{figure*}[t]
   \centering
-  \includegraphics[width=0.78\textwidth]{figures/fig6_cvpr_upgrade_audits.pdf}
+  \includegraphics[width=0.77\textwidth]{figures/fig6_cvpr_upgrade_audits.pdf}
+  \vspace{-4pt}
   \caption{Zero-fake support-gated screenshots, cascade advantage, and covariance audit. (a) On \texttt{PE-Core-bigG}, unbounded GDA cuts phone FPR ($14.6\% \to 0.0\%$) but bleeds $-14.4$\,pp on \texttt{MLLM-Clean}, while \texttt{LocOrth} bounds phone FPR ($4.2\%$) with $+0.0$\,pp loss and preserves U1-B \texttt{Hybrid} gains ($28.9\% \to 4.6\%$ FPR, $55.1\% \to 71.3\%$ \texttt{T@5}). (b) Boundary escalation beats Random (50 draws) by $+7.4$--$+9.6$\,pp. (c) Flat plateau for $\alpha_{\text{cov}} \ge 0.25$; $\alpha_{\text{cov}} = 0$ fails on \texttt{CF-Max} ($6.8\%$) and \texttt{OF-Reddit} ($71.5\%$).}
+  \vspace{-5pt}
   \label{fig:cvpr_upgrades}
 \end{figure*}
 

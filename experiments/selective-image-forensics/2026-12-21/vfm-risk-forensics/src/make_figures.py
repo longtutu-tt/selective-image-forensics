@@ -23,18 +23,24 @@ FIG_DIR = RES_DIR / "figures"
 FIG_DIR.mkdir(parents=True, exist_ok=True)
 
 plt.rcParams.update({
-    "font.family": "DejaVu Sans",
-    "font.size": 9.8,
-    "axes.titlesize": 11.0,
+    "font.family": "DejaVu Serif",
+    "mathtext.fontset": "stix",
+    "font.size": 9.5,
+    "axes.titlesize": 10.6,
     "axes.titleweight": "bold",
-    "axes.labelsize": 9.6,
+    "axes.labelsize": 9.4,
+    "axes.edgecolor": "#475569",
+    "axes.linewidth": 0.85,
     "axes.spines.top": False,
     "axes.spines.right": False,
     "legend.frameon": True,
-    "legend.framealpha": 0.94,
-    "legend.edgecolor": "#cccccc",
-    "grid.alpha": 0.25,
+    "legend.framealpha": 0.95,
+    "legend.edgecolor": "#CBD5E1",
+    "grid.color": "#CBD5E1",
+    "grid.alpha": 0.45,
     "grid.linestyle": "--",
+    "pdf.fonttype": 42,
+    "ps.fonttype": 42,
 })
 
 SUITE_SHORT = {
@@ -83,14 +89,14 @@ def fig1_cf_and_cov_ablation(step1: list[dict], step2: dict, boot_abl: dict):
 
     x = np.arange(len(labels_b))
     w = 0.16
-    ax.bar(x - 2.0*w, raw_max, width=w, color="#E45756", label="Raw Score")
-    ax.bar(x - 1.0*w, see_max, width=w, color="#F58518", label="SaySee (Pooled)")
-    ax.bar(x + 0.0*w, see_grp_max, width=w, color="#EECA3B", label="SaySee-Grp")
-    ax.bar(x + 1.0*w, dc_max, width=w, color="#2A9D8F", label="DiffCal (Ours)")
-    ax.bar(x + 2.0*w, dcg_max, width=w, color="#1D3557", label="DiffCal-Grp (Ours)")
-    ax.axhline(5.0, color="#222222", linestyle="--", linewidth=1.3, label="Target FPR α = 5%")
+    ax.bar(x - 2.0*w, raw_max, width=w, color="#F8C4C5", edgecolor="#A84245", lw=0.85, label="Raw Score")
+    ax.bar(x - 1.0*w, see_max, width=w, color="#FAD9B6", edgecolor="#B86622", lw=0.85, label="SaySee (Pooled)")
+    ax.bar(x + 0.0*w, see_grp_max, width=w, color="#E3D6F3", edgecolor="#7E64A8", lw=0.85, label="SaySee-Grp")
+    ax.bar(x + 1.0*w, dc_max, width=w, color="#BEE2C8", edgecolor="#356B49", lw=0.85, label="DiffCal (Ours)")
+    ax.bar(x + 2.0*w, dcg_max, width=w, color="#9DC1D6", edgecolor="#355C70", lw=0.85, label="DiffCal-Grp (Ours)")
+    ax.axhline(5.0, color="#475569", linestyle="--", linewidth=1.2, label="Target FPR $\\alpha=5\\%$")
     for i, val in enumerate(dcg_max):
-        ax.annotate(f"{val:.1f}%", (x[i] + 2.0*w, val + 0.6), ha="center", fontsize=8.0, fontweight="bold", color="#1D3557")
+        ax.annotate(f"{val:.1f}%", (x[i] + 2.0*w, val + 0.6), ha="center", fontsize=8.0, fontweight="bold", color="#355C70")
     ax.set_xticks(x)
     ax.set_xticklabels(labels_b, fontsize=8.8)
     ax.set_ylabel("Worst-Case Counterfactual Real FPR (%)")
@@ -108,23 +114,23 @@ def fig1_cf_and_cov_ablation(step1: list[dict], step2: dict, boot_abl: dict):
     xx = np.arange(len(labels_x))
     ax2 = ax.twinx()
     ax2.spines["top"].set_visible(False)
-    l1, = ax.plot(xx, [r["cf_rescale_bicubic_fpr"]*100 for r in pe_abl], "o-", color="#2A9D8F", lw=2.2, ms=7, label="PE-Core-L: CF Rescale FPR (Left)")
-    l2, = ax.plot(xx[:2], [r["wildfake_chain_fpr"]*100 for r in sig_abl[:2]], "d--", color="#E45756", lw=2.2, ms=7, label="SigLIP2-ZS: WildFake-Chain FPR [LOSO 1→2] (Left)")
-    l3, = ax2.plot(xx, [r["mllmgenset_clean_tpr"]*100 for r in pe_abl], "s-", color="#1D3557", lw=2.2, ms=7, label="PE-Core-L: MLLMGenSet TPR (Right)")
-    l4, = ax2.plot(xx, [r["mllmgenset_clean_tpr"]*100 for r in sig_abl], "^:", color="#F58518", lw=2.1, ms=7, label="SigLIP2-ZS: MLLMGenSet TPR (Right)")
-    ax.axhline(5.0, color="#222222", linestyle="--", lw=1.1, alpha=0.8)
+    l1, = ax.plot(xx, [r["cf_rescale_bicubic_fpr"]*100 for r in pe_abl], "o-", color="#4D9668", lw=2.2, ms=6.8, label="PE-Core-L: CF Rescale FPR (Left)")
+    l2, = ax.plot(xx[:2], [r["wildfake_chain_fpr"]*100 for r in sig_abl[:2]], "d--", color="#C7585B", lw=2.2, ms=6.8, label="SigLIP2-ZS: WildFake-Chain FPR [LOSO 1→2] (Left)")
+    l3, = ax2.plot(xx, [r["mllmgenset_clean_tpr"]*100 for r in pe_abl], "s-", color="#355C70", lw=2.2, ms=6.8, label="PE-Core-L: MLLMGenSet TPR (Right)")
+    l4, = ax2.plot(xx, [r["mllmgenset_clean_tpr"]*100 for r in sig_abl], "^:", color="#D97A32", lw=2.1, ms=6.8, label="SigLIP2-ZS: MLLMGenSet TPR (Right)")
+    ax.axhline(5.0, color="#475569", linestyle="--", lw=1.1, alpha=0.8)
     for i, r in enumerate(pe_abl):
-        ax.annotate(f"{r['cf_rescale_bicubic_fpr']*100:.1f}%", (xx[i], r["cf_rescale_bicubic_fpr"]*100 - 2.1), ha="center", fontsize=8.0, fontweight="bold", color="#115E59")
-        ax2.annotate(f"{r['mllmgenset_clean_tpr']*100:.1f}%", (xx[i], r["mllmgenset_clean_tpr"]*100 + 1.4), ha="center", fontsize=8.0, fontweight="bold", color="#1D3557")
+        ax.annotate(f"{r['cf_rescale_bicubic_fpr']*100:.1f}%", (xx[i], r["cf_rescale_bicubic_fpr"]*100 - 2.1), ha="center", fontsize=8.0, fontweight="bold", color="#356B49")
+        ax2.annotate(f"{r['mllmgenset_clean_tpr']*100:.1f}%", (xx[i], r["mllmgenset_clean_tpr"]*100 + 1.4), ha="center", fontsize=8.0, fontweight="bold", color="#355C70")
     for i in range(2):
-        ax.annotate(f"{sig_abl[i]['wildfake_chain_fpr']*100:.1f}%", (xx[i], sig_abl[i]["wildfake_chain_fpr"]*100 + 1.0), ha="center", fontsize=8.0, fontweight="bold", color="#B22222")
+        ax.annotate(f"{sig_abl[i]['wildfake_chain_fpr']*100:.1f}%", (xx[i], sig_abl[i]["wildfake_chain_fpr"]*100 + 1.0), ha="center", fontsize=8.0, fontweight="bold", color="#A84245")
     ax.set_xticks(xx)
     ax.set_xticklabels(labels_x, fontsize=8.8)
     ax.set_ylabel("Real-Image FPR (%) [Strict Non-Overlapping]")
-    ax2.set_ylabel("MLLMGenSet-Clean Deployed TPR (%)", color="#1D3557")
+    ax2.set_ylabel("MLLMGenSet-Clean Deployed TPR (%)", color="#355C70")
     ax.set_ylim(0, 30)
     ax2.set_ylim(48, 88)
-    ax.set_title("(b) Single-Variable $\\Sigma_{\\mathrm{sem}}$ Diversity (Frozen Pairs & 1-View Z_cal)")
+    ax.set_title("(b) Single-Variable $\\Sigma_{\\mathrm{sem}}$ Diversity (Frozen Pairs & 1-View $Z_{\\mathrm{cal}}$)")
     ax.grid(True)
     lines = [l1, l2, l3, l4]
     ax.legend(lines, [l.get_label() for l in lines], fontsize=7.2, loc="upper right")
@@ -139,13 +145,13 @@ def fig2_mllm_large_confound_free(step2: dict):
         return
     m768 = [r for r in ml if r["cond"] == "mllml_matched768"]
     models_order = [
-        ("PE-Core-bigG-14-448 (ZS)", "#1D3557"),
-        ("PE-Core-L-14-336 (ZS)", "#2A9D8F"),
-        ("SigLIP2-L-384 (ZS)", "#4C78A8"),
-        ("SigLIP2-L-384 (Probe)", "#F58518"),
-        ("DINOv3-L-Full (Probe)", "#E45756"),
+        ("PE-Core-bigG-14-448 (ZS)", "#9DC1D6", "#355C70"),
+        ("PE-Core-L-14-336 (ZS)", "#BEE2C8", "#356B49"),
+        ("SigLIP2-L-384 (ZS)", "#E3D6F3", "#7E64A8"),
+        ("SigLIP2-L-384 (Probe)", "#FAD9B6", "#B86622"),
+        ("DINOv3-L-Full (Probe)", "#F8C4C5", "#A84245"),
     ]
-    present = [(m, c) for m, c in models_order if any(r["model"] == m for r in m768)]
+    present = [(m, fc, ec) for m, fc, ec in models_order if any(r["model"] == m for r in m768)]
     sub_list = [
         ("ALL (1000R/1000F)", "All\n(Matched-768)"),
         ("Hybrid PNG-ONLY (449R/345F)", "Hybrid PNG-Only\n(449R / 345F)"),
@@ -159,14 +165,14 @@ def fig2_mllm_large_confound_free(step2: dict):
 
     # Panel A: AUROC under Matched-768 (y-ticks capped cleanly at 100%)
     ax = axes[0]
-    for mi, (mname, col) in enumerate(present):
+    for mi, (mname, fc, ec) in enumerate(present):
         vals = []
         for skey, _ in sub_list:
             hit = [r for r in m768 if r["model"] == mname and r["subset"] == skey]
             vals.append(hit[0]["diff_cal_auc"]*100 if hit else 0.0)
         offset = (mi - (len(present)-1)/2) * w
-        ax.bar(x + offset, vals, width=w, color=col, label=mname)
-    ax.axhline(50.0, color="#666666", linestyle=":", lw=1.0)
+        ax.bar(x + offset, vals, width=w, color=fc, edgecolor=ec, lw=0.85, label=mname)
+    ax.axhline(50.0, color="#64748B", linestyle=":", lw=1.0)
     ax.set_xticks(x)
     ax.set_xticklabels([s[1] for s in sub_list], fontsize=8.8)
     ax.set_ylabel("AUROC (%)")
@@ -178,13 +184,13 @@ def fig2_mllm_large_confound_free(step2: dict):
 
     # Panel B: STRICTLY MATCHED 5.0% FPR TPR (T@5) — 100% fair cross-backbone comparison!
     ax = axes[1]
-    for mi, (mname, col) in enumerate(present):
+    for mi, (mname, fc, ec) in enumerate(present):
         vals = []
         for skey, _ in sub_list:
             hit = [r for r in m768 if r["model"] == mname and r["subset"] == skey]
             vals.append(hit[0]["diff_cal_t5_exact"]*100 if hit else 0.0)
         offset = (mi - (len(present)-1)/2) * w
-        bars = ax.bar(x + offset, vals, width=w, color=col, label=mname)
+        bars = ax.bar(x + offset, vals, width=w, color=fc, edgecolor=ec, lw=0.85, label=mname)
         for bi, b in enumerate(bars):
             if bi == 0:
                 dx = -3.0 if mi == 0 else (3.0 if mi == 1 else 0.0)
@@ -192,7 +198,7 @@ def fig2_mllm_large_confound_free(step2: dict):
                     f"{vals[bi]:.1f}",
                     xy=(b.get_x() + b.get_width()/2, vals[bi]),
                     xytext=(dx, 4.0), textcoords="offset points",
-                    ha="center", va="bottom", fontsize=7.2, fontweight="bold", color=col,
+                    ha="center", va="bottom", fontsize=7.2, fontweight="bold", color=ec,
                 )
     ax.set_xticks(x)
     ax.set_xticklabels([s[1] for s in sub_list], fontsize=8.8)
@@ -213,33 +219,37 @@ def fig3_reside_and_cascade(step3: dict):
     casc_ps = [r for r in step3["aligned_cascade"] if r["pair"] == "PE-Core-L (Zero-Shot)->SigLIP2-L-384 (Probe)"]
     casc_pd = [r for r in step3["aligned_cascade"] if r["pair"] == "PE-Core-L (Zero-Shot)->DINOv3-L-Full (Probe)"]
 
-    fig, axes = plt.subplots(1, 2, figsize=(14.2, 4.7))
+    fig, axes = plt.subplots(1, 2, figsize=(13.8, 4.35))
 
-    # Panel A: 100% FPR-Aligned dAURC with † marking OpenFake training family
+    # Panel A: Clean Pastel Forest Plot (Zero-Fake Margin vs. ReSIDe)
     ax = axes[0]
     suites = [r["suite"] for r in res_pe]
     y_pos = np.arange(len(suites))
-    for offset, rows, col, lbl in [
-        (-0.17, res_pe, "#2A9D8F", "PE-Core-L (DiffCal)"),
-        (+0.17, res_di, "#4C78A8", "DINOv3-L-Full (DiffCal)"),
+    for offset, rows, col, ec, lbl in [
+        (-0.16, res_pe, "#5EA175", "#356B49", "PE-Core-L (DiffCal)"),
+        (+0.16, res_di, "#6F9BB2", "#355C70", "DINOv3-L (DiffCal)"),
     ]:
         means = [r["diff_margin_minus_reside"] * 100 for r in rows]
         lo = [(r["diff_margin_minus_reside"] - r["ci95"][0]) * 100 for r in rows]
         hi = [(r["ci95"][1] - r["diff_margin_minus_reside"]) * 100 for r in rows]
-        ax.errorbar(means, y_pos + offset, xerr=[lo, hi], fmt="o", color=col, capsize=3.5, lw=1.6, ms=5.5, label=lbl)
-    ax.axvline(0.0, color="#222222", linestyle="--", lw=1.2)
-    ax.axvspan(-8.6, 0.0, color="#E6F5F0", alpha=0.45, zorder=0)
+        ax.errorbar(means, y_pos + offset, xerr=[lo, hi], fmt="o", color=col,
+                    markeredgecolor=ec, markeredgewidth=0.9, capsize=3.2, lw=1.6, ms=5.8, label=lbl, zorder=4)
+    ax.axvline(0.0, color="#475569", linestyle="--", lw=1.1, zorder=2)
+    ax.axvspan(-8.6, 0.0, color="#E5F3E8", alpha=0.55, zorder=0)
+    ax.text(-4.3, 6.45, "← Zero-fake margin better", ha="center", va="bottom",
+            fontsize=7.6, style="italic", color="#356B49")
     ax.set_yticks(y_pos)
     ylabs = [SUITE_SHORT[s].replace("\n", " ") + ("†" if s.startswith("openfake") else "") for s in suites]
-    ax.set_yticklabels(ylabs, fontsize=8.8)
+    ax.set_yticklabels(ylabs, fontsize=8.6)
     ax.invert_yaxis()
-    ax.set_xlabel("ΔAURC × 100  (Zero-Fake Margin − ReSIDe; Negative = Zero-Fake Better)")
+    ax.set_xlabel("$\\Delta\\mathrm{AURC} \\times 100$  (Margin $-$ ReSIDe)")
     ax.set_xlim(-8.5, 8.2)
-    ax.set_title("(a) FPR-Aligned Abstention vs. ReSIDe (95% CI; † = OpenFake Train Family)")
+    ax.set_ylim(6.65, -0.55)
+    ax.set_title("(a) FPR-Aligned Abstention vs. ReSIDe (95% CI; † = Train Family)")
     ax.grid(axis="x")
     ax.legend(fontsize=8.0, loc="upper left")
 
-    # Panel B: Multi-Suite Budgeted Orthogonal Cascade (7-Suite Mean + Non-OpenFake Mean + OpenFake-Core† — NO cherry-picking!)
+    # Panel B: Clean Orthogonal Cascade Pareto (Zero Label Overlap!)
     ax = axes[1]
     core_7 = list(SUITE_SHORT.keys())
     non_of = [s for s in core_7 if not s.startswith("openfake")]
@@ -274,29 +284,36 @@ def fig3_reside_and_cascade(step3: dict):
     ms7_pd, tpr7_pd, fpr7_pd = agg_curve(casc_pd, core_7, 42.62)
     msof_ps, tprof_ps, fprof_ps = agg_curve(casc_ps, ["openfake_core"], 80.69)
 
-    ax.plot(ms7_ps, tpr7_ps, "o-", color="#1D3557", lw=2.3, ms=7, label="PE-L → SigLIP2-Probe (7-Suite Mean)")
-    ax.plot(ms7_pd, tpr7_pd, "s--", color="#4C78A8", lw=2.0, ms=6.5, label="PE-L → DINOv3-L (7-Suite Mean)")
-    ax.plot(ms5_ps, tpr5_ps, "^:", color="#E76F51", lw=1.8, ms=6, label="PE-L → SigLIP2-Probe (5 Unseen Non-OpenFake)")
-    ax.plot(msof_ps, tprof_ps, "d-.", color="#2A9D8F", lw=1.9, ms=6, label="PE-L → SigLIP2-Probe (OpenFake-Core†)")
+    ax.plot(ms7_ps, tpr7_ps, "o-", color="#355C70", lw=2.2, ms=6.2, label="PE-L → SigLIP2-Probe (7-Suite)")
+    ax.plot(ms7_pd, tpr7_pd, "s--", color="#6F9BB2", lw=1.9, ms=5.8, label="PE-L → DINOv3-L (7-Suite)")
+    ax.plot(ms5_ps, tpr5_ps, "^:", color="#E38D44", lw=1.8, ms=5.8, label="PE-L → SigLIP2 (5 Unseen)")
+    ax.plot(msof_ps, tprof_ps, "d-.", color="#5EA175", lw=1.9, ms=5.8, label="PE-L → SigLIP2 (OpenFake-Core†)")
 
-    tags = ["S1", "B~5%", "B~10%", "B~20%", "Full"]
-    offsets = [(-2, -22), (-14, 24), (10, -34), (24, 18), (-8, 18)]
-    for px, py, pf, tg, (ox, oy) in zip(ms7_ps, tpr7_ps, fpr7_ps, tags, offsets):
+    # Crisp non-overlapping callouts for S1, B~10%, B~20%, Full (zero curve collision!)
+    annot_specs = [
+        (0, "S1", (0, -24)),
+        (2, "B~10%", (44, -46)),
+        (3, "B~20%", (50, 44)),
+        (4, "Full", (-8, 22)),
+    ]
+    for idx_p, tg, (ox, oy) in annot_specs:
+        px, py, pf = ms7_ps[idx_p], tpr7_ps[idx_p], fpr7_ps[idx_p]
         ax.annotate(
-            f"{tg}\n(F={pf:.1f}%)", xy=(px, py), xytext=(ox, oy), textcoords="offset points",
-            ha="center", va="center", fontsize=7.2, fontweight="bold", color="#1D3557",
-            arrowprops=dict(arrowstyle="-", color="#1D3557", lw=0.6, alpha=0.6),
+            f"{tg} (F={pf:.1f}%)", xy=(px, py), xytext=(ox, oy), textcoords="offset points",
+            ha="center", va="center", fontsize=7.3, fontweight="bold", color="#355C70",
+            bbox=dict(boxstyle="round,pad=0.18", fc="#FFFFFF", ec="#CBD5E1", lw=0.7, alpha=0.92),
+            arrowprops=dict(arrowstyle="-", color="#64748B", lw=0.75),
         )
 
     ax.set_xlabel("Average GPU Latency on RTX 5060 (ms / image)")
-    ax.set_ylabel("Deployed TPR @ Joint 1-View Split-Conformal α=5% (%)")
+    ax.set_ylabel("Deployed TPR @ Joint Conformal $\\alpha=5\\%$ (%)")
     ax.set_xlim(95, 192)
-    ax.set_ylim(50, 85)
-    ax.set_title("(b) Orthogonal Cascade Pareto: 7-Suite Mean vs. Unseen vs. OpenFake†")
+    ax.set_ylim(50, 84)
+    ax.set_title("(b) Cross-Family Cascade Pareto (7-Suite vs. Unseen)")
     ax.grid(True)
-    ax.legend(fontsize=7.4, loc="lower right")
+    ax.legend(fontsize=7.5, loc="lower right")
 
-    fig.tight_layout()
+    fig.tight_layout(w_pad=2.0)
     save_fig(fig, "fig3_fair_reside_and_cascade")
 
 
@@ -311,29 +328,29 @@ def fig4_pebigg_flagship(step2: dict):
     ax = axes[0]
     x = np.arange(len(bin_r))
     w = 0.165
-    ax.bar(x - 2.0*w, [r["raw_tpr"]*100 for r in bin_r], width=w, color="#E45756", label="Raw Say")
-    ax.bar(x - 1.0*w, [r["see1f_tpr"]*100 for r in bin_r], width=w, color="#F58518", label="SaySee (1-Family)")
-    ax.bar(x + 0.0*w, [r["see3f_tpr"]*100 for r in bin_r], width=w, color="#EECA3B", label="SaySee (3-Family)")
-    ax.bar(x + 1.0*w, [r["diff_cal_tpr"]*100 for r in bin_r], width=w, color="#2A9D8F", label="DiffCal (Ours)")
-    ax.bar(x + 2.0*w, [r["diff_grp_tpr"]*100 for r in bin_r], width=w, color="#1D3557", label="DiffCal-Grp (Ours)")
+    ax.bar(x - 2.0*w, [r["raw_tpr"]*100 for r in bin_r], width=w, color="#F8C4C5", edgecolor="#A84245", lw=0.85, label="Raw Say")
+    ax.bar(x - 1.0*w, [r["see1f_tpr"]*100 for r in bin_r], width=w, color="#FAD9B6", edgecolor="#B86622", lw=0.85, label="SaySee (1-Family)")
+    ax.bar(x + 0.0*w, [r["see3f_tpr"]*100 for r in bin_r], width=w, color="#E3D6F3", edgecolor="#7E64A8", lw=0.85, label="SaySee (3-Family)")
+    ax.bar(x + 1.0*w, [r["diff_cal_tpr"]*100 for r in bin_r], width=w, color="#BEE2C8", edgecolor="#356B49", lw=0.85, label="DiffCal (Ours)")
+    ax.bar(x + 2.0*w, [r["diff_grp_tpr"]*100 for r in bin_r], width=w, color="#9DC1D6", edgecolor="#355C70", lw=0.85, label="DiffCal-Grp (Ours)")
     ax.set_xticks(x)
     ax.set_xticklabels([SUITE_SHORT[r["suite"]] for r in bin_r], fontsize=8.3)
-    ax.set_ylabel("Deployed TPR @ 1-View Split-Conformal α=5% (%)")
+    ax.set_ylabel("Deployed TPR @ 1-View Split-Conformal $\\alpha=5\\%$ (%)")
     ax.set_ylim(0, 118)
     ax.set_yticks([0, 20, 40, 60, 80, 100])
-    ax.set_title("(a) Flagship PE-Core-bigG-14-448: Deployed TPR (α=5%)")
+    ax.set_title("(a) Flagship PE-Core-bigG-14-448: Deployed TPR ($\\alpha=5\\%$)")
     ax.grid(axis="y")
     ax.legend(fontsize=7.6, loc="upper right", ncol=3)
 
     ax = axes[1]
     xc = np.arange(len(cf_r))
     w2 = 0.16
-    ax.bar(xc - 2.0*w2, [r["raw_fpr"]*100 for r in cf_r], width=w2, color="#E45756", label="Raw Say")
-    ax.bar(xc - 1.0*w2, [r["see1f_fpr"]*100 for r in cf_r], width=w2, color="#F58518", label="SaySee (1-Family)")
-    ax.bar(xc + 0.0*w2, [r["see3f_fpr"]*100 for r in cf_r], width=w2, color="#EECA3B", label="SaySee (3-Family)")
-    ax.bar(xc + 1.0*w2, [r["diff_cal_fpr"]*100 for r in cf_r], width=w2, color="#2A9D8F", label="DiffCal (Ours)")
-    ax.bar(xc + 2.0*w2, [r["diff_grp_fpr"]*100 for r in cf_r], width=w2, color="#1D3557", label="DiffCal-Grp (Ours)")
-    ax.axhline(5.0, color="#222222", linestyle="--", lw=1.2, label="Target FPR α=5%")
+    ax.bar(xc - 2.0*w2, [r["raw_fpr"]*100 for r in cf_r], width=w2, color="#F8C4C5", edgecolor="#A84245", lw=0.85, label="Raw Say")
+    ax.bar(xc - 1.0*w2, [r["see1f_fpr"]*100 for r in cf_r], width=w2, color="#FAD9B6", edgecolor="#B86622", lw=0.85, label="SaySee (1-Family)")
+    ax.bar(xc + 0.0*w2, [r["see3f_fpr"]*100 for r in cf_r], width=w2, color="#E3D6F3", edgecolor="#7E64A8", lw=0.85, label="SaySee (3-Family)")
+    ax.bar(xc + 1.0*w2, [r["diff_cal_fpr"]*100 for r in cf_r], width=w2, color="#BEE2C8", edgecolor="#356B49", lw=0.85, label="DiffCal (Ours)")
+    ax.bar(xc + 2.0*w2, [r["diff_grp_fpr"]*100 for r in cf_r], width=w2, color="#9DC1D6", edgecolor="#355C70", lw=0.85, label="DiffCal-Grp (Ours)")
+    ax.axhline(5.0, color="#475569", linestyle="--", lw=1.2, label="Target FPR $\\alpha=5\\%$")
     ax.set_xticks(xc)
     ax.set_xticklabels([CF_SHORT[r["suite"]] for r in cf_r], fontsize=9)
     ax.set_ylabel("Counterfactual Real FPR (%)")
@@ -355,13 +372,13 @@ def fig5_fast_to_flagship_cascade(pebigg_cb: dict):
     ax = axes[0]
     x = np.arange(len(rows))
     w = 0.20
-    ax.bar(x - 1.5*w, [r["pe_l_tpr"]*100 for r in rows], width=w, color="#A8DADC", edgecolor="#457B9D", lw=0.7, label="PE-Core-L Only (102 ms)")
-    ax.bar(x - 0.5*w, [r["c10_tpr"]*100 for r in rows], width=w, color="#2A9D8F", label="Zero-Fake Cascade B~10%")
-    ax.bar(x + 0.5*w, [r["c20_tpr"]*100 for r in rows], width=w, color="#264653", label="Zero-Fake Cascade B~20%")
-    ax.bar(x + 1.5*w, [r["bigg_tpr"]*100 for r in rows], width=w, color="#E76F51", label="PE-Core-bigG Only (1,001 ms)")
+    ax.bar(x - 1.5*w, [r["pe_l_tpr"]*100 for r in rows], width=w, color="#DCE8F0", edgecolor="#6F9BB2", lw=0.85, label="PE-Core-L Only (102 ms)")
+    ax.bar(x - 0.5*w, [r["c10_tpr"]*100 for r in rows], width=w, color="#BEE2C8", edgecolor="#356B49", lw=0.85, label="Zero-Fake Cascade B~10%")
+    ax.bar(x + 0.5*w, [r["c20_tpr"]*100 for r in rows], width=w, color="#9DC1D6", edgecolor="#355C70", lw=0.85, label="Zero-Fake Cascade B~20%")
+    ax.bar(x + 1.5*w, [r["bigg_tpr"]*100 for r in rows], width=w, color="#FAD9B6", edgecolor="#B86622", lw=0.85, label="PE-Core-bigG Only (1,001 ms)")
     ax.set_xticks(x)
     ax.set_xticklabels([SUITE_SHORT[r["suite"]] for r in rows], fontsize=8.3)
-    ax.set_ylabel("Deployed TPR @ Group-Conditional α=5% (%)")
+    ax.set_ylabel("Deployed TPR @ Group-Conditional $\\alpha=5\\%$ (%)")
     ax.set_ylim(0, 118)
     ax.set_yticks([0, 20, 40, 60, 80, 100])
     ax.set_title("(a) Strictly Zero-Fake Cascade (Disjoint 1-View Fold-B): PE-L → PE-bigG")
@@ -387,18 +404,18 @@ def fig5_fast_to_flagship_cascade(pebigg_cb: dict):
         float(np.mean([r["c20_fpr"]*100 for r in rows])),
         float(np.mean([r["bigg_fpr"]*100 for r in rows])),
     ]
-    ax.plot(mean_pts_ms, mean_pts_tpr, "o-", color="#1D3557", lw=2.5, ms=8.5, zorder=5, label="7-Suite Mean (Strictly Zero-Fake)")
+    ax.plot(mean_pts_ms, mean_pts_tpr, "o-", color="#355C70", lw=2.4, ms=7.8, zorder=5, label="7-Suite Mean (Strictly Zero-Fake)")
 
     highlight = [
-        ("mllmgenset_clean", "#2A9D8F", "s--", "MLLMGenSet (Clean)"),
-        ("openfake_core", "#F58518", "^:", "OpenFake (Core)"),
-        ("wildfake_chain", "#7B2CBF", "d-.", "WildFake (6-Chain)"),
+        ("mllmgenset_clean", "#4D9668", "s--", "MLLMGenSet (Clean)"),
+        ("openfake_core", "#D97A32", "^:", "OpenFake (Core)"),
+        ("wildfake_chain", "#7E64A8", "d-.", "WildFake (6-Chain)"),
     ]
     for sname, col, sty, lbl in highlight:
         rr = [r for r in rows if r["suite"] == sname][0]
         ax.plot([101.83, rr["c10_ms"], rr["c20_ms"], 1001.4],
                 [rr["pe_l_tpr"]*100, rr["c10_tpr"]*100, rr["c20_tpr"]*100, rr["bigg_tpr"]*100],
-                sty, color=col, lw=1.6, ms=5.5, alpha=0.85, label=lbl)
+                sty, color=col, lw=1.6, ms=5.5, alpha=0.88, label=lbl)
 
     sp10 = 1001.4 / mean_pts_ms[1]
     sp20 = 1001.4 / mean_pts_ms[2]
@@ -408,12 +425,13 @@ def fig5_fast_to_flagship_cascade(pebigg_cb: dict):
         f"Casc~20% ({sp20:.1f}×)\n({mean_pts_ms[2]:.0f}ms, F={mean_pts_fpr[2]:.1f}%)",
         f"bigG Only\n(1001ms, F={mean_pts_fpr[3]:.1f}%)",
     ]
-    offsets = [(24, -20), (34, -22), (38, -22), (-46, -22)]
+    offsets = [(24, -22), (24, -34), (58, -16), (-50, -24)]
     for px, py, tg, (ox, oy) in zip(mean_pts_ms, mean_pts_tpr, tags, offsets):
         ax.annotate(
             tg, xy=(px, py), xytext=(ox, oy), textcoords="offset points",
-            ha="center", va="center", fontsize=7.4, fontweight="bold", color="#1D3557",
-            arrowprops=dict(arrowstyle="-", color="#1D3557", lw=0.7, alpha=0.65),
+            ha="center", va="center", fontsize=7.4, fontweight="bold", color="#355C70",
+            bbox=dict(boxstyle="round,pad=0.18", fc="#FFFFFF", ec="#CBD5E1", lw=0.7, alpha=0.92),
+            arrowprops=dict(arrowstyle="-", color="#64748B", lw=0.75),
         )
 
     ax.set_xlabel("Average GPU Latency on RTX 5060 (ms / image)")

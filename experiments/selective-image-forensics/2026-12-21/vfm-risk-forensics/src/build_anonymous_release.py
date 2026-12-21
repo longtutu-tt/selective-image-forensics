@@ -441,6 +441,7 @@ def sanitize_py(text: str) -> str:
         (r'r"D:\\research\\vfm-risk-forensics\\data\\external_phone_screenshots"', 'os.path.join(os.environ.get("VFM_ROOT", "."), "data", "external_phone_screenshots")'),
         (r'r"D:\\research\\vfm-risk-forensics\\data"', 'os.path.join(os.environ.get("VFM_ROOT", "."), "data")'),
         (r'r"D:\\research\\vfm-risk-forensics"', 'os.environ.get("VFM_ROOT", ".")'),
+        (r'r"D:\\research\\cache\\coco_thumbs\\cand_2_orig3.png"', 'os.path.join(os.environ.get("VFM_CACHE", "./cache"), "sample_photo.png")'),
         (r'r"D:\\research\\cache\\pe_core_bigg_448"', 'os.path.join(os.environ.get("VFM_CACHE", "./cache"), "pe_core_bigg_448")'),
         (r'r"D:\\research\\cache\\hf"', 'os.path.join(os.environ.get("VFM_CACHE", "./cache"), "hf")'),
         (r'r"D:\\research\\cache\\torch"', 'os.path.join(os.environ.get("VFM_CACHE", "./cache"), "torch")'),
