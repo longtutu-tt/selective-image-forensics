@@ -1,0 +1,174 @@
+\section{Experiments}
+\label{sec:experiments}
+
+\subsection{Experimental Setup}
+\label{sec:exp_setup}
+
+\paragraph{Frozen 2026 VFMs and latency.}
+We evaluate four frozen VFMs using five native-resolution crops averaged and $L_2$-normalized, measured on a single NVIDIA RTX 5060 Laptop GPU (8\,GB VRAM): flagship \texttt{PE-Core-bigG-14-448}~\cite{bolya2025perception} ($1.88$B parameters, exact \saysee backbone, $1{,}001.4$\,ms/img steady-state in FP16 via vision-only streaming, $4{,}974$\,MB peak VRAM), \texttt{PE-Core-L-14-336} ($101.8$\,ms/img, $1{,}951$\,MB), \texttt{SigLIP2-ViT-L/16-384}~\cite{tschannen2025siglip2} ($80.7$\,ms/img, $2{,}380$\,MB, evaluated both zero-shot and as a supervised linear probe), and \texttt{DINOv3-ViT-L/16}~\cite{simeoni2025dinov3} ($42.6$\,ms/img, $891$\,MB, supervised linear probe following \texttt{SimplicityPrevails}~\cite{zhou2026simplicity}). \diffcal adds $0.0072$\,ms/img CPU latency. For \texttt{PE-Core-L} and \texttt{SigLIP2-ZS}, we use the exact 50 paired prompts of \saysee~\cite{xu2026saysee} in identical unit-norm coordinates; linear probes on \texttt{SigLIP2} and \texttt{DINOv3} are trained strictly on disjoint \texttt{OpenFake} and \texttt{DDA-COCO} subsets.
+
+\paragraph{Zero-fake calibration pool and LOSO protocol.}
+The single-step format grid uses $80$ COCO~\cite{lin2014coco} photos $\times 35$ conditions. The multi-source real-only calibration pool combines three disjoint real sources (COCO, LAION, and AI-vs-Real photography): $2{,}600$ unique photos ($n_A = n_B = 1{,}300$) for \texttt{PE-Core-L}, \texttt{SigLIP2}, and \texttt{DINOv3}, and $1{,}100$ unique photos ($n_A = n_B = 550$) for flagship \texttt{PE-Core-bigG}. Under strict leave-one-source-out (LOSO) evaluation, LAION is excluded when testing \texttt{WildFake} and AI-vs-Real is excluded when testing \texttt{AI-vs-Real}. Every unique photo in $\mathcal{D}_B$ contributes strictly one independent view, verified disjoint from $\mathcal{D}_A$ and all test splits.
+
+\paragraph{Evaluation suites and metrics.}
+We evaluate across seven core suites: \texttt{WildFake-Clean} and \texttt{WildFake-Chain}~\cite{hong2025wildfake} (500R/500F across SDXL, DALL-E 3, Midjourney v5, GigaGAN), \texttt{AI-vs-Real} (400R/400F), \texttt{OpenFake-Core} and \texttt{OpenFake-Reddit}~\cite{livernoche2025openfake} (400R/400F each, plus resolution-capped \texttt{OpenFake-Reddit-Cap1024}), and \texttt{MLLMGenSet-Clean} and \texttt{MLLMGenSet-Chain}~\cite{zhang2026mllmgenset} (357R/139F). The \texttt{Chain} suites apply an unseen 6-step social-media propagation chain (JPEG $\to$ bicubic downscale $\to$ contrast/sharpen $\to$ JPEG $\to$ bilinear upscale $\to$ JPEG/WebP). Four non-edited real counterfactual stress tests ($400$ held-out COCO photos each) measure FPR under clean originals (\texttt{CF-Orig}), unseen $0.5\times \to 2\times$ bicubic rescaling (\texttt{CF-Rescale}), simulated triple repost (\texttt{CF-Repost}), and severe WebP-50 compression (\texttt{CF-WebP50}). For confound-free frontier evaluation, we build \texttt{MLLMGenSet-Large} ($1{,}000$ reals with $451$ native PNGs; $1{,}000$ fakes balanced across $250$ each from \texttt{FLUX.2}, \texttt{GPT Image 2}, \texttt{Nano Banana 2}, and \texttt{Qwen Image 2.1}) evaluated clean, uniformly resized to $768$\,px (\texttt{Matched-768}), and after the 6-step chain (\texttt{mllml\_chain}). We report AUROC, deployed Split-Conformal $(\mathrm{FPR}, \mathrm{TPR})$ at $\alpha=5\%$ ($\alpha=1\%$ in the supplement), exact matched-$5\%$ FPR TPR (\texttt{T@5}), 1,000-bootstrap 95\% confidence intervals, selective abstention AURC, and end-to-end latency.
+
+\subsection{Main Results on Flagship and Multi-Backbone VFMs}
+\label{sec:main_results}
+
+\begin{table*}[t]
+\centering
+\caption{Flagship \texttt{PE-Core-bigG-14-448} (exact \saysee backbone, $1.88$B) under strict single-view photo-level Split Conformal calibration at $\alpha = 5\%$ ($n_B = 550$ unique photos, \diffcal validation $R^2 = 0.722$). Entries report AUROC and deployed FPR/TPR (\%); counterfactual rows report real-image FPR (\%) where $\le 5.0\%$ satisfies the target. Rightmost column gives 1,000-bootstrap 95\% CIs of \diffcalgrp minus \saysee-Grp ($\Delta\mathrm{TPR}$ on binary suites, $\Delta\mathrm{FPR}$ on counterfactuals).}
+\label{tab:flagship}
+\setlength{\tabcolsep}{4.5pt}
+\footnotesize
+\begin{tabular}{lcccccc}
+\toprule
+Suite & Raw (AUC / F / T) & \saysee-1F & \diffcal (Pool) & \diffcalgrp & \texttt{Diff3F-Grp} & $\Delta$ \diffcalgrp vs. \saysee-Grp [95\% CI] \\
+\midrule
+\texttt{WildFake-Clean}         & 99.6 / 2.6 / 98.8 & 99.2 / 6.6 / 97.2 & 99.5 / 8.0 / 99.8 & 99.5 / 7.2 / \textbf{99.8} & 99.5 / 7.4 / \textbf{100.0} & $+3.0\,[+1.6,\,+4.6]$ \\
+\texttt{WildFake-Chain}         & 99.4 / 3.6 / 97.2 & 98.5 / 2.2 / 81.2 & 98.4 / 4.0 / 89.2 & 98.4 / 3.8 / \textbf{88.0} & 98.4 / 4.0 / \textbf{88.6}  & $+9.9\,[+7.4,\,+12.8]$ \\
+\texttt{AI-vs-Real}             & 92.7 / 1.2 / 58.0 & 90.8 / 2.8 / 66.2 & 91.9 / 4.5 / 68.0 & 91.9 / 3.8 / 63.0          & 91.7 / 3.2 / 62.0           & $-1.5\,[-4.3,\,+1.3]$ \\
+\texttt{OpenFake-Core}          & 98.4 / 0.8 / 75.0 & 98.5 / 0.5 / 76.8 & 97.5 / 1.0 / 74.8 & 97.5 / 0.5 / 66.8          & 97.8 / 0.0 / 63.2           & $-7.8\,[-11.3,\,-4.3]$ \\
+\texttt{OpenFake-Reddit}        & 85.5 / 1.2 / 49.8 & 74.0 / 5.8 / 46.5 & 81.8 / 9.2 / 62.3 & 81.8 / 6.5 / \textbf{57.5} & 81.6 / 6.0 / 55.2           & $+13.3\,[+9.7,\,+17.3]$ \\
+\texttt{OpenFake-Reddit-Cap1024}& 81.6 / 2.2 / 49.2 & 71.7 / 7.0 / 44.5 & 80.4 / 11.0 / 61.5& 80.4 / 6.0 / \textbf{57.2} & 80.6 / 6.0 / 54.8           & --- \\
+\texttt{MLLMGenSet-Clean}       & 96.4 / 3.1 / 69.8 & 92.1 / 7.0 / 66.9 & 96.2 / 7.3 / 80.6 & 96.2 / 5.3 / \textbf{77.0} & 96.3 / 5.0 / \textbf{77.0}  & $+12.4\,[+5.8,\,+19.4]$ \\
+\texttt{MLLMGenSet-Chain}       & 84.2 / 4.2 / 56.8 & 87.2 / 2.0 / 48.2 & 87.2 / 1.7 / 56.1 & 87.2 / 0.8 / 48.2          & 87.6 / 0.8 / 44.6           & $+0.7\,[-2.2,\,+3.6]$ \\
+\midrule
+\texttt{CF-Orig} (FPR $\le 5\%$)          & 0.8  & 3.5  & 5.2 & \textbf{3.2} & \textbf{2.2} & $+0.2\,[-1.2,\,+1.7]$ \\
+\texttt{CF-Rescale} (FPR $\le 5\%$)       & 1.8  & 7.5  & 8.0 & \textbf{5.0} & \textbf{4.2} & $-1.5\,[-3.0,\,-0.2]$ \\
+\texttt{CF-Triple-Repost} (FPR $\le 5\%$) & 9.0  & 0.5  & 1.2 & \textbf{0.5} & \textbf{0.5} & $+0.0\,[+0.0,\,+0.0]$ \\
+\texttt{CF-WebP50} (FPR $\le 5\%$)        & 27.8 & 2.2  & 3.0 & \textbf{2.0} & \textbf{1.8} & $-0.3\,[-0.8,\,+0.0]$ \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig4_pebigg_flagship.pdf}
+  \caption{Flagship \texttt{PE-Core-bigG-14-448} evaluation under strict LOSO single-view Split Conformal calibration ($\alpha = 5\%$). (a) Counterfactual real-image FPR: raw scores reach $27.8\%$ on \texttt{WebP50} and \saysee reaches $7.5\%$ on unseen bicubic rescaling, whereas \diffcalgrp ($5.0\%$) and \texttt{Diff3F-Grp} ($4.2\%$) satisfy $\le 5.0\%$ on all four counterfactuals. (b) Causal mechanism ablation on \texttt{OpenFake-Reddit}: adding balanced multi-source semantic covariance cuts fake-versus-real offset leakage ($b_{\text{fake}} - b_{\text{real}}$) in half ($+0.0244 \to +0.0121$) and restores AUROC ($76.4\% \to 82.5\%$), while compound prototypes and group-conditional thresholding control unseen rescaling FPR.}
+  \label{fig:pebigg}
+\end{figure*}
+
+\cref{tab:flagship} and \cref{fig:pebigg} report flagship \texttt{PE-Core-bigG-14-448} performance at $\alpha = 5\%$. Uncalibrated raw scores fail catastrophically under benign social-media transcoding (\texttt{CF-WebP50} FPR $27.8\%$, \texttt{CF-Triple-Repost} $9.0\%$). \saysee reduces WebP50 FPR to $2.2\%$ but still violates the $5\%$ bound on unseen $0.5\times \to 2\times$ bicubic rescaling ($7.5\%$ for \saysee-1F, $7.0\%$ for \saysee-3F) and collapses on \texttt{OpenFake-Reddit} ($85.5\% \to 74.0\%$ AUROC). \diffcalgrp satisfies $\mathrm{FPR} \le 5.0\%$ on all four non-edited counterfactuals ($3.2\% / 5.0\% / 0.5\% / 2.0\%$, and $2.2\% / 4.2\% / 0.5\% / 1.8\%$ for \texttt{Diff3F-Grp}) while achieving statistically significant TPR gains over \saysee-Grp on \texttt{WildFake-Chain} ($+9.9$\,pp, 95\% CI $[+7.4, +12.8]$), \texttt{OpenFake-Reddit} ($+13.3$\,pp $[+9.7, +17.3]$), and \texttt{MLLMGenSet-Clean} ($+12.4$\,pp $[+5.8, +19.4]$, with \texttt{Diff3F} vs. \saysee-3F reaching $+15.3$\,pp $[+9.4, +21.6]$). On resolution-capped \texttt{OpenFake-Reddit-Cap1024}, \diffcalgrp retains $80.4\%$ AUROC ($6.0/57.2\%$) versus $71.7\%$ ($7.0/44.5\%$) for \saysee-1F. The one trade-off appears on \texttt{OpenFake-Core} ($-7.8$\,pp under worst-source \diffcalgrp due to tighter group thresholding, whereas pooled \diffcal is within $-2.0$\,pp $[-5.0, +1.0]$).
+
+\begin{table*}[t]
+\centering
+\caption{Cross-backbone comparison at $\alpha = 5\%$ under strict single-view Split Conformal calibration ($n_B = 1{,}300$ for \texttt{PE-Core-L}, \texttt{SigLIP2}, and \texttt{DINOv3}; $n_B = 550$ for \texttt{PE-Core-bigG}). CF-Max is the maximum real-image FPR (\%) across all four non-edited counterfactuals. Values for test suites report \diffcalgrp AUROC / FPR / TPR (\%). For \texttt{SigLIP2-ZS} ($R^2 = 0.539 < 0.55$), gating compound prototypes to $K=35$ balanced orthogonal prototypes reduces CF-Max from $8.2\%$ to $3.5\%$.}
+\label{tab:multibackbone}
+\setlength{\tabcolsep}{4.5pt}
+\footnotesize
+\begin{tabular}{llcccccccc}
+\toprule
+Backbone & Mode & $R^2$ & \multicolumn{3}{c}{CF-Max FPR (\%) $\downarrow$} & \texttt{WF-Chain} & \texttt{OF-Reddit} & \texttt{MLLM-Clean} & \texttt{MLLM-Chain} \\
+\cmidrule(lr){4-6}
+ & & & Raw & \saysee & \diffcalgrp & (AUC / F / T) & (AUC / F / T) & (AUC / F / T) & (AUC / F / T) \\
+\midrule
+\texttt{PE-Core-bigG-14-448} & Zero-Shot & 0.722 & 27.8 & 7.5 & \textbf{5.0} & 98.4 / 3.8 / 88.0 & 81.8 / 6.5 / 57.5 & 96.2 / 5.3 / 77.0 & 87.2 / 0.8 / 48.2 \\
+\texttt{PE-Core-L-14-336}    & Zero-Shot & 0.610 & 11.2 & 7.0 & \textbf{2.8} & 97.7 / 2.6 / 86.8 & 55.3 / 3.5 / 22.0 & 90.9 / 3.9 / 59.7 & 79.5 / 1.4 / 12.2 \\
+\texttt{SigLIP2-L-384}       & Zero-Shot & 0.539 & 13.5 & 5.2 & 8.2 (3.5$^\dagger$) & 91.5 / 11.2 / 80.6 & 41.3 / 3.5 / 11.5 & 89.1 / 8.4 / 60.4 & 75.3 / 4.2 / 9.4 \\
+\texttt{SigLIP2-L-384}       & Linear Probe & 0.475 & 3.2 & 5.2 & \textbf{1.0} & 84.3 / 9.6 / 60.4 & 91.7 / 1.0 / 32.8 & 82.4 / 0.3 / 5.0 & 74.1 / 0.0 / 2.2 \\
+\texttt{DINOv3-L-Full}       & Linear Probe & 0.261 & 6.0 & 5.2 & \textbf{2.2} & 84.6 / 3.4 / 56.6 & 88.8 / 1.0 / 32.0 & 67.0 / 1.4 / 5.0 & 53.0 / 1.4 / 0.0 \\
+\bottomrule
+\multicolumn{10}{l}{\scriptsize $^\dagger$ Compound prototypes gated off ($K=35$ \texttt{MultiSrc-Orth-See-Grp}) when Fold-A differential validation $R^2 < 0.55$.}
+\end{tabular}
+\end{table*}
+
+\cref{tab:multibackbone} extends evaluation across all four VFMs. On \texttt{PE-Core-L}, \diffcalgrp cuts worst-case counterfactual FPR from $11.2\%$ (Raw) and $7.0\%$ (\saysee) down to $2.8\%$ (95\% CI on \texttt{CF-Rescale} vs. \saysee-Grp: $-1.5$\,pp $[-2.8, -0.5]$), while lifting \texttt{WildFake-Chain} TPR by $+5.8$\,pp $[+3.6, +8.0]$ and \texttt{MLLMGenSet-Clean} TPR by $+15.2$\,pp $[+9.4, +22.3]$. On \texttt{DINOv3-L}, \diffcalgrp caps all counterfactuals at $\le 2.2\%$ (down from $6.0\%$ Raw and $5.2\%$ \saysee). On \texttt{SigLIP2-ZS}, whose differential fit $R^2 = 0.539$ is noticeably weaker, adding compound prototypes overfits \texttt{CF-Rescale} ($8.2\%$); gating compound prototypes off whenever Fold-A $R^2 < 0.55$ restores worst-case counterfactual FPR to $3.5\%$ (\cref{sec:ablations}).
+
+\subsection{Confound-Free 2026 MLLM Audit}
+\label{sec:mllm_large}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig2_mllm_large_confound_free.pdf}
+  \caption{Confound-free evaluation on \texttt{MLLMGenSet-Large} ($n=2{,}000$, resolution-matched \texttt{Matched-768}, $451$ native real PNGs) under \diffcal. (a) AUROC across all samples, codec- and category-matched \texttt{Hybrid PNG-ONLY}, natural photography (\texttt{Texture}), and documents/receipts (\texttt{Structure}). (b) Strictly matched $5.0\%$ FPR TPR (\texttt{T@5}): zero-shot VLM directions outperform supervised probes by $1.71\times$ within identical \texttt{SigLIP2} features and $3.29\times$ between \texttt{PE-Core-L} and \texttt{DINOv3-L}.}
+  \label{fig:mllm_large}
+\end{figure*}
+
+\begin{table}[t]
+\centering
+\caption{\texttt{MLLMGenSet-Large} ($n=2{,}000$) confound-free evaluation under \diffcal: AUROC / exact matched-$5\%$ FPR TPR (\texttt{T@5}, \%) on resolution-matched \texttt{Matched-768} subsets and 6-step propagation (\texttt{mllml\_chain}).}
+\label{tab:mllm_large}
+\setlength{\tabcolsep}{3.0pt}
+\footnotesize
+\begin{tabular}{lccccc}
+\toprule
+Model & \texttt{All-768} & \texttt{Hyb-PNG} & \texttt{Texture} & \texttt{Struct.} & \texttt{Chain} \\
+\midrule
+\texttt{PE-bigG} (ZS)    & \textbf{84.5} / 49.5 & 85.4 / 63.8 & \textbf{96.4} / \textbf{89.4} & \textbf{98.9} / \textbf{95.1} & \textbf{76.9} / \textbf{45.4} \\
+\texttt{PE-Core-L} (ZS)  & 78.5 / \textbf{51.3} & \textbf{86.1} / \textbf{68.4} & 95.8 / 86.2 & 92.4 / 72.5 & 68.3 / 18.4 \\
+\texttt{SigLIP2} (ZS)    & 78.7 / 42.0 & 81.3 / 57.1 & 81.9 / 51.0 & 95.6 / 81.0 & 62.5 / 6.4 \\
+\texttt{SigLIP2} (Probe) & 67.7 / 24.5 & 81.8 / 42.6 & 88.9 / 54.7 & 70.4 / 20.3 & 71.7 / 22.5 \\
+\texttt{DINOv3-L} (Probe)& 58.4 / 15.6 & 66.8 / 27.0 & 61.9 / 22.3 & 68.3 / 14.4 & 51.6 / 5.2 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Raw web benchmarks often confound authenticity with image resolution or file codec (e.g., JPEG reals versus PNG fakes). On \texttt{MLLMGenSet-Large} ($n=2{,}000$), controlling simultaneously for resolution (\texttt{Matched-768}), lossless PNG encoding (\texttt{Hybrid PNG-ONLY}, 449R/345F), natural photography (\texttt{Texture}, 181R/349F), and documents (\texttt{Structure}, 217R/306F) yields two clear findings (\cref{fig:mllm_large}, \cref{tab:mllm_large}). First, under strictly matched $5.0\%$ FPR (\texttt{T@5}), zero-shot language-guided directions maintain a $1.71\times$ advantage over a supervised linear probe on the exact same \texttt{SigLIP2} backbone ($42.0\%$ vs. $24.5\%$) and a $3.29\times$ advantage between \texttt{PE-Core-L} and \texttt{DINOv3-L} ($51.3\%$ vs. $15.6\%$). Second, flagship \texttt{PE-Core-bigG} achieves $84.5\%$ AUROC on \texttt{Matched-768} (per generator: \texttt{FLUX.2} $98.1\%$/\texttt{T@5}=$90.4\%$, \texttt{Qwen Image 2.1} $92.7\%$/$64.4\%$, \texttt{GPT Image 2} $78.3\%$/$26.4\%$, \texttt{Nano Banana 2} $68.8\%$/$16.8\%$), reaches $95.1\%$ \texttt{T@5} on \texttt{Structure} ($6.6\times$ \texttt{DINOv3-L}), and retains $45.4\%$ \texttt{T@5} after the 6-step propagation chain ($2.47\times$ \texttt{PE-Core-L}, $2.02\times$ \texttt{SigLIP2-Probe}, and $8.73\times$ \texttt{DINOv3-L}). On clean \texttt{MLLMGenSet-Large}, \diffcalgrp improves \texttt{PE-Core-bigG} over \saysee-1F by $+7.0$\,pp AUROC ($78.8\% \to 85.8\%$), $-4.9$\,pp FPR ($18.5\% \to 13.6\%$), and $+12.2$\,pp TPR ($54.8\% \to 67.0\%$).
+
+Notably, \texttt{PE-Core-bigG}'s \texttt{All-768} \texttt{T@5} ($49.5\%$) sits slightly below \texttt{PE-Core-L} ($51.3\%$) despite a $+6.0$\,pp AUROC lead. Inspecting \texttt{Hybrid PNG-ONLY} explains why: $70.4\%$ of its $449$ authentic PNGs are non-photographic webpage screenshots and text-overlay memes, which score far above natural photographs along $w$. Because photographic calibration pools contain almost no real screenshots, physically faithful $w$-orthogonal format calibration correctly assigns near-zero compression offset to lossless PNG screenshots, leaving a real-domain screenshot shift that raises the global 5\% quantile. Once photographic and document subsets are isolated (\texttt{Texture}, \texttt{Structure}, and \texttt{min\_side}$\ge 700$), \texttt{PE-Core-bigG} dominates across every metric ($89.4\%$, $95.1\%$, and $67.1\%$ \texttt{T@5}).
+
+\subsection{Selective Abstention and Budgeted Cascades}
+\label{sec:abstention_cascade}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig3_fair_reside_and_cascade.pdf}
+  \caption{FPR-aligned selective abstention and cross-family orthogonal cascade ($\alpha = 5\%$, single-view Split Conformal). (a) Using identical \diffcal scores and identical conformal thresholds on \texttt{PE-Core-L}, our zero-fake decision margin achieves lower AURC (with 95\% CIs excluding zero) than supervised multi-layer \reside (trained on 2,000 labeled \texttt{OpenFake} samples) on unseen \texttt{MLLMGenSet-Clean} and \texttt{MLLMGenSet-Chain}. (b) Escalating only boundary samples from \texttt{PE-Core-L} to \texttt{DINOv3-L} via $T_{\text{LSE}}$ recovers in-family \texttt{OpenFake-Reddit} TPR while protecting unseen 2026 MLLM TPR from blind-peer veto.}
+  \label{fig:reside_cascade}
+\end{figure*}
+
+\paragraph{FPR-aligned selective abstention vs. \reside.}
+We compare our zero-fake margin $m(x)$ against supervised multi-layer \reside~\cite{zheng2026reside} (fit on four intermediate ViT layers plus base score using $2{,}000$ labeled \texttt{OpenFake} images; asterisked in \cref{fig:reside_cascade}). Both methods share identical \diffcal scores and identical single-view Split Conformal thresholds. On \texttt{PE-Core-L} (\cref{fig:reside_cascade}a), zero-fake margin statistically beats \reside on unseen \texttt{MLLMGenSet-Clean} ($\Delta\mathrm{AURC} = -0.0163$, 95\% CI $[-0.0231, -0.0102]$), \texttt{MLLMGenSet-Chain} ($-0.0628$ $[-0.0779, -0.0470]$), \texttt{WildFake-Clean} ($-0.0012$ $[-0.0023, -0.0001]$), and \texttt{OpenFake-Core}$^*$ ($-0.0144$ $[-0.0223, -0.0074]$), losing only on \texttt{OpenFake-Reddit}$^*$ ($+0.0570$), which belongs to \reside's own training family. On \texttt{DINOv3-L}, where intermediate layers are directly aligned with the supervised probe, \reside provides small in-distribution AURC gains ($0.0040$--$0.0106$) and ties on unseen MLLMs (full table in the supplement).
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig5_fast_to_flagship_cascade.pdf}
+  \caption{Strictly zero-fake Fast-to-Flagship Split-Conformal cascade (\texttt{PE-Core-L} $101.8$\,ms $\to$ \texttt{PE-Core-bigG-14-448} $1{,}001.4$\,ms, photo-disjoint single-view Fold B, $\alpha = 5\%$). (a) Latency versus 7-suite mean TPR Pareto frontier: escalating $12.7\%$--$20.2\%$ of boundary samples yields a $3.3\times$--$4.4\times$ speedup over standalone \texttt{PE-Core-bigG} while recovering $+10.2$ to $+13.8$\,pp mean TPR. (b) Per-suite TPR and FPR across all seven suites.}
+  \label{fig:fast_flagship}
+\end{figure*}
+
+\begin{table}[t]
+\centering
+\caption{Strictly zero-fake Fast-to-Flagship cascade (\texttt{PE-Core-L} $\to$ \texttt{PE-Core-bigG-14-448}, photo-disjoint Fold-A/B, \diffcalgrp $\alpha=5\%$). Entries show FPR / TPR (\%), mean Stage-2 call rate, and latency.}
+\label{tab:fast_flagship}
+\setlength{\tabcolsep}{3.0pt}
+\footnotesize
+\begin{tabular}{lcccc}
+\toprule
+Suite & \texttt{PE-L} Only & \texttt{Casc$\sim$10\%} & \texttt{Casc$\sim$20\%} & \texttt{bigG} Only \\
+ & (102\,ms) & (229\,ms, $4.4\times$) & (304\,ms, $3.3\times$) & (1,001\,ms) \\
+\midrule
+\texttt{WF-Clean}     & 5.8 / 95.8 & 6.0 / 97.8 & 6.8 / 98.8 & 7.2 / 99.8 \\
+\texttt{WF-Chain}     & 2.0 / 83.6 & 1.8 / 87.4 & 2.8 / \textbf{89.6} & 3.8 / 88.0 \\
+\texttt{AI-vs-Real}   & 2.8 / 35.5 & 3.8 / 49.5 & 3.8 / 52.8 & 3.8 / 63.0 \\
+\texttt{OF-Core}      & 2.0 / 58.0 & 1.5 / 65.8 & 1.0 / \textbf{67.2} & 0.5 / 66.8 \\
+\texttt{OF-Reddit}    & 2.8 / 20.0 & 4.2 / 29.2 & 5.0 / 35.5 & 6.5 / 57.5 \\
+\texttt{MLLM-Clean}   & 3.4 / 53.2 & 5.3 / 73.4 & 5.3 / \textbf{77.0} & 5.3 / 77.0 \\
+\texttt{MLLM-Chain}   & 0.8 / 8.6  & 0.6 / 23.0 & 0.3 / 30.9 & 0.8 / 48.2 \\
+\midrule
+\textbf{7-Suite Mean} & 2.8 / 50.7 & 3.3 / \textbf{60.9} & 3.6 / \textbf{64.5} & 4.0 / 71.5 \\
+Mean Call Rate        & 0.0\%      & 12.7\%     & 20.2\%     & 100.0\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Strictly zero-fake fast-to-flagship and orthogonal cascades.}
+\cref{tab:fast_flagship} and \cref{fig:fast_flagship} evaluate our strictly zero-fake \texttt{PE-Core-L} ($101.8$\,ms) $\to$ \texttt{PE-Core-bigG-14-448} ($1{,}001.4$\,ms) cascade with direct Stage-2 handoff ($T_{\text{esc}} = z_2$), enforcing exact Fold-A/B photo disjointness between both encoders. Escalating $12.7\%$ of boundary samples ($[1.25, 2.40]$ Fold-A band) lifts 7-suite mean TPR from $50.7\%$ to $60.9\%$ ($+10.2$\,pp) at $229$\,ms ($4.4\times$ faster than standalone \texttt{bigG}) with mean FPR $3.3\%$. Widening the band to $[0.85, 2.55]$ ($20.2\%$ calls, $304$\,ms, $3.3\times$ speedup) reaches $64.5\%$ mean TPR ($+13.8$\,pp), matching or exceeding standalone \texttt{PE-Core-bigG} on \texttt{WildFake-Chain} ($2.8/89.6\%$ vs. $3.8/88.0\%$), \texttt{OpenFake-Core} ($1.0/67.2\%$ vs. $0.5/66.8\%$), and \texttt{MLLMGenSet-Clean} ($5.3/77.0\%$ exact tie). In the cross-family orthogonal regime (\cref{fig:reside_cascade}b), escalating $17.9\%$ of \texttt{PE-Core-L} boundary samples to \texttt{DINOv3-L} ($+7$\,ms) raises \texttt{OpenFake-Reddit}$^*$ TPR from $26.0\%$ to $32.0\%$ while lowering FPR ($6.0\% \to 4.8\%$) and keeping \texttt{MLLMGenSet-Clean} TPR at $66.9\%$ (versus $54.7\%$ for naive full-set fusion).
+
+\subsection{Ablations and Empirically Verified Failure Modes}
+\label{sec:ablations}
+
+\paragraph{Causal mechanism ablation on \texttt{OpenFake-Reddit}.}
+Under strict LOSO on \texttt{PE-Core-bigG} (\cref{fig:pebigg}b), replacing non-orthogonal 1-source \saysee-1F ($76.4\%$ AUROC, $b_{\text{fake}} - b_{\text{real}} = +0.0244$) with 1-source $w$-orthogonal \texttt{Orth-See} yields $76.9\%$ ($+0.0226$). Expanding to balanced multi-source semantic covariance (\texttt{MultiSrc-Orth-See}, $K=35$) cuts offset leakage in half ($+0.0121$) and restores AUROC to $82.5\%$ ($+6.1$\,pp), demonstrating that narrow single-source semantic covariance is the primary driver of out-of-domain offset leakage. Adding compound prototypes and group-conditional thresholding (\diffcalgrp) preserves AUROC ($81.8\%$) while reducing \texttt{CF-Rescale} FPR from $9.2\%$ to $5.0\%$.
+
+\paragraph{Zero-leak single-variable $\hat{\Sigma}_{\text{sem}}$ ablation.}
+Holding paired transitions, compound prototypes, and single-view $\mathcal{D}_B$ strictly identical (\cref{fig:overview}b), expanding unlabeled real sources inside $\hat{\Sigma}_{\text{sem}}$ from 1-Src (COCO) to 2-Src LOSO (COCO+AIVR) and 3-Src (+LAION, masked on \texttt{WildFake}) reduces \texttt{PE-Core-L} \texttt{CF-Rescale} FPR from $7.2\%$ to $5.0\%$ and $5.5\%$ (Grp $4.5\% \to 4.2\%$), cuts \texttt{SigLIP2-ZS} LOSO \texttt{WildFake-Chain} FPR nearly in half ($21.0\% \to 12.0\%$), and monotonically lifts \texttt{MLLMGenSet-Clean} TPR on both \texttt{PE-Core-L} ($62.6\% \to 69.1\% \to 70.5\%$) and \texttt{SigLIP2-ZS} ($56.8\% \to 59.0\% \to 60.4\%$).
+
+\paragraph{Empirically falsified alternatives.}
+Several plausible mechanisms failed under strict counterfactual controls and were excluded from the final design (full diagnostics in the supplement):
+(1) \emph{Density-ratio WCP}~\cite{tibshirani2019wcp} in a 6-dimensional format subspace degraded TPR without improving worst-case FPR over unweighted Split Conformal, while stream effective sample size (\texttt{ESS6}) false-alarmed on valid single-format streams (\texttt{CF-WebP50}: $\mathrm{ESS6} = 0.005$).
+(2) \emph{Per-prototype heteroscedastic division} ($\sqrt{p_\lambda(z)^\top \hat{v}}$) inflated \texttt{PE-Core-L} \texttt{CF-Rescale} FPR from $10.0\%$ to $15.8\%$ because crisp images received smaller variance denominators.
+(3) \emph{Unsupervised rank-distortion gating} ($\mathrm{CDR} = 1 - \Spearman(s_{\text{raw}}, s_{\text{cal}})$) cannot separate beneficial large format shifts (\texttt{MLLMGenSet-Chain}: $\mathrm{CDR}=0.129$, $\Delta\mathrm{AUC}=+1.7$\,pp) from representation blindness (\texttt{OpenFake-Reddit}: $\mathrm{CDR}=0.038$, $\Delta\mathrm{AUC}=-9.3$\,pp).
+(4) \emph{Unconditioned five-crop dispersion} (\texttt{CropStd}) achieved $83.6\%$--$85.9\%$ raw AUROC primarily as a resolution proxy (\texttt{min\_side} AUROC $70.2\%$--$90.9\%$); controlling for resolution reduced its signal to $67.1\%$--$70.4\%$, so it is excluded from selective confidence.

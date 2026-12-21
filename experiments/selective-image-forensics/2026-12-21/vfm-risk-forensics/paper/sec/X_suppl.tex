@@ -1,0 +1,102 @@
+\clearpage
+\setcounter{page}{1}
+\maketitlesupplementary
+
+\section{Implementation and Degradation Specifications}
+\label{sec:suppl_impl}
+
+\paragraph{Single-step format grid ($K_0 = 35$).}
+Each of $M = 80$ authentic COCO photographs is transformed across five short-side resolutions ($\{336, 512, 768, 1024, \text{native}\}$) and seven codecs ($\{\text{lossless}, \text{JPEG } 95, 85, 75, 50, \text{WebP } 80, 50\}$), with $1024$\,px lossless as reference condition $k_0$.
+
+\paragraph{Generic 1--4 step Fold-A compound augmentation.}
+To build semantic-free compound prototypes strictly without knowing test-time propagation chains, each Fold-A photo receives two independent 1--4 step random benign transform sequences sampled from resizing to $[288, 1024]$\,px, random round-trip rescaling ($0.35\times$--$0.85\times$ down and up across bilinear/bicubic/Lanczos filters), JPEG/WebP compression ($Q \in [38, 95]$), and mild Gaussian blur or sharpness/contrast adjustments.
+
+\paragraph{Evaluation 6-step social-media chain and counterfactuals.}
+The held-out evaluation chain (\texttt{WildFake-Chain}, \texttt{MLLMGenSet-Chain}, \texttt{mllml\_chain}) applies six fixed sequential stages: JPEG ($85/90/92$) $\to$ bicubic downscale ($0.60\times$--$0.85\times$) $\to$ mild contrast/sharpen $\to$ JPEG ($65/70/75$) $\to$ bilinear upscale back to original size $\to$ final JPEG/WebP ($70/75/80$). The four non-edited real counterfactual stress tests use $400$ held-out COCO photos: \texttt{CF-Orig} (unmodified), \texttt{CF-Rescale} ($0.5\times$ bicubic down $\to 2\times$ bicubic up), \texttt{CF-Triple-Repost} (JPEG 85 $\to$ $720$\,px $\to$ JPEG 75 $\to$ $600$\,px $\to$ WebP 75), and \texttt{CF-WebP50}.
+
+\section{Additional Quantitative Results}
+\label{sec:suppl_tables}
+
+\begin{table}[h]
+\centering
+\caption{Flagship \texttt{PE-Core-bigG-14-448} at strict extreme-tail target $\alpha = 1.0\%$ ($n_B = 550$ unique photos). Entries show FPR / TPR (\%) on binary suites and FPR (\%) on counterfactuals.}
+\label{tab:suppl_a1}
+\setlength{\tabcolsep}{4pt}
+\footnotesize
+\begin{tabular}{lcccc}
+\toprule
+Suite & Raw & \saysee-1F & \diffcal (Pool) & \diffcalgrp \\
+\midrule
+\texttt{WildFake-Clean}   & 0.6 / 88.0 & 1.4 / 87.4 & 1.6 / \textbf{96.0} & 1.4 / 92.2 \\
+\texttt{WildFake-Chain}   & 0.4 / 79.2 & 0.4 / 46.6 & 0.4 / \textbf{51.4} & 0.2 / 45.0 \\
+\texttt{AI-vs-Real}       & 0.0 / 32.5 & 0.2 / 39.0 & 0.0 / 32.5          & 0.0 / 27.8 \\
+\texttt{OpenFake-Core}    & 0.0 / 39.0 & 0.0 / 44.0 & 0.0 / 39.8          & 0.0 / 28.0 \\
+\texttt{OpenFake-Reddit}  & 0.0 / 33.2 & 0.5 / 24.2 & 0.2 / \textbf{36.2} & 0.2 / 29.2 \\
+\texttt{MLLMGenSet-Clean} & 0.3 / 42.4 & 1.1 / 54.7 & 0.3 / \textbf{56.1} & 0.3 / 46.0 \\
+\texttt{MLLMGenSet-Chain} & 0.3 / 33.1 & 0.3 / 28.1 & 0.0 / 26.6          & 0.0 / 20.1 \\
+\midrule
+\texttt{CF-Orig}          & 0.0 & 0.5 & 0.2 & \textbf{0.0} \\
+\texttt{CF-Rescale}       & 0.2 & 1.8 & 1.0 & \textbf{0.2} \\
+\texttt{CF-Triple-Repost} & 1.0 & 0.0 & 0.0 & \textbf{0.0} \\
+\texttt{CF-WebP50}        & 3.8 & 0.0 & 0.0 & \textbf{0.0} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[h]
+\centering
+\caption{Complete FPR-aligned selective abstention comparison (\texttt{Margin} vs. supervised \reside, $\alpha = 5\%$) reporting AURC and 1,000-bootstrap 95\% CI of $\Delta\mathrm{AURC} = \mathrm{AURC}_{\text{Margin}} - \mathrm{AURC}_{\text{ReSIDe}}$ (negative favors zero-fake \texttt{Margin}). Asterisk denotes \reside's training dataset family.}
+\label{tab:suppl_reside}
+\setlength{\tabcolsep}{3.0pt}
+\footnotesize
+\begin{tabular}{llccc}
+\toprule
+Backbone & Suite & Margin & \reside & $\Delta\mathrm{AURC}$ [95\% CI] \\
+\midrule
+\multirow{7}{*}{\texttt{PE-Core-L}}
+& \texttt{WF-Clean}   & \textbf{0.0078} & 0.0090 & $-0.0012\,[-0.0023,\,-0.0001]$ \\
+& \texttt{WF-Chain}   & \textbf{0.0181} & 0.0186 & $-0.0004\,[-0.0021,\,+0.0013]$ \\
+& \texttt{AI-vs-Real} & 0.1805 & \textbf{0.1730} & $+0.0076\,[-0.0002,\,+0.0154]$ \\
+& \texttt{OF-Core}$^*$  & \textbf{0.0638} & 0.0782 & $-0.0144\,[-0.0223,\,-0.0074]$ \\
+& \texttt{OF-Reddit}$^*$& 0.4510 & \textbf{0.3946} & $+0.0570\,[+0.0401,\,+0.0739]$ \\
+& \texttt{MLLM-Clean} & \textbf{0.0474} & 0.0638 & $-0.0163\,[-0.0231,\,-0.0102]$ \\
+& \texttt{MLLM-Chain} & \textbf{0.1112} & 0.1741 & $-0.0628\,[-0.0779,\,-0.0470]$ \\
+\midrule
+\multirow{7}{*}{\texttt{DINOv3-L}}
+& \texttt{WF-Clean}   & 0.0806 & \textbf{0.0766} & $+0.0040\,[+0.0023,\,+0.0059]$ \\
+& \texttt{WF-Chain}   & 0.1246 & \textbf{0.1184} & $+0.0062\,[+0.0040,\,+0.0087]$ \\
+& \texttt{AI-vs-Real} & 0.2777 & \textbf{0.2689} & $+0.0088\,[+0.0046,\,+0.0136]$ \\
+& \texttt{OF-Core}$^*$  & 0.1109 & \textbf{0.1042} & $+0.0067\,[+0.0042,\,+0.0096]$ \\
+& \texttt{OF-Reddit}$^*$& 0.1532 & \textbf{0.1426} & $+0.0106\,[+0.0074,\,+0.0139]$ \\
+& \texttt{MLLM-Clean} & \textbf{0.1761} & 0.1793 & $-0.0032\,[-0.0098,\,+0.0041]$ \\
+& \texttt{MLLM-Chain} & 0.2544 & \textbf{0.2525} & $+0.0020\,[-0.0084,\,+0.0125]$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[h]
+\centering
+\caption{Flagship orthogonal peer cascade (\texttt{PE-Core-bigG-14-448} $1{,}001.4$\,ms $\to$ \texttt{DINOv3-L-Full} $42.6$\,ms, $T_{\text{LSE}}$, photo-disjoint Fold-A/B, \diffcalgrp $\alpha=5\%$).}
+\label{tab:suppl_orth_flagship}
+\setlength{\tabcolsep}{3.5pt}
+\footnotesize
+\begin{tabular}{lcccc}
+\toprule
+Suite & \texttt{bigG} Only & \texttt{DINOv3} & \texttt{LSE-Full} & \texttt{Casc$\sim$10\%} (Call) \\
+\midrule
+\texttt{WF-Clean}      & 7.2 / 99.8 & 2.8 / 67.0 & 7.0 / 99.8 & 7.0 / 99.8 (5.7\%) \\
+\texttt{WF-Chain}      & 3.8 / 88.0 & 2.8 / 56.2 & 4.2 / 88.6 & \textbf{3.4 / 91.4} (12.3\%) \\
+\texttt{AI-vs-Real}    & 3.8 / 63.0 & 4.5 / 26.0 & 5.0 / 63.5 & \textbf{3.5 / 65.0} (11.9\%) \\
+\texttt{OF-Core}$^*$   & 0.5 / 66.8 & 0.5 / 40.5 & 0.2 / 66.0 & \textbf{0.2 / 68.5} (13.6\%) \\
+\texttt{OF-Reddit}$^*$ & 6.5 / 57.5 & 1.0 / 32.5 & 4.5 / 56.5 & \textbf{4.2 / 58.5} (24.5\%) \\
+\texttt{MLLM-Clean}    & 5.3 / 77.0 & 1.4 / 5.0  & 5.3 / 71.9 & 4.8 / 74.1 (10.7\%) \\
+\texttt{MLLM-Chain}    & 0.8 / 48.2 & 1.7 / 0.0  & 2.0 / 40.3 & 1.1 / 42.4 (11.7\%) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Proof Details for Theorem~\ref{thm:conformal}}
+\label{sec:suppl_proof}
+Condition on $\mathcal{D}_A$, which fixes the deterministic scoring map $S(\cdot) \in \{s_{\text{DiffCal}}, S_{\text{casc}}\}$. Because each unique photo in $\mathcal{D}_B = \{X_1, \dots, X_{n_B}\}$ is drawn independently from $P_0^{\mathcal{D}_B}$ and contributes strictly one independently sampled benign view, the random variables $U_i = S(X_i)$ ($i=1,\dots,n_B$) and $U_{n_B+1} = S(X_{\text{test}})$ are i.i.d.\ and hence exchangeable under $P_0^{\text{test}} = P_0^{\mathcal{D}_B}$. By the standard rank argument of Split Conformal Prediction~\cite{vovk2005conformal,lei2018splitconformal}, the empirical quantile $\hat{\tau}_\alpha = U_{(\lceil (1-\alpha)(n_B+1)\rceil)}$ satisfies $\mathbb{P}(U_{n_B+1} > \hat{\tau}_\alpha \mid \mathcal{D}_A) \le \alpha$, with lower bound $\alpha - 1/(n_B+1)$ when the score law is continuous. Under distribution shift $P_0^{\text{test}} \neq P_0^{\mathcal{D}_B}$, for the measurable event $E = \{s > \hat{\tau}_\alpha\}$, $|\mathbb{P}_{P_0^{\text{test}}}(E) - \mathbb{P}_{P_0^{\mathcal{D}_B}}(E)| \le \TV(\mathcal{L}(S \mid P_0^{\text{test}}), \mathcal{L}(S \mid P_0^{\mathcal{D}_B}))$, giving part (2). For any mixture $P_0^{\text{test}} = \sum_{g \in \mathcal{G}} \omega_g P_0^{(g)}$, monotonicity of the survival function and $\hat{\tau}_\alpha^{\text{grp}} = \max_g \hat{\tau}_\alpha^{(g)} \ge \hat{\tau}_\alpha^{(g)}$ yield
+$\mathbb{P}_{P_0^{\text{test}}}(S(X_{\text{test}}) > \hat{\tau}_\alpha^{\text{grp}} \mid \mathcal{D}_A) = \sum_g \omega_g \mathbb{P}_{P_0^{(g)}}(S(X_{\text{test}}) > \hat{\tau}_\alpha^{\text{grp}} \mid \mathcal{D}_A) \le \sum_g \omega_g \mathbb{P}_{P_0^{(g)}}(S(X_{\text{test}}) > \hat{\tau}_\alpha^{(g)} \mid \mathcal{D}_A) \le \sum_g \omega_g \alpha = \alpha$,
+proving part (3). Finally, since both encoders $(\phi_1, \phi_2)$ and escalation gates $(q_{\text{lo}}, q_{\text{hi}})$ are frozen strictly on $\mathcal{D}_A$, $S_{\text{casc}}(X)$ is a fixed measurable function of $X$, so (1)--(3) hold verbatim without union-bound splitting. $\square$

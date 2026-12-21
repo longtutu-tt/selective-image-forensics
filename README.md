@@ -2,7 +2,7 @@
 
 一张图的真假分数接近阈值时，怎样用有限的计算预算，让复核改对的次数多于改错的次数？
 
-[第十轮完整报告](experiments/selective-image-forensics/2026-12-19/counterfactual-subspace-and-value/) · [研究思路与纠偏](docs/research-log.md) · [全部插件](plugins/) · [迁移与核验](docs/migration.md) · [交互预算图](visualizations/review-budget.html)
+[第十一轮：2026 VFM 零假图差分校准与预算级联（含 CVPR 论文源码）](experiments/selective-image-forensics/2026-12-21/vfm-risk-forensics/) · [第十轮完整报告](experiments/selective-image-forensics/2026-12-19/counterfactual-subspace-and-value/) · [研究思路与纠偏](docs/research-log.md) · [全部插件](plugins/) · [迁移与核验](docs/migration.md) · [交互预算图](visualizations/review-budget.html)
 
 本仓保存 2026 年 12 月 18 日至 19 日的研究记录。项目从“无法确定”这一输出出发，逐步发展为两项可分开检验的工作。**A** 使用真图建立局部统计参照，复核时不增加神经网络调用。**B** 使用小型带标签的校准集，在固定调用预算下挑选另一台冻结鉴伪器。两线的监督信息、成本与结论分别报告。整套系统仍使用已有的首轮鉴伪器。
 
@@ -27,6 +27,7 @@
 | 8 | [同场景重建与编辑、分歧选配](experiments/selective-image-forensics/2026-12-19/paired-evidence-and-disagreement/) · [原分析约定](experiments/selective-image-forensics/2026-12-19/paired-evidence-and-disagreement/PROTOCOL.md) | 排除场景差异后还有没有纠错信号 |
 | 9 | [误报约束、无编辑控制与跨库检验](experiments/selective-image-forensics/2026-12-19/false-alarm-controlled-review/) · [方法](experiments/selective-image-forensics/2026-12-19/false-alarm-controlled-review/METHODS.md) | 实际误报相同，第二模型还能多检出多少 |
 | 10 | [反事实响应投影、有限预算的收益预测](experiments/selective-image-forensics/2026-12-19/counterfactual-subspace-and-value/) · [方法](experiments/selective-image-forensics/2026-12-19/counterfactual-subspace-and-value/METHODS.md) | 去除处理响应保留了什么，10% 预算能获得多少全查收益 |
+| 11 | [2026 VFM 零假图差分校准、保形风险控制与快慢级联](experiments/selective-image-forensics/2026-12-21/vfm-risk-forensics/) · [理论推导](experiments/selective-image-forensics/2026-12-21/vfm-risk-forensics/docs/theory_and_method.md) · [CVPR LaTeX 手稿](experiments/selective-image-forensics/2026-12-21/vfm-risk-forensics/paper/main.tex) | 冻结 2026 基础模型在严格 5% 误报约束下的跨传播链校准、无混杂 MLLM 评测与零假图快慢级联 |
 
 ## 复算与引用
 

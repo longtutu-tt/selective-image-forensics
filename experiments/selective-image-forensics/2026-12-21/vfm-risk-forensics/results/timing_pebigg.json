@@ -1,0 +1,11 @@
+{
+  "model": "PE-Core-bigG-14-448",
+  "dtype": "fp16",
+  "bsz_imgs": 4,
+  "ms_per_img_5crop": 1001.4,
+  "steady_state_sample_count": 6192,
+  "cold_swapping_ms_per_img_5crop": 1784.4,
+  "streaming_weight_vram_mb": 3765.0,
+  "peak_vram_mb": 4974.2,
+  "note": "Steady-state FP16 throughput measured across 6,192 images (cf_* + wildfake_* + ai_vs_real + openfake_core + mllmgenset_*) via zero-RAM vision-only safetensors streaming on RTX 5060 Laptop 8GB."
+}

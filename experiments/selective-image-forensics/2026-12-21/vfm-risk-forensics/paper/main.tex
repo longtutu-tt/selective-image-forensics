@@ -1,0 +1,48 @@
+% CVPR 2027 Paper Template; see https://github.com/cvpr-org/author-kit
+
+\documentclass[10pt,twocolumn,letterpaper]{article}
+
+%%%%%%%%% PAPER TYPE  - PLEASE UPDATE FOR FINAL VERSION
+% \usepackage{cvpr}              % To produce the CAMERA-READY version
+\usepackage[review]{cvpr}      % To produce the REVIEW version
+% \usepackage[pagenumbers]{cvpr} % To force page numbers, e.g. for an arXiv version
+
+% Import additional packages in the preamble file, before hyperref
+\input{preamble}
+
+\definecolor{cvprblue}{rgb}{0.21,0.49,0.74}
+\usepackage[pagebackref,breaklinks,colorlinks,allcolors=cvprblue]{hyperref}
+
+\def\confName{CVPR}
+\def\confYear{2027}
+
+%%%%%%%%% TITLE
+\title{Differential Risk Calibration and Budgeted Cascades for Frozen Vision Foundation Models in AI-Generated Image Forensics}
+
+%%%%%%%%% AUTHORS
+\author{Anonymous Authors\\
+Paper under double-blind review}
+
+\begin{document}
+\maketitle
+\input{sec/0_abstract}
+\input{sec/1_intro}
+\input{sec/2_related}
+\input{sec/3_method}
+\input{sec/4_experiments}
+\input{sec/5_conclusion}
+
+\section*{LLM Usage Statement}
+Large language models were used during this project for literature synthesis, experimental script engineering, statistical auditing of saved predictions, and English copyediting of the manuscript. All research questions, methodological formulations, theoretical derivations, experimental protocols, and empirical claims were specified, verified against executed code outputs, and approved by the authors, who take full responsibility for the paper.
+
+{
+    \small
+    \bibliographystyle{ieeenat_fullname}
+    \bibliography{main}
+}
+
+% Uncomment below to compile supplementary material alongside the main paper (e.g., arXiv version).
+% Keep commented for 8-page main-body review submission.
+% \input{sec/X_suppl}
+
+\end{document}

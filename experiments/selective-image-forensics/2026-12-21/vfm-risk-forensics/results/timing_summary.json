@@ -1,0 +1,27 @@
+{
+  "gpu": "NVIDIA GeForce RTX 5060 Laptop GPU",
+  "models": {
+    "PE-Core-L-14-336": {
+      "crop_size": 336,
+      "dtype": "torch.float16",
+      "ms_per_img_5crop": 101.83,
+      "peak_vram_mb": 1951.2
+    },
+    "DINOv3-ViT-L/16": {
+      "crop_size": 256,
+      "dtype": "torch.bfloat16",
+      "ms_per_img_5crop": 42.62,
+      "peak_vram_mb": 890.5
+    },
+    "SigLIP2-ViT-L/16-384": {
+      "crop_size": 384,
+      "dtype": "torch.bfloat16",
+      "ms_per_img_5crop": 80.69,
+      "peak_vram_mb": 2379.6
+    }
+  },
+  "cpu_overhead": {
+    "ctrz_fisher6_ms_per_img": 0.0065,
+    "wcp_window_300_ms": 4.91
+  }
+}
