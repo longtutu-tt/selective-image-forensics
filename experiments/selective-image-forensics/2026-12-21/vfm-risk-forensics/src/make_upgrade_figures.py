@@ -19,7 +19,7 @@ FIG_DIR.mkdir(parents=True, exist_ok=True)
 
 
 def main():
-    u1 = json.loads((RES_DIR / "u1_real_screenshot_proto.json").read_text(encoding="utf-8"))
+    sup = json.loads((RES_DIR / "support_gated_screenshot_audit.json").read_text(encoding="utf-8"))
     exp = json.loads((RES_DIR / "cvpr_upgrade_experiments.json").read_text(encoding="utf-8"))
     pat = json.loads((RES_DIR / "cvpr_upgrade_patch.json").read_text(encoding="utf-8"))
 
@@ -28,8 +28,8 @@ def main():
         "font.size": 9.0,
         "axes.titlesize": 10.0,
         "axes.labelsize": 9.0,
-        "legend.fontsize": 7.6,
-        "xtick.labelsize": 8.2,
+        "legend.fontsize": 7.4,
+        "xtick.labelsize": 8.0,
         "ytick.labelsize": 8.2,
         "axes.spines.top": False,
         "axes.spines.right": False,
@@ -37,46 +37,56 @@ def main():
         "ps.fonttype": 42,
     })
 
-    fig, axes = plt.subplots(1, 3, figsize=(14.2, 4.15), dpi=300)
+    fig, axes = plt.subplots(1, 3, figsize=(14.4, 4.25), dpi=300)
 
     # =========================================================================
-    # Panel (a): Zero-Fake Real-Only Screenshot Calibration (PE-Core-bigG Matched-768)
+    # Panel (a): External 48 Phone Screenshots (LocOrth vs GDA) + In-Domain U1-B
     # =========================================================================
     ax = axes[0]
-    m768 = u1["PE-Core-bigG-14-448"]["mllml_matched768"]
-    keys = [
-        ("DiffCal-Grp (0 scr, baseline)", "0\n(Base)"),
-        ("+25 Real Scr (w-Orth Type Proto)", "+25\nReal Scr"),
-        ("+50 Real Scr (w-Orth Type Proto)", "+50\nReal Scr"),
-        ("+100 Real Scr (w-Orth Type Proto)", "+100\nReal Scr"),
-    ]
-    x = np.arange(len(keys))
-    w = 0.26
-    hyb_fpr = [m768[k]["hyb_fpr"]["mean"] * 100 for k, _ in keys]
-    all_t5 = [m768[k]["all_t5"]["mean"] * 100 for k, _ in keys]
-    all_auc = [m768[k]["all_auc"]["mean"] * 100 for k, _ in keys]
-    cf_max = [m768[k]["cf_max"]["mean"] * 100 for k, _ in keys]
+    ext_bg = sup["external_phone"]["PE-Core-bigG-14-448"]
+    u1_cl = sup["in_domain_u1b_check"]["PE-Core-bigG-14-448"]["mllml_clean"]
 
-    b1 = ax.bar(x - w, hyb_fpr, w, label="Hybrid PNG FPR (%) ↓", color="#D94E4E", alpha=0.92)
-    b2 = ax.bar(x, all_t5, w, label="All Matched-768 T@5 (%) ↑", color="#0F8B8D", alpha=0.92)
-    b3 = ax.bar(x + w, all_auc, w, label="All Matched-768 AUROC (%) ↑", color="#1B365D", alpha=0.92)
-    ax.axhline(5.0, color="#9B2C2C", ls="--", lw=1.1, label="Target FPR = 5.0% (CF-Max=5.0%)")
+    # 5 clean x positions with a visual gap between External Phone (0,1,2) and In-Domain Web-PNG (3.4, 4.4)
+    xs_ext = np.array([0.0, 1.0, 2.0])
+    xs_u1 = np.array([3.35, 4.35])
+    w = 0.34
 
-    for bars, col, is_fpr in [(b1, "#9B2C2C", True), (b2, "#0B5D5F", False), (b3, "#1B365D", False)]:
+    ext_fpr = [ext_bg["self_cv_phone_fpr"][m] * 100 for m in ["base", "gda", "loc"]]
+    ext_tpr = [ext_bg["core7_loso"]["mllmgenset_clean"][m]["tpr"] * 100 for m in ["base", "gda", "loc"]]
+    u1_fpr = [u1_cl[m]["hyb_fpr"] * 100 for m in ["base", "loc"]]
+    u1_t5 = [u1_cl[m]["all_t5"] * 100 for m in ["base", "loc"]]
+
+    b_ef = ax.bar(xs_ext - w / 2, ext_fpr, w, color="#D94E4E", alpha=0.92, label="Unseen Target FPR (%) ↓")
+    b_et = ax.bar(xs_ext + w / 2, ext_tpr, w, color="#1B365D", alpha=0.92, label="MLLM-Clean TPR (%) ↑")
+    b_uf = ax.bar(xs_u1 - w / 2, u1_fpr, w, color="#D94E4E", alpha=0.92)
+    b_ut = ax.bar(xs_u1 + w / 2, u1_t5, w, color="#0F8B8D", alpha=0.92, label="U1-B All T@5 (%) ↑")
+
+    ax.axhline(5.0, color="#9B2C2C", ls="--", lw=1.1, label="Target FPR = 5.0%")
+    ax.axvline(2.67, color="#94A3B8", ls=":", lw=1.2)
+
+    for bars, col, is_fpr in [(b_ef, "#9B2C2C", True), (b_et, "#1B365D", False), (b_uf, "#9B2C2C", True), (b_ut, "#0B5D5F", False)]:
         for bar in bars:
             h = bar.get_height()
-            ty = max(h + 1.8, 6.4) if (is_fpr and h < 5.0) else h + 1.8
+            ty = max(h + 1.6, 6.4) if (is_fpr and h < 5.0) else h + 1.6
             ax.text(bar.get_x() + bar.get_width() / 2.0, ty, f"{h:.1f}",
-                    ha="center", va="bottom", fontsize=7.0, fontweight="bold", color=col)
+                    ha="center", va="bottom", fontsize=7.2, fontweight="bold", color=col)
 
-    ax.set_xticks(x)
-    ax.set_xticklabels([lbl for _, lbl in keys])
+    # Highlight the -14.4 pp GDA bleed cleanly
+    ax.annotate("-14.4 pp\nbleed", xy=(1.0 + w / 2, ext_tpr[1] + 7.5), xytext=(1.0 + w / 2, 85.0),
+                ha="center", fontsize=6.9, fontweight="bold", color="#9B2C2C",
+                arrowprops=dict(arrowstyle="->", color="#9B2C2C", lw=0.95))
+
+    ax.text(1.0, 100.5, "48 Ext. Phone UI", ha="center", va="bottom", fontsize=7.6, fontweight="bold", color="#334155")
+    ax.text(3.85, 100.5, "U1-B (+25 Hyb)", ha="center", va="bottom", fontsize=7.6, fontweight="bold", color="#334155")
+
+    ax.set_xticks(np.concatenate([xs_ext, xs_u1]))
+    ax.set_xticklabels(["Base", "GDA\n(unb.)", "LocOrth\n(Ours)", "Base", "LocOrth\n(Ours)"])
     ax.set_ylabel("Percentage (%)")
-    ax.set_ylim(0, 124)
+    ax.set_ylim(0, 128)
     ax.set_yticks([0, 20, 40, 60, 80, 100])
     ax.grid(axis="y", ls="--", alpha=0.35)
-    ax.set_title("(a) Zero-Fake Screenshot Calibration\n(PE-Core-bigG, Matched-768, 10 Splits)", fontweight="bold")
-    ax.legend(loc="upper center", frameon=True, framealpha=0.94, ncol=2, fontsize=6.8)
+    ax.set_title("(a) Zero-Fake Support-Gated Screenshots\n(PE-Core-bigG, CF-Max = 5.0% All)", fontweight="bold")
+    ax.legend(loc="upper center", frameon=True, framealpha=0.94, ncol=2, fontsize=6.7)
 
     # =========================================================================
     # Panel (b): Fast-to-Flagship Cascade vs Exact-Budget Random Escalation (ALL 11 Suites)

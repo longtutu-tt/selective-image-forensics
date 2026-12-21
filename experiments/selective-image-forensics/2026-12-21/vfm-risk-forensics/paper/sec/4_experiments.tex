@@ -155,7 +155,7 @@ Suite & \texttt{PE-L} & \texttt{Rand@20} & \texttt{Casc$\sim$10\%} & \texttt{Cas
 \begin{figure*}[t]
   \centering
   \includegraphics[width=0.78\textwidth]{figures/fig6_cvpr_upgrade_audits.pdf}
-  \caption{Causal screenshot proof, cascade advantage, and covariance audit. (a) On \texttt{PE-Core-bigG} (\texttt{Matched-768}, 10 splits, zero fakes), 25 unlabeled authentic \texttt{Hybrid} PNGs cut FPR $41.0\% \to 2.5\%$ and lift \texttt{All T@5} $50.3\% \to 72.3\%$ with unchanged \texttt{CF-Max} ($5.0\%$). (b) Boundary escalation beats Random (50 draws) by $+7.4$--$+9.6$\,pp across 7-core and all 11 suites. (c) Flat plateau for $\alpha_{\text{cov}} \ge 0.25$; $\alpha_{\text{cov}} = 0$ fails on \texttt{CF-Max} ($6.8\%$) and \texttt{OF-Reddit} ($71.5\%$).}
+  \caption{Zero-fake support-gated screenshots, cascade advantage, and covariance audit. (a) On \texttt{PE-Core-bigG}, unbounded GDA cuts phone FPR ($14.6\% \to 0.0\%$) but bleeds $-14.4$\,pp on \texttt{MLLM-Clean}, while \texttt{LocOrth} bounds phone FPR ($4.2\%$) with $+0.0$\,pp loss and preserves U1-B \texttt{Hybrid} gains ($28.9\% \to 4.6\%$ FPR, $55.1\% \to 71.3\%$ \texttt{T@5}). (b) Boundary escalation beats Random (50 draws) by $+7.4$--$+9.6$\,pp. (c) Flat plateau for $\alpha_{\text{cov}} \ge 0.25$; $\alpha_{\text{cov}} = 0$ fails on \texttt{CF-Max} ($6.8\%$) and \texttt{OF-Reddit} ($71.5\%$).}
   \label{fig:cvpr_upgrades}
 \end{figure*}
 
