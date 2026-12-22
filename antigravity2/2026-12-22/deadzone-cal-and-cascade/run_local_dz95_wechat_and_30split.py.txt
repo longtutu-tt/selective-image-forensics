@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
-Local One-Click Verification Script for DZ-DiffCal (antigravity2)
-==================================================================
+Local One-Click Verification Script for DZ-DiffCal (antigravity2, v2 fixed)
+===========================================================================
 Runs BOTH local-only experiments that require D:/research/vfm-risk-forensics/features/:
   Part A: Legacy WeChat (199 images)
     1) Exact hypergeometric fair control (n=40, j=39) for Raw, Half, DiffCal, DZ90, DZ95, DZ98.
@@ -30,7 +30,8 @@ from scipy.stats import hypergeom
 def setup_imports(repo_root: Path, feat_root: Path):
     rev_src = repo_root / "codex/experiments/selective-image-forensics/2026-12-22/vfm-risk-forensics-revision/src"
     orig_src = repo_root / "antigravity/experiments/selective-image-forensics/2026-12-21/vfm-risk-forensics/src"
-    for p in (rev_src, orig_src, feat_root / "src"):
+    # Insert in reverse so rev_src (patched photo_group_cv) has highest priority at sys.path[0]
+    for p in reversed((rev_src, orig_src, feat_root / "src")):
         if p.exists() and str(p) not in sys.path:
             sys.path.insert(0, str(p))
 
@@ -56,30 +57,34 @@ def write_csv(path: Path, rows):
         w.writerows(rows)
 
 
-def fit_photo_grouped_bundle(rc, prefix: str):
-    """Fit photo_grouped LOSO calibrator directly from features (no private/models.pkl needed)."""
-    print(f"[Fit] Building photo_grouped calibrator for {prefix} from features...", flush=True)
-    # Use revision_common's exact fit_loso_calibrators with photo_grouped validation
-    sv = rc.load_source_views(prefix, with_ids=True)
-    if prefix == "pe":
-        sg = rc.load_source_views("pebigg", with_ids=True)
-        sv = {
-            k: {
-                a: (b[np.isin(v["sample_id"], sg[k]["sample_id"])] if len(b) == len(v["sample_id"]) else b)
-                for a, b in v.items()
-            }
-            for k, v in sv.items()
-        }
-    see_u = rc.see(prefix)
-    # Match revision pipeline: fit_loso_calibrators returns dict keyed by excluded source (None = all)
-    try:
-        bundles = rc.fit_loso_calibrators(prefix, see_u, sv, group_validation=True)
-    except TypeError:
-        bundles = rc.fit_loso_calibrators(prefix, see_u, sv)
-    return bundles[None], sv
+def fit_photo_grouped_bundles(rc):
+    """Fit exact photo_grouped LOSO calibrators directly from features (matches run_revision.py)."""
+    sv_bigg = rc.load_source_views("pebigg", with_ids=True)
+    ids = {
+        k: (v["sample_id"][: len(v["clean"]) // 2], v["sample_id"][len(v["clean"]) // 2 :])
+        for k, v in sv_bigg.items()
+    }
+    out = {}
+    for prefix in ("pebigg", "pe"):
+        t0 = time.time()
+        print(f"[Fit] Fitting photo_grouped calibrator for {prefix}...", flush=True)
+        bundles = rc.fit_loso_calibrators(
+            prefix, rc.see(prefix), subset_ids_by_src=ids, photo_group_cv=True
+        )
+        # Collect exact Fold-A clean embeddings for deadzone tau_q
+        sv = sv_bigg if prefix == "pebigg" else rc.load_source_views("pe", with_ids=True)
+        fa_clean_list = []
+        for k, v in sv.items():
+            fa_ids = ids[k][0]
+            mask = np.isin(v["sample_id"], fa_ids)
+            fa_clean_list.append(v["clean"][mask])
+        z_fa_clean = np.vstack(fa_clean_list)
+        out[prefix] = (bundles[None], z_fa_clean)
+        print(f"[Fit] Done {prefix} in {time.time() - t0:.1f}s (Fold-A clean n={len(z_fa_clean)})", flush=True)
+    return out
 
 
-def run_part_a_wechat(rc, feat_root: Path, out_dir: Path, mp_bigg, mp_pe):
+def run_part_a_wechat(rc, feat_root: Path, out_dir: Path, mp_bigg, z_fa_bigg, mp_pe, z_fa_pe):
     print("\n=== PART A: LEGACY WECHAT EXACT FAIR CONTROL + CASCADE CALL RATE ===", flush=True)
     wx_npz = np.load(feat_root / "features/real_wechat_200_all_models.npz")
     manifest_path = feat_root / "data/real_wechat_200/matched_manifest.json"
@@ -89,7 +94,6 @@ def run_part_a_wechat(rc, feat_root: Path, out_dir: Path, mp_bigg, mp_pe):
     fake = np.flatnonzero(y == 1)
 
     z_bigg = wx_npz["pebigg_wx"]
-    # Find PE-L key in WeChat npz
     pe_key = None
     for cand in ("pe_wx", "pel_wx", "pe_l_wx"):
         if cand in wx_npz.files:
@@ -97,9 +101,9 @@ def run_part_a_wechat(rc, feat_root: Path, out_dir: Path, mp_bigg, mp_pe):
             break
     print(f"[WeChat] Keys in npz: {wx_npz.files} (using pebigg='pebigg_wx', pe='{pe_key}')", flush=True)
 
-    # Fold-A clean real offsets for tau_q
-    fa_bigg = mp_bigg["calibrator"].score_all(mp_bigg["Z_fold_a_clean"]) if "Z_fold_a_clean" in mp_bigg else mp_bigg["calibrator"].score_all(mp_bigg["Z_cal"])
+    fa_bigg = mp_bigg["calibrator"].score_all(z_fa_bigg)
     taus_bigg = {f"DZ{q}": float(np.quantile(fa_bigg["offset_b"], q / 100.0)) for q in (90, 95, 98)}
+    print(f"[WeChat] PE-bigG Fold-A clean tau: {taus_bigg}", flush=True)
 
     sc_wx_bigg = mp_bigg["calibrator"].score_all(z_bigg)
     modes = ["Raw", "Half", "DiffCal", "DZ90", "DZ95", "DZ98"]
@@ -126,8 +130,7 @@ def run_part_a_wechat(rc, feat_root: Path, out_dir: Path, mp_bigg, mp_pe):
     cascade_rows = []
     if pe_key is not None and mp_pe is not None:
         z_pe = wx_npz[pe_key]
-        fa_pe_z = mp_pe["Z_fold_a_clean"] if "Z_fold_a_clean" in mp_pe else mp_pe["Z_cal"]
-        fa_pe = mp_pe["calibrator"].score_all(fa_pe_z)
+        fa_pe = mp_pe["calibrator"].score_all(z_fa_pe)
         cal_pe = mp_pe["calibrator"].score_all(mp_pe["Z_cal"])
         cal_bigg = mp_bigg["calibrator"].score_all(mp_bigg["Z_cal"])
         wx_pe = mp_pe["calibrator"].score_all(z_pe)
@@ -272,10 +275,11 @@ def main():
     import revision_common as rc
     rc.ROOT = args.feat_root.resolve()
 
-    mp_bigg, _ = fit_photo_grouped_bundle(rc, "pebigg")
-    mp_pe, _ = fit_photo_grouped_bundle(rc, "pe")
+    fitted = fit_photo_grouped_bundles(rc)
+    mp_bigg, z_fa_bigg = fitted["pebigg"]
+    mp_pe, z_fa_pe = fitted["pe"]
 
-    wx_exact, wx_casc = run_part_a_wechat(rc, args.feat_root.resolve(), out_dir, mp_bigg, mp_pe)
+    wx_exact, wx_casc = run_part_a_wechat(rc, args.feat_root.resolve(), out_dir, mp_bigg, z_fa_bigg, mp_pe, z_fa_pe)
     stab_summ = run_part_b_30split(rc, args.feat_root.resolve(), out_dir, trials=args.trials)
 
     out_json = out_dir / "local_dz95_wechat_and_30split_summary.json"
