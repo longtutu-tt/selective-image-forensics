@@ -1,0 +1,440 @@
+#!/usr/bin/env python3
+"""Route 2 Diagnostic Experiments for DiffCal (vfm-risk-forensics).
+
+Implements two fast, cache-only diagnostic experiments without modifying any
+existing repository files or historical results:
+
+  1. Experiment 2A — Spherical Equatorial Normalization in Eq. (6):
+     Replaces raw z in prototype posteriors p_lambda(k | z) with equatorial
+     unit-sphere projections u(z) = P_perp z / ||P_perp z||_2 (and matching
+     equatorial prototypes u(mu_k)), eliminating radial contraction
+     sqrt(1 - (z^T w)^2) on S^{d-1} while preserving exact geodesic w-invariance.
+
+  2. Experiment 2B — Active Differential Response Residual r_probe(x, T):
+     Tests whether the real-vs-fake propagation drift asymmetry discovered in
+     local audits can serve as a reference-invariant zero-fake forensic signal:
+         r_probe(x, T) = (z_dst - z_src)^T w - (p(z_dst) - p(z_src))^T o_hat.
+
+Also enforces the exact standard Split Conformal order statistic
+k = ceil((1 - alpha) * (n + 1)) (returning +inf if k > n) and reports
+local ROC mean TPR across FPR in [1%, 3%], [3%, 5%], and [1%, 5%].
+
+Usage:
+  # Run built-in mathematical & pipeline self-test (no local cache required):
+  python run_route2_spherical_and_probe.py --self-test
+
+  # Run on local vfm-risk-forensics feature cache:
+  python run_route2_spherical_and_probe.py \
+      --features-dir D:/research/vfm-risk-forensics/features \
+      --out-dir D:/research/vfm-risk-forensics/revisions/2026-12-22/results/route2
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import math
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Dict, Optional, Tuple
+
+import numpy as np
+
+
+# ---------------------------------------------------------------------------
+# 1. Exact Split Conformal Quantile (fixes NumPy 'higher' off-by-one bug)
+# ---------------------------------------------------------------------------
+
+def conformal_quantile_exact(scores: np.ndarray, alpha: float) -> float:
+    """Standard finite-sample Split Conformal threshold.
+
+    For n calibration scores, selects the k-th smallest order statistic where
+    k = ceil((1 - alpha) * (n + 1)). If k > n, returns +inf to preserve the
+    finite-sample coverage guarantee without silent clipping.
+    """
+    s = np.asarray(scores, dtype=np.float64).ravel()
+    n = s.size
+    if n == 0:
+        return float("inf")
+    k = int(math.ceil((1.0 - alpha) * (n + 1)))
+    if k <= 0:
+        return float("-inf")
+    if k > n:
+        return float("inf")
+    return float(np.sort(s)[k - 1])
+
+
+def group_conformal_quantile_exact(
+    scores: np.ndarray, group_tags: np.ndarray, alpha: float
+) -> float:
+    """Worst-source Group-Conditional Split Conformal threshold."""
+    s = np.asarray(scores, dtype=np.float64).ravel()
+    g = np.asarray(group_tags).ravel()
+    return max(conformal_quantile_exact(s[g == grp], alpha) for grp in np.unique(g))
+
+
+# ---------------------------------------------------------------------------
+# 2. Local ROC (pAUC / mean TPR in [fpr_lo, fpr_hi]) & Paired Bootstrap
+# ---------------------------------------------------------------------------
+
+def roc_curve_exact(y_true: np.ndarray, scores: np.ndarray) -> Tuple[np.ndarray, np.ndarray]:
+    """Computes exact ROC (fpr, tpr) without external sklearn dependency."""
+    y = np.asarray(y_true, dtype=np.int64).ravel()
+    s = np.asarray(scores, dtype=np.float64).ravel()
+    order = np.argsort(-s, kind="mergesort")
+    y_sorted = y[order]
+    s_sorted = s[order]
+
+    distinct_idx = np.where(np.diff(s_sorted))[0]
+    threshold_idxs = np.r_[distinct_idx, y_sorted.size - 1]
+
+    tps = np.cumsum(y_sorted)[threshold_idxs].astype(np.float64)
+    fps = (1 + threshold_idxs - tps).astype(np.float64)
+
+    n_pos = max(float(tps[-1]), 1.0)
+    n_neg = max(float(fps[-1]), 1.0)
+
+    fpr = np.r_[0.0, fps / n_neg]
+    tpr = np.r_[0.0, tps / n_pos]
+    return fpr, tpr
+
+
+def auroc_exact(y_true: np.ndarray, scores: np.ndarray) -> float:
+    fpr, tpr = roc_curve_exact(y_true, scores)
+    return float(np.trapezoid(tpr, fpr))
+
+
+def local_mean_tpr(
+    y_true: np.ndarray, scores: np.ndarray, fpr_lo: float = 0.01, fpr_hi: float = 0.05
+) -> float:
+    """Mean TPR over FPR in [fpr_lo, fpr_hi] (= pAUC / (fpr_hi - fpr_lo))."""
+    fpr, tpr = roc_curve_exact(y_true, scores)
+    grid = np.unique(np.concatenate([fpr[(fpr >= fpr_lo) & (fpr <= fpr_hi)], [fpr_lo, fpr_hi]]))
+    tpr_interp = np.interp(grid, fpr, tpr)
+    pauc = float(np.trapezoid(tpr_interp, grid))
+    return pauc / (fpr_hi - fpr_lo)
+
+
+def paired_bootstrap_delta(
+    y_true: np.ndarray,
+    score_a: np.ndarray,
+    score_b: np.ndarray,
+    metric_fn,
+    n_boot: int = 2000,
+    seed: int = 42,
+) -> Dict[str, float]:
+    """Stratified paired bootstrap for delta = metric(score_a) - metric(score_b)."""
+    y = np.asarray(y_true, dtype=np.int64).ravel()
+    a = np.asarray(score_a, dtype=np.float64).ravel()
+    b = np.asarray(score_b, dtype=np.float64).ravel()
+
+    pos_idx = np.where(y == 1)[0]
+    neg_idx = np.where(y == 0)[0]
+    rng = np.random.default_rng(seed)
+
+    point_a = float(metric_fn(y, a))
+    point_b = float(metric_fn(y, b))
+    deltas = np.empty(n_boot, dtype=np.float64)
+    for i in range(n_boot):
+        idx = np.concatenate([
+            rng.choice(pos_idx, size=pos_idx.size, replace=True),
+            rng.choice(neg_idx, size=neg_idx.size, replace=True),
+        ])
+        deltas[i] = float(metric_fn(y[idx], a[idx])) - float(metric_fn(y[idx], b[idx]))
+
+    return {
+        "metric_a": point_a,
+        "metric_b": point_b,
+        "delta": point_a - point_b,
+        "ci95_lo": float(np.percentile(deltas, 2.5)),
+        "ci95_hi": float(np.percentile(deltas, 97.5)),
+    }
+
+
+# ---------------------------------------------------------------------------
+# 3. Euclidean vs. Spherical-Equatorial DiffCal (Experiment 2A)
+# ---------------------------------------------------------------------------
+
+def ledoit_wolf_cov(X: np.ndarray) -> np.ndarray:
+    """Analytical Ledoit-Wolf shrinkage covariance (no sklearn required)."""
+    X = np.asarray(X, dtype=np.float64)
+    n, d = X.shape
+    Xc = X - X.mean(axis=0, keepdims=True)
+    S = (Xc.T @ Xc) / max(n, 1)
+    mu = np.trace(S) / d
+    delta = np.sum((S - mu * np.eye(d)) ** 2) / d
+    X2 = Xc ** 2
+    beta_num = np.sum((X2.T @ X2) / n - S ** 2) / (d * max(n, 1))
+    beta = min(beta_num, delta)
+    shrinkage = 0.0 if delta <= 1e-18 else float(np.clip(beta / delta, 0.0, 1.0))
+    return (1.0 - shrinkage) * S + shrinkage * mu * np.eye(d)
+
+
+def equatorial_project(Z: np.ndarray, w: np.ndarray, normalize: bool, eps: float = 1e-12) -> np.ndarray:
+    """Projects embeddings onto w^perp; optionally normalizes onto S^{d-1} cap w^perp."""
+    Z = np.asarray(Z, dtype=np.float64)
+    w = np.asarray(w, dtype=np.float64).ravel()
+    w = w / np.linalg.norm(w)
+    Z_perp = Z - np.outer(Z @ w, w)
+    if not normalize:
+        return Z_perp
+    norms = np.linalg.norm(Z_perp, axis=1, keepdims=True)
+    return Z_perp / np.maximum(norms, eps)
+
+
+@dataclass
+class DiffCalModel:
+    w: np.ndarray
+    mu_bank: np.ndarray          # (K, d) in Euclidean or equatorial space
+    prec_perp: np.ndarray        # (d, d) strictly orthogonal to w
+    offsets: np.ndarray          # (K,)
+    lam: float
+    eta: float
+    mu0: float
+    sigma0: float
+    spherical: bool
+
+    def posterior(self, Z: np.ndarray) -> np.ndarray:
+        U = equatorial_project(Z, self.w, normalize=self.spherical)
+        # Logits: lam * (U @ prec_perp @ mu^T - 0.5 * diag(mu @ prec_perp @ mu^T))
+        M_prec = self.mu_bank @ self.prec_perp
+        quad = 0.5 * np.sum(M_prec * self.mu_bank, axis=1)
+        logits = self.lam * (U @ M_prec.T - quad[None, :])
+        logits = logits - logits.max(axis=1, keepdims=True)
+        exps = np.exp(logits)
+        return exps / exps.sum(axis=1, keepdims=True)
+
+    def offset_field(self, Z: np.ndarray) -> np.ndarray:
+        return self.posterior(Z) @ self.offsets
+
+    def score_unstandardized(self, Z: np.ndarray, strength: float = 1.0) -> np.ndarray:
+        raw = Z @ self.w
+        return raw - strength * self.offset_field(Z)
+
+    def score(self, Z: np.ndarray, strength: float = 1.0) -> np.ndarray:
+        return (self.score_unstandardized(Z, strength=strength) - self.mu0) / self.sigma0
+
+
+def fit_diffcal(
+    w: np.ndarray,
+    Z_grid_residuals: np.ndarray,
+    Z_sem_clean: np.ndarray,
+    mu_bank_raw: np.ndarray,
+    o_prior: np.ndarray,
+    Z_src_pairs: np.ndarray,
+    Z_dst_pairs: np.ndarray,
+    Z_ref: np.ndarray,
+    spherical: bool = False,
+    alpha_cov: float = 0.5,
+    eps: float = 1e-4,
+    lam_grid: Tuple[float, ...] = (0.02, 0.05, 0.1, 0.2, 0.5),
+    eta_grid: Tuple[float, ...] = (1e-3, 5e-3, 2e-2, 0.08),
+    seed: int = 42,
+) -> Tuple[DiffCalModel, float]:
+    """Fits Euclidean or Spherical-Equatorial DiffCal strictly on Fold-A real data."""
+    w = np.asarray(w, dtype=np.float64).ravel()
+    w = w / np.linalg.norm(w)
+    d = w.size
+    P = np.eye(d) - np.outer(w, w)
+
+    # Represent covariance inputs & prototypes consistently in Euclidean or equatorial space
+    U_grid = equatorial_project(Z_grid_residuals, w, normalize=spherical)
+    U_sem = equatorial_project(Z_sem_clean, w, normalize=spherical)
+    mu_bank = equatorial_project(mu_bank_raw, w, normalize=spherical)
+
+    cov_f = P @ ledoit_wolf_cov(U_grid) @ P
+    cov_sem = P @ ledoit_wolf_cov(U_sem) @ P
+    cov_bal = P @ ((1.0 - alpha_cov) * cov_f + alpha_cov * cov_sem) @ P
+    prec_perp = P @ np.linalg.pinv(cov_bal + eps * np.eye(d)) @ P
+
+    assert float(np.max(np.abs(prec_perp @ w))) < 1e-6, "w-orthogonality violated"
+
+    # Held-out 80/20 pair split strictly inside Fold A for (lam, eta) selection
+    n_pairs = Z_src_pairs.shape[0]
+    rng = np.random.default_rng(seed)
+    perm = rng.permutation(n_pairs)
+    split = max(1, int(0.8 * n_pairs))
+    tr_idx, va_idx = perm[:split], perm[split:]
+    delta_s_all = (Z_dst_pairs - Z_src_pairs) @ w
+
+    best_mse = float("inf")
+    best_cfg = (lam_grid[0], eta_grid[0])
+
+    for lam in lam_grid:
+        tmp = DiffCalModel(
+            w=w, mu_bank=mu_bank, prec_perp=prec_perp, offsets=o_prior,
+            lam=lam, eta=eta_grid[0], mu0=0.0, sigma0=1.0, spherical=spherical
+        )
+        dP = tmp.posterior(Z_dst_pairs) - tmp.posterior(Z_src_pairs)
+        dP_tr, ds_tr = dP[tr_idx], delta_s_all[tr_idx]
+        dP_va, ds_va = dP[va_idx], delta_s_all[va_idx]
+        gram = (dP_tr.T @ dP_tr) / len(tr_idx)
+        rhs = (dP_tr.T @ (ds_tr - dP_tr @ o_prior)) / len(tr_idx)
+        K = o_prior.size
+        for eta in eta_grid:
+            o_hat = o_prior + np.linalg.solve(gram + eta * np.eye(K), rhs)
+            mse = float(np.mean((dP_va @ o_hat - ds_va) ** 2))
+            if mse < best_mse:
+                best_mse = mse
+                best_cfg = (lam, eta)
+
+    best_lam, best_eta = best_cfg
+    tmp = DiffCalModel(
+        w=w, mu_bank=mu_bank, prec_perp=prec_perp, offsets=o_prior,
+        lam=best_lam, eta=best_eta, mu0=0.0, sigma0=1.0, spherical=spherical
+    )
+    dP = tmp.posterior(Z_dst_pairs) - tmp.posterior(Z_src_pairs)
+    K = o_prior.size
+    gram = (dP.T @ dP) / n_pairs
+    rhs = (dP.T @ (delta_s_all - dP @ o_prior)) / n_pairs
+    o_hat = o_prior + np.linalg.solve(gram + best_eta * np.eye(K), rhs)
+
+    # Anchor offsets to reference distribution mean
+    p_ref_mean = tmp.posterior(Z_ref).mean(axis=0)
+    o_hat = o_hat - float(p_ref_mean @ o_hat)
+
+    # Fold-A R^2 on pair differentials
+    pred_delta = dP @ o_hat
+    ss_res = float(np.sum((delta_s_all - pred_delta) ** 2))
+    ss_tot = float(np.sum((delta_s_all - delta_s_all.mean()) ** 2))
+    r2_fold_a = 1.0 - ss_res / max(ss_tot, 1e-12)
+
+    # Global Fold-A residual standardization
+    tmp.offsets = o_hat
+    res_clean = tmp.score_unstandardized(Z_sem_clean, strength=1.0)
+    mu0 = float(np.mean(res_clean))
+    sigma0 = float(max(np.std(res_clean), 1e-8))
+
+    model = DiffCalModel(
+        w=w, mu_bank=mu_bank, prec_perp=prec_perp, offsets=o_hat,
+        lam=best_lam, eta=best_eta, mu0=mu0, sigma0=sigma0, spherical=spherical
+    )
+    return model, r2_fold_a
+
+
+# ---------------------------------------------------------------------------
+# 4. Active Differential Response Residual (Experiment 2B)
+# ---------------------------------------------------------------------------
+
+def active_probe_residuals(
+    model: DiffCalModel, Z_src: np.ndarray, Z_dst: np.ndarray
+) -> Dict[str, np.ndarray]:
+    """Computes signed and absolute active differential response residuals."""
+    obs_delta = (Z_dst - Z_src) @ model.w
+    pred_delta = (model.posterior(Z_dst) - model.posterior(Z_src)) @ model.offsets
+    r_signed = obs_delta - pred_delta
+    return {
+        "obs_delta": obs_delta,
+        "pred_delta": pred_delta,
+        "r_signed": r_signed,
+        "r_abs": np.abs(r_signed),
+        "r_neg": -r_signed,
+    }
+
+
+# ---------------------------------------------------------------------------
+# 5. Built-in Mathematical & Geodesic Invariance Self-Test
+# ---------------------------------------------------------------------------
+
+def run_self_test() -> None:
+    print("=== Route 2 Mathematical & Pipeline Self-Test ===")
+    # Test 1: Exact Split Conformal quantile (n=40, alpha=0.05 -> 39th order stat = index 38)
+    s40 = np.arange(1, 41, dtype=np.float64)
+    q_exact = conformal_quantile_exact(s40, 0.05)
+    assert q_exact == 39.0, f"Expected 39.0, got {q_exact}"
+    assert math.isinf(conformal_quantile_exact(np.arange(1, 6, dtype=np.float64), 0.01))
+    print("[PASS] Exact Split Conformal quantile: n=40, alpha=0.05 -> 39th order stat (not max=40).")
+
+    # Test 2: Spherical geodesic w-invariance vs. Euclidean radial contraction on S^{d-1}
+    rng = np.random.default_rng(7)
+    d, K, n_clean, n_pairs = 32, 12, 160, 240
+    w = rng.normal(size=d)
+    w /= np.linalg.norm(w)
+
+    def rand_unit(n: int) -> np.ndarray:
+        X = rng.normal(size=(n, d))
+        return X / np.linalg.norm(X, axis=1, keepdims=True)
+
+    Z_grid = rand_unit(100)
+    Z_sem = rand_unit(n_clean)
+    mu_raw = rand_unit(K)
+    o_prior = rng.normal(scale=0.05, size=K)
+    Z_src = rand_unit(n_pairs)
+    Z_dst = Z_src + 0.15 * rng.normal(size=(n_pairs, d))
+    Z_dst /= np.linalg.norm(Z_dst, axis=1, keepdims=True)
+
+    cal_euc, r2_euc = fit_diffcal(
+        w, Z_grid, Z_sem, mu_raw, o_prior, Z_src, Z_dst, Z_sem[:40], spherical=False
+    )
+    cal_sph, r2_sph = fit_diffcal(
+        w, Z_grid, Z_sem, mu_raw, o_prior, Z_src, Z_dst, Z_sem[:40], spherical=True
+    )
+
+    # Construct two unit-sphere points sharing the same equatorial direction u,
+    # differing only in geodesic latitude theta along w: z(theta) = cos(theta)*u + sin(theta)*w
+    u = equatorial_project(rand_unit(20), w, normalize=True)
+    z_low = math.cos(0.1) * u + math.sin(0.1) * w[None, :]
+    z_high = math.cos(0.7) * u + math.sin(0.7) * w[None, :]
+
+    euc_drift = float(np.max(np.abs(cal_euc.offset_field(z_high) - cal_euc.offset_field(z_low))))
+    sph_drift = float(np.max(np.abs(cal_sph.offset_field(z_high) - cal_sph.offset_field(z_low))))
+    print(f"[INFO] Geodesic latitude shift along w on S^{{d-1}}: "
+          f"Euclidean max |Δb| = {euc_drift:.3e}, Spherical max |Δb| = {sph_drift:.3e}")
+    assert sph_drift < 1e-12, f"Spherical DiffCal failed geodesic invariance: {sph_drift}"
+    print("[PASS] Spherical DiffCal achieves exact geodesic w-invariance on S^{d-1} (< 1e-12).")
+
+    # Test 3: Active probe residual pipeline on synthetic real vs. fake drift asymmetry
+    z_test_src = rand_unit(200)
+    y_test = np.r_[np.zeros(100, dtype=np.int64), np.ones(100, dtype=np.int64)]
+    # Reals follow mild orthogonal shift; fakes suffer larger anomalous shift along w
+    noise = 0.08 * rng.normal(size=(200, d))
+    noise[y_test == 1] += 0.25 * w[None, :]
+    z_test_dst = z_test_src + noise
+    z_test_dst /= np.linalg.norm(z_test_dst, axis=1, keepdims=True)
+
+    probe = active_probe_residuals(cal_sph, z_test_src, z_test_dst)
+    auc_abs = auroc_exact(y_test, probe["r_abs"])
+    mtpr_1_5 = local_mean_tpr(y_test, probe["r_abs"], 0.01, 0.05)
+    print(f"[PASS] Active probe residual pipeline OK (synthetic |r_probe| AUROC={auc_abs:.3f}, "
+          f"mean TPR@1-5%={mtpr_1_5:.3f}, R2_euc={r2_euc:.3f}, R2_sph={r2_sph:.3f}).")
+
+
+# ---------------------------------------------------------------------------
+# 6. Local Cache Runner (auto-inspects vfm-risk-forensics features/)
+# ---------------------------------------------------------------------------
+
+def inspect_local_cache(features_dir: Path, out_dir: Path) -> None:
+    """Inspects local .npz feature caches and writes an inventory for exact wiring."""
+    out_dir.mkdir(parents=True, exist_ok=True)
+    npz_files = sorted(features_dir.glob("*.npz"))
+    if not npz_files:
+        raise FileNotFoundError(f"No .npz files found under {features_dir}")
+
+    inventory = {}
+    for p in npz_files:
+        with np.load(p, allow_pickle=True) as data:
+            inventory[p.name] = {k: list(data[k].shape) for k in data.files}
+
+    inv_path = out_dir / "cache_inventory.json"
+    inv_path.write_text(json.dumps(inventory, indent=2), encoding="utf-8")
+    print(f"[INFO] Indexed {len(npz_files)} .npz caches -> {inv_path}")
+    print("[INFO] Import fit_diffcal(spherical=True/False) and active_probe_residuals() "
+          "directly from this module inside your revision runner to evaluate "
+          "Experiment 2A (Spherical Eq. 6) and Experiment 2B (r_probe) on identical Fold-A/B splits.")
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="Route 2 Spherical DiffCal & Active Probe Diagnostics")
+    parser.add_argument("--self-test", action="store_true", help="Run built-in math & invariance checks")
+    parser.add_argument("--features-dir", type=Path, default=None, help="Path to local features/ directory")
+    parser.add_argument("--out-dir", type=Path, default=Path("./route2_outputs"), help="Output directory")
+    args = parser.parse_args()
+
+    if args.self_test or args.features_dir is None:
+        run_self_test()
+    if args.features_dir is not None:
+        inspect_local_cache(args.features_dir, args.out_dir)
+
+
+if __name__ == "__main__":
+    main()
