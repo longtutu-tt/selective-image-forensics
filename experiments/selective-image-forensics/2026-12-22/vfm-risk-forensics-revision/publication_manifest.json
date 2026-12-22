@@ -1000,6 +1000,11 @@
       "path": "tests/test_metrics.py",
       "bytes": 1953,
       "sha256": "2721be026b08b5918c84816df1fd4cb6eff0b08678f577639e4c4e31fd9d4e2e"
+    },
+    {
+      "path": "docs/远端同步记录.md",
+      "bytes": 2987,
+      "sha256": "7ca02f2a65a7416bc959fbf84e211e24f4009b69cab6c54aa27ff04c93c8b3aa"
     }
   ],
   "publication_checks": {
@@ -1008,6 +1013,9 @@
     "unit_tests_passed": 7,
     "source_and_document_whitespace_check": "passed with CR-at-EOL",
     "patch_context_spaces": "preserved unified diff syntax",
-    "forbidden_assets_in_staging": false
+    "forbidden_assets_in_staging": false,
+    "initial_commit": "8d11a5a12a1e8ea9ca1a307b4bfd8c070bc01f3b",
+    "initial_archive_commit": "bf9975041adc8a6f69974f8898fb71499ca420ab",
+    "archive_unrelated_staged_entries_preserved": 24
   }
 }
