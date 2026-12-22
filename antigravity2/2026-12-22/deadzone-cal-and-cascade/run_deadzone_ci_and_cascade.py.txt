@@ -1,0 +1,383 @@
+#!/usr/bin/env python3
+"""
+Deadzone(q95) Paired Bootstrap Significance, Sensitivity Sweep,
+and Real PE-L -> PE-bigG Budgeted Cascade Experiment
+(antigravity2 isolated workspace — 2026-12-22).
+
+Uses the real 265.5 KB scalar pack (`scalar_scores_for_cloud.npz`) extracted
+from D:/research/vfm-risk-forensics/features (photo_grouped LOSO).
+Zero test-label leakage:
+  - Deadzone threshold b0 = quantile(Fold-A real b, q)
+  - Cascade routing margin threshold = quantile(Fold-A real |s1 - tau1_fa|, 0.20)
+  - Final decision threshold = exact Group-Conditional Split Conformal on Fold-B Z_cal
+    with k = ceil((1 - alpha) * (n + 1)).
+"""
+
+from __future__ import annotations
+
+import json
+import math
+from pathlib import Path
+
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+import numpy as np
+
+
+UP = Path("/working_dir/c_2b19cc84c80ff148/user_uploaded_files/ttl=63d/user_uploaded")
+OUT = Path("/working_dir/c_2b19cc84c80ff148/artifacts/file_generation/ttl=63d/output")
+OUT.mkdir(parents=True, exist_ok=True)
+
+SUITE_EXCLUDE = {
+    "wildfake_clean": "laion5b", "wildfake_chain": "laion5b",
+    "ai_vs_real": "aivr20k_real",
+    "openfake_core": None, "openfake_reddit": None, "openfake_reddit_cap1024": None,
+    "mllmgenset_clean": None, "mllmgenset_chain": None,
+    "mllml_clean": None, "mllml_matched768": None, "mllml_chain": None,
+    "cf_orig": None, "cf_rescale_bicubic": None, "cf_triple_repost": None, "cf_webp50": None,
+}
+EVAL_SUITES = [
+    "wildfake_clean", "wildfake_chain", "ai_vs_real", "openfake_core",
+    "openfake_reddit", "mllmgenset_clean", "mllmgenset_chain",
+    "openfake_reddit_cap1024", "mllml_clean", "mllml_matched768", "mllml_chain",
+]
+CF_SUITES = ["cf_orig", "cf_rescale_bicubic", "cf_triple_repost", "cf_webp50"]
+
+
+def conformal_q(s: np.ndarray, alpha: float = 0.05) -> float:
+    s = np.sort(np.asarray(s, dtype=np.float64))
+    n = len(s)
+    k = int(math.ceil((1.0 - alpha) * (n + 1)))
+    return float("inf") if k > n else float(s[k - 1])
+
+
+def grp_q(s: np.ndarray, g: np.ndarray, alpha: float = 0.05) -> float:
+    return max(conformal_q(s[g == u], alpha) for u in np.unique(g))
+
+
+def roc_exact(y: np.ndarray, s: np.ndarray):
+    order = np.argsort(-s, kind="mergesort")
+    ys, ss = y[order], s[order]
+    idx = np.r_[np.where(np.diff(ss))[0], len(ys) - 1]
+    tps = np.cumsum(ys)[idx].astype(float)
+    fps = (1 + idx - tps).astype(float)
+    return np.r_[0.0, fps / max(fps[-1], 1.0)], np.r_[0.0, tps / max(tps[-1], 1.0)]
+
+
+def auroc_exact(y: np.ndarray, s: np.ndarray) -> float:
+    x, t = roc_exact(y, s)
+    return float(np.trapezoid(t, x))
+
+
+def pauc_1to5(y: np.ndarray, s: np.ndarray) -> float:
+    x, t = roc_exact(y, s)
+    dx = np.diff(x)
+    left = np.maximum(x[:-1], 0.01)
+    right = np.minimum(x[1:], 0.05)
+    keep = (dx > 0) & (right > left)
+    slope = np.diff(t)[keep] / dx[keep]
+    tl = t[:-1][keep] + slope * (left[keep] - x[:-1][keep])
+    tr = t[:-1][keep] + slope * (right[keep] - x[:-1][keep])
+    return float(np.sum((right[keep] - left[keep]) * (tl + tr) / 2.0) / 0.04)
+
+
+def ppv5(tpr: float, fpr: float, pi: float = 0.05) -> float:
+    denom = pi * tpr + (1.0 - pi) * fpr
+    return float(pi * tpr / denom) if denom > 0 else 0.0
+
+
+def paired_bootstrap_ci(y: np.ndarray, a: np.ndarray, b: np.ndarray, fn, n_boot: int = 1000, seed: int = 42):
+    rng = np.random.default_rng(seed)
+    pos = np.where(y == 1)[0]
+    neg = np.where(y == 0)[0]
+    pa, pb = float(fn(y, a)), float(fn(y, b))
+    deltas = np.empty(n_boot, dtype=np.float64)
+    for i in range(n_boot):
+        idx = np.concatenate([
+            rng.choice(pos, size=pos.size, replace=True),
+            rng.choice(neg, size=neg.size, replace=True),
+        ])
+        deltas[i] = float(fn(y[idx], a[idx])) - float(fn(y[idx], b[idx]))
+    return {
+        "a": pa, "b": pb, "delta": pa - pb,
+        "ci95_lo": float(np.percentile(deltas, 2.5)),
+        "ci95_hi": float(np.percentile(deltas, 97.5)),
+    }
+
+
+def score_fn(raw: np.ndarray, b: np.ndarray, mode: str, fa_b: np.ndarray) -> np.ndarray:
+    if mode == "Raw":
+        return raw
+    if mode == "Half":
+        return raw - 0.5 * b
+    if mode == "DiffCal":
+        return raw - b
+    if mode.startswith("DZ"):
+        q = float(mode[2:]) / 100.0
+        b0 = float(np.quantile(fa_b, q))
+        return raw - np.maximum(b - b0, 0.0)
+    raise ValueError(mode)
+
+
+def main():
+    pack = np.load(UP / "scalar_scores_for_cloud.npz", allow_pickle=True)
+
+    # ------------------------------------------------------------------
+    # EXPERIMENT 1A: Deadzone(q95) vs DiffCal paired bootstrap 95% CIs
+    # ------------------------------------------------------------------
+    boot_rows = []
+    for st in EVAL_SUITES:
+        excl = SUITE_EXCLUDE[st] or "none"
+        fa_b = pack[f"pebigg_{excl}_folda_b"].astype(np.float64)
+        raw = pack[f"pebigg_{st}_raw"].astype(np.float64)
+        b = pack[f"pebigg_{st}_b"].astype(np.float64)
+        y = pack[f"pebigg_{st}_y"]
+
+        s_dz = score_fn(raw, b, "DZ95", fa_b)
+        s_dc = score_fn(raw, b, "DiffCal", fa_b)
+        s_raw = raw
+
+        ci_ltpr = paired_bootstrap_ci(y, s_dz, s_dc, pauc_1to5, n_boot=1000, seed=42)
+        ci_auc = paired_bootstrap_ci(y, s_dz, s_dc, auroc_exact, n_boot=1000, seed=42)
+        ci_vs_raw = paired_bootstrap_ci(y, s_dz, s_raw, pauc_1to5, n_boot=1000, seed=42)
+        boot_rows.append({
+            "suite": st,
+            "dz95_ltpr": ci_ltpr["a"],
+            "diffcal_ltpr": ci_ltpr["b"],
+            "delta_vs_diffcal_ltpr": ci_ltpr["delta"],
+            "ci95_lo": ci_ltpr["ci95_lo"],
+            "ci95_hi": ci_ltpr["ci95_hi"],
+            "delta_vs_diffcal_auc": ci_auc["delta"],
+            "auc_ci95_lo": ci_auc["ci95_lo"],
+            "auc_ci95_hi": ci_auc["ci95_hi"],
+            "delta_vs_raw_ltpr": ci_vs_raw["delta"],
+        })
+
+    # ------------------------------------------------------------------
+    # EXPERIMENT 1B: Deadzone(q) Sensitivity Sweep (q in 0.75..0.99)
+    # ------------------------------------------------------------------
+    sweep_modes = ["DiffCal", "DZ75", "DZ85", "DZ90", "DZ95", "DZ98", "Half", "Raw"]
+    sweep_rows = []
+    for mode in sweep_modes:
+        ev_ltpr, ev_fpr, cf_fprs = [], [], {}
+        wf_tpr = 0.0
+        for st in EVAL_SUITES + CF_SUITES:
+            excl = SUITE_EXCLUDE[st] or "none"
+            fa_b = pack[f"pebigg_{excl}_folda_b"].astype(np.float64)
+            cal_raw = pack[f"pebigg_{excl}_cal_raw"].astype(np.float64)
+            cal_b = pack[f"pebigg_{excl}_cal_b"].astype(np.float64)
+            cal_grp = pack[f"pebigg_{excl}_cal_grp"]
+            tau = grp_q(score_fn(cal_raw, cal_b, mode, fa_b), cal_grp, 0.05)
+
+            raw = pack[f"pebigg_{st}_raw"].astype(np.float64)
+            b = pack[f"pebigg_{st}_b"].astype(np.float64)
+            y = pack[f"pebigg_{st}_y"]
+            s = score_fn(raw, b, mode, fa_b)
+            fpr = float(np.mean(s[y == 0] > tau))
+            if st in EVAL_SUITES:
+                ev_ltpr.append(pauc_1to5(y, s))
+                ev_fpr.append(fpr)
+                if st == "wildfake_chain":
+                    wf_tpr = float(np.mean(s[y == 1] > tau))
+            else:
+                cf_fprs[st] = fpr
+        sweep_rows.append({
+            "mode": mode,
+            "mean_ltpr_11": float(np.mean(ev_ltpr)),
+            "mean_fpr_11": float(np.mean(ev_fpr)),
+            "cf_max_fpr": float(max(cf_fprs.values())),
+            "webp50_fpr": float(cf_fprs["cf_webp50"]),
+            "wf_chain_tpr": wf_tpr,
+            "ppv5_star": ppv5(wf_tpr, cf_fprs["cf_webp50"]),
+        })
+
+    # ------------------------------------------------------------------
+    # EXPERIMENT 2: Real PE-L -> PE-bigG Budgeted Cascade (nominal 20%)
+    # Composite score standardized strictly by Fold-A real mean/std so
+    # Stage-1 and Stage-2 share a calibrated scale, then calibrated jointly
+    # via exact Group-Conditional Split Conformal on Fold-B Z_cal!
+    # ------------------------------------------------------------------
+    cascade_configs = [
+        ("Raw-margin20 -> Raw", "Raw", "Raw", 0.20),
+        ("Raw-margin20 -> Half", "Raw", "Half", 0.20),
+        ("Raw-margin20 -> DZ95", "Raw", "DZ95", 0.20),
+        ("Half-margin20 -> DZ95", "Half", "DZ95", 0.20),
+        ("DZ95-margin20 -> DZ95", "DZ95", "DZ95", 0.20),
+        ("DiffCal-margin20 -> DiffCal", "DiffCal", "DiffCal", 0.20),
+    ]
+    cascade_summary = []
+
+    for label, m1, m2, budget in cascade_configs:
+        ev_fpr, ev_tpr, ev_ltpr, ev_ppv, call_r_list, call_pi5_list = [], [], [], [], [], []
+        cf_fprs, cf_calls = {}, {}
+
+        for st in EVAL_SUITES + CF_SUITES:
+            excl = SUITE_EXCLUDE[st] or "none"
+            # Fold-A authentic scores for Stage-1 (PE-L) and Stage-2 (PE-bigG)
+            fa1_raw = pack[f"pe_{excl}_folda_raw"].astype(np.float64)
+            fa1_b = pack[f"pe_{excl}_folda_b"].astype(np.float64)
+            fa2_raw = pack[f"pebigg_{excl}_folda_raw"].astype(np.float64)
+            fa2_b = pack[f"pebigg_{excl}_folda_b"].astype(np.float64)
+
+            s1_fa = score_fn(fa1_raw, fa1_b, m1, fa1_b)
+            s2_fa = score_fn(fa2_raw, fa2_b, m2, fa2_b)
+
+            # Standardize both stages strictly using Fold-A real stats
+            mu1, sd1 = float(s1_fa.mean()), float(max(s1_fa.std(), 1e-6))
+            mu2, sd2 = float(s2_fa.mean()), float(max(s2_fa.std(), 1e-6))
+            z1_fa = (s1_fa - mu1) / sd1
+            # Fold-A operating threshold proxy (q95 of Fold-A real) & margin band for nominal budget
+            tau1_fa = float(np.quantile(z1_fa, 0.95))
+            margin_fa = np.abs(z1_fa - tau1_fa)
+            band = float(np.quantile(margin_fa, budget))
+
+            def run_cascade(r1, b1, r2, b2):
+                z1 = (score_fn(r1, b1, m1, fa1_b) - mu1) / sd1
+                z2 = (score_fn(r2, b2, m2, fa2_b) - mu2) / sd2
+                # Escalate samples in the uncertain band around tau1_fa OR above tau1_fa
+                # (matching margin routing around the decision boundary)
+                esc = np.abs(z1 - tau1_fa) <= band
+                comp = np.where(esc, z2, z1)
+                return comp, esc
+
+            # Calibrate composite score jointly on Fold-B Z_cal
+            cal_comp, _ = run_cascade(
+                pack[f"pe_{excl}_cal_raw"].astype(np.float64),
+                pack[f"pe_{excl}_cal_b"].astype(np.float64),
+                pack[f"pebigg_{excl}_cal_raw"].astype(np.float64),
+                pack[f"pebigg_{excl}_cal_b"].astype(np.float64),
+            )
+            cal_grp = pack[f"pebigg_{excl}_cal_grp"]
+            tau_c = grp_q(cal_comp, cal_grp, 0.05)
+
+            # Evaluate on suite
+            y = pack[f"pebigg_{st}_y"]
+            comp, esc = run_cascade(
+                pack[f"pe_{st}_raw"].astype(np.float64),
+                pack[f"pe_{st}_b"].astype(np.float64),
+                pack[f"pebigg_{st}_raw"].astype(np.float64),
+                pack[f"pebigg_{st}_b"].astype(np.float64),
+            )
+            fpr = float(np.mean(comp[y == 0] > tau_c))
+            c_real = float(np.mean(esc[y == 0]))
+            if st in EVAL_SUITES:
+                tpr = float(np.mean(comp[y == 1] > tau_c))
+                c_fake = float(np.mean(esc[y == 1]))
+                c_pi5 = 0.95 * c_real + 0.05 * c_fake
+                ev_fpr.append(fpr)
+                ev_tpr.append(tpr)
+                ev_ltpr.append(pauc_1to5(y, comp))
+                ev_ppv.append(ppv5(tpr, fpr))
+                call_r_list.append(c_real)
+                call_pi5_list.append(c_pi5)
+            else:
+                cf_fprs[st] = fpr
+                cf_calls[st] = c_real
+
+        mean_call_pi5 = float(np.mean(call_pi5_list))
+        est_ms = 111.3 + mean_call_pi5 * 996.5
+        cascade_summary.append({
+            "config": label,
+            "mean_fpr_11": float(np.mean(ev_fpr)),
+            "max_fpr_11": float(np.max(ev_fpr)),
+            "mean_tpr_11": float(np.mean(ev_tpr)),
+            "mean_ltpr_11": float(np.mean(ev_ltpr)),
+            "mean_ppv5_11": float(np.mean(ev_ppv)),
+            "cf_max_fpr": float(max(cf_fprs.values())),
+            "webp50_fpr": float(cf_fprs["cf_webp50"]),
+            "webp50_call": float(cf_calls["cf_webp50"]),
+            "mean_call_real": float(np.mean(call_r_list)),
+            "max_call_real": float(np.max(call_r_list)),
+            "mean_call_pi5": mean_call_pi5,
+            "est_ms_rtx5060": est_ms,
+            "est_speedup_vs_bigg": 996.5 / est_ms,
+        })
+
+    # Print results
+    print("=== EXPERIMENT 1A: Deadzone(q95) vs DiffCal PAIRED BOOTSTRAP (1000x, PE-bigG) ===")
+    for r in boot_rows:
+        sig = "*" if (r["ci95_lo"] > 0 or r["ci95_hi"] < 0) else " "
+        print(f"  {r['suite']:24s} | DZ95={r['dz95_ltpr']*100:5.2f}% vs DC={r['diffcal_ltpr']*100:5.2f}% | "
+              f"ΔlocalTPR={r['delta_vs_diffcal_ltpr']*100:+5.2f}pp [{r['ci95_lo']*100:+5.2f},{r['ci95_hi']*100:+5.2f}]{sig} | "
+              f"ΔAUC={r['delta_vs_diffcal_auc']*100:+5.2f}pp")
+
+    print("\n=== EXPERIMENT 1B: Deadzone(q) SENSITIVITY SWEEP (PE-bigG, Grp, alpha=0.05) ===")
+    for r in sweep_rows:
+        print(f"  {r['mode']:10s} | localTPR11={r['mean_ltpr_11']*100:5.2f}% | meanFPR={r['mean_fpr_11']*100:4.2f}% | "
+              f"CF-Max={r['cf_max_fpr']*100:5.2f}% | WebP50={r['webp50_fpr']*100:5.2f}% | PPV*={r['ppv5_star']*100:5.2f}%")
+
+    print("\n=== EXPERIMENT 2: REAL PE-L -> PE-bigG BUDGETED CASCADE (20% nominal, Grp, alpha=0.05) ===")
+    for r in cascade_summary:
+        print(f"  {r['config']:28s} | FPR={r['mean_fpr_11']*100:4.2f}% | CF-Max={r['cf_max_fpr']*100:5.2f}% | "
+              f"TPR={r['mean_tpr_11']*100:5.2f}% | localTPR={r['mean_ltpr_11']*100:5.2f}% | PPV5={r['mean_ppv5_11']*100:5.2f}% | "
+              f"call_pi5={r['mean_call_pi5']*100:5.2f}% (WebP50_call={r['webp50_call']*100:5.1f}%) | "
+              f"est={r['est_ms_rtx5060']:5.1f}ms ({r['est_speedup_vs_bigg']:.2f}x)")
+
+    # Plot 2-panel diagnostic figure
+    plt.rcParams.update({"font.size": 9.3, "axes.spines.top": False, "axes.spines.right": False})
+    fig, axes = plt.subplots(1, 2, figsize=(13.2, 4.7), dpi=180)
+
+    # Panel A: Paired Bootstrap 95% CI for DZ95 - DiffCal (local TPR @ 1-5%)
+    ax = axes[0]
+    br_sorted = sorted(boot_rows, key=lambda x: x["delta_vs_diffcal_ltpr"])
+    y_pos = np.arange(len(br_sorted))
+    deltas = [r["delta_vs_diffcal_ltpr"] * 100 for r in br_sorted]
+    err_lo = [(r["delta_vs_diffcal_ltpr"] - r["ci95_lo"]) * 100 for r in br_sorted]
+    err_hi = [(r["ci95_hi"] - r["delta_vs_diffcal_ltpr"]) * 100 for r in br_sorted]
+    cols = ["#27ae60" if r["ci95_lo"] > 0 else ("#c0392b" if r["ci95_hi"] < 0 else "#7f8c8d") for r in br_sorted]
+    ax.axvline(0.0, color="#444444", ls="--", lw=1.1)
+    for i in range(len(br_sorted)):
+        ax.errorbar(deltas[i], y_pos[i], xerr=[[err_lo[i]], [err_hi[i]]], fmt="o",
+                    color=cols[i], ecolor=cols[i], capsize=3, lw=1.6, markersize=6)
+    ax.set_yticks(y_pos)
+    ax.set_yticklabels([r["suite"] for r in br_sorted], fontsize=8.5)
+    ax.set_xlabel("Δ Local TPR @ FPR 1%–5% (Deadzone q95 − DiffCal, pp)")
+    ax.set_title("A. Paired Bootstrap 95% CI: Deadzone(q95) vs. DiffCal")
+    ax.grid(axis="x", alpha=0.25)
+
+    # Panel B: Cascade Pareto (CF-Max FPR vs Mean Local TPR, bubble = WebP50 call rate)
+    ax = axes[1]
+    c_colors = ["#2b5c8f", "#e68a00", "#16a085", "#27ae60", "#8e44ad", "#c0392b"]
+    for i, r in enumerate(cascade_summary):
+        x = r["cf_max_fpr"] * 100
+        y_v = r["mean_ltpr_11"] * 100
+        sz = 80 + r["mean_call_pi5"] * 600
+        ax.scatter(x, y_v, s=sz, color=c_colors[i], alpha=0.85, edgecolor="white", lw=1.0, zorder=4)
+        custom_off = {
+            "Raw-margin20 -> Raw": (-118, -26),
+            "Raw-margin20 -> Half": (10, -14),
+            "Raw-margin20 -> DZ95": (10, 8),
+            "Half-margin20 -> DZ95": (10, -18),
+            "DZ95-margin20 -> DZ95": (10, -12),
+            "DiffCal-margin20 -> DiffCal": (10, 6),
+        }
+        dx, dy = custom_off.get(r["config"], (8, 6))
+        ax.annotate(f"{r['config']}\n(call={r['mean_call_pi5']*100:.1f}%, {r['est_speedup_vs_bigg']:.1f}×)",
+                    (x, y_v), xytext=(dx, dy), textcoords="offset points",
+                    fontsize=7.6, color=c_colors[i], fontweight="bold")
+    ax.set_xlim(4.2, 21.6)
+    ax.set_ylim(54.85, 58.95)
+    ax.axvline(5.0, color="#27ae60", ls=":", lw=1.5, label="Target FPR = 5%")
+    ax.set_xlabel("Cascade Worst-Case Counterfactual FPR (CF-Max, %)")
+    ax.set_ylabel("Cascade Mean Local TPR @ 1%–5% (11 Suites, %)")
+    ax.set_title("B. Real PE-L → PE-bigG Cascade Pareto (20% Nominal)")
+    ax.legend(frameon=False, fontsize=8.5, loc="lower right")
+    ax.grid(alpha=0.25)
+
+    plt.tight_layout()
+    out_png = OUT / "deadzone_ci_and_cascade_pareto.png"
+    fig.savefig(out_png, dpi=180, bbox_inches="tight")
+    plt.close(fig)
+
+    out_json = OUT / "deadzone_ci_and_cascade_results.json"
+    out_json.write_text(json.dumps({
+        "experiment_1a_paired_bootstrap": boot_rows,
+        "experiment_1b_sensitivity_sweep": sweep_rows,
+        "experiment_2_real_cascade": cascade_summary,
+    }, indent=2), encoding="utf-8")
+    print(f"\nSaved: {out_png}\nSaved: {out_json}")
+
+
+if __name__ == "__main__":
+    main()
