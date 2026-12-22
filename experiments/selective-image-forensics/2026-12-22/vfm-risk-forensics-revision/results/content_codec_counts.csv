@@ -1,0 +1,13 @@
+﻿content,label,codec,n
+Texture,0,JPEG,181
+Texture,0,PNG,0
+Texture,1,JPEG,0
+Texture,1,PNG,349
+Structure,0,JPEG,215
+Structure,0,PNG,2
+Structure,1,JPEG,0
+Structure,1,PNG,306
+Hybrid,0,JPEG,153
+Hybrid,0,PNG,449
+Hybrid,1,JPEG,0
+Hybrid,1,PNG,345

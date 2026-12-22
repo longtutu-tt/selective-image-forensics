@@ -1,0 +1,11 @@
+--- baseline/src/audit_pebigg_reddit_mechanism.py
++++ src/audit_pebigg_reddit_mechanism.py
+@@ -15,7 +15,7 @@
+ 
+ warnings.filterwarnings("ignore")
+ sys.path.append(r"D:\research\vfm-risk-forensics\pydeps")
+-sys.path.insert(0, r"D:\research\vfm-risk-forensics\src")
++sys.path.insert(0, str(__import__("pathlib").Path(__file__).resolve().parent))
+ 
+ import numpy as np
+ from sklearn.covariance import LedoitWolf

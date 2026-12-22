@@ -1,0 +1,29 @@
+% Replacement theoretical section. Existing PDF and historical tables are preserved.
+\subsection{Scope of Processing Calibration}
+The backbone is frozen. Covariance estimation, prototype construction, and the ridge offset solver use authentic fitting images. We therefore describe the procedure as frozen-backbone, real-only calibration. Paired processing displacements may retain content-dependent interactions. Orthogonality to the scoring direction does not establish independence from semantic or generator information.
+
+\begin{proposition}[Axis invariance and bounded offset]
+Let $p_k(z)$ be simplex weights whose logits satisfy $\Omega_\perp w=0$, and let $b(z)=\sum_k p_k(z)\hat o_k$. Then $p_k(z+\gamma w)=p_k(z)$, $b(z+\gamma w)=b(z)$, and $\min_k\hat o_k\le b(z)\le\max_k\hat o_k$.
+\end{proposition}
+\begin{proof}
+The $w$ component vanishes in each logit. The bound follows from the simplex weights.
+\end{proof}
+
+\paragraph{Statistical processing model.}
+We fit paired score differences using
+\[
+(p(z_{\rm dst})-p(z_{\rm src}))^\top o
+=(z_{\rm dst}-z_{\rm src})^\top w+\epsilon.
+\]
+The residual $\epsilon$ may depend on content, source, and authenticity. This objective does not establish exact cancellation of arbitrary unknown image histories. In particular, the definition $b^*(z)=\mathbb E[(z-z_0)^\top w\mid z]$ leaves a difference of conditional expectations of $z_0^\top w$ when evaluated at source and destination. Equality requires additional assumptions on these expectations.
+
+\subsection{Finite-Sample Thresholds Under Stated Distribution Conditions}
+For $n$ authentic calibration scores and $\alpha\in(0,1)$, set $k=\lceil(n+1)(1-\alpha)\rceil$. The threshold is the $k$th smallest score when $k\le n$ and $+\infty$ otherwise. Decisions use $S(X)>\hat\tau_\alpha$.
+
+Conditional on the fitting data, if the calibration scores and an independent authentic test score are exchangeable and $S$ is frozen, split conformal gives a marginal false positive probability at most $\alpha$. With continuous scores the probability equals $(n+1-k)/(n+1)$. This probability averages over the calibration sample and the new test image.
+
+For a finite set of calibrated groups, define $\hat\tau^{\rm grp}_\alpha=\max_g\hat\tau_{\alpha,g}$. If calibration and test scores are exchangeable within each group and the test distribution is a mixture of those same group-conditional laws, the marginal false positive probability is at most $\alpha$ for any mixture weights. Fixed per-source sample counts do not automatically justify an iid pooled-mixture argument.
+
+These statements do not guarantee that every realized test batch has an empirical FPR below $\alpha$. They also do not cover new group-conditional laws without further assumptions. A total-variation extension adds the relevant score-distribution distance to $\alpha$, and requires a bound on that distance to provide a numerical deployment guarantee.
+
+A fixed cascade score calibrated as a single score inherits the same conditions and conclusion. The cascade and its routing parameters must be fixed before calibration. This construction does not establish that its routing strategy is optimal or that a modeled latency reduction equals measured end-to-end acceleration.

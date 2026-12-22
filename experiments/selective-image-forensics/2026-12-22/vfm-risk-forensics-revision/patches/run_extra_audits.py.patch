@@ -1,0 +1,11 @@
+--- baseline/src/run_extra_audits.py
++++ src/run_extra_audits.py
+@@ -15,7 +15,7 @@
+ 
+ warnings.filterwarnings("ignore")
+ sys.path.append(r"D:\source-event-study\venv\Lib\site-packages")
+-sys.path.insert(0, r"D:\research\vfm-risk-forensics\src")
++sys.path.insert(0, str(__import__("pathlib").Path(__file__).resolve().parent))
+ 
+ import numpy as np
+ import pyarrow.parquet as pq

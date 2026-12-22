@@ -1,0 +1,40 @@
+--- baseline/src/run_cvpr_upgrade_patch.py
++++ src/run_cvpr_upgrade_patch.py
+@@ -15,7 +15,7 @@
+ 
+ warnings.filterwarnings("ignore")
+ sys.path.append(r"D:\research\vfm-risk-forensics\pydeps")
+-sys.path.insert(0, r"D:\research\vfm-risk-forensics\src")
++sys.path.insert(0, str(__import__("pathlib").Path(__file__).resolve().parent))
+ 
+ import numpy as np
+ from sklearn.metrics import roc_auc_score
+@@ -185,15 +185,21 @@
+         print(f"  {suite:23s} | {p_raw*100:10.1f}% | {p_see*100:12.1f}% | {p_dg*100:14.1f}% | {p_dl*100:7.1f}% | {p_c10*100:9.1f}% | {p_c20*100:9.1f}%")
+         rows.append({"suite": suite, "raw_p5": p_raw, "see1f_p5": p_see, "diffgrp_p5": p_dg, "pel_p5": p_dl, "casc10_p5": p_c10, "casc20_p5": p_c20})
+ 
+-    # Also compute implied PPV(pi=5%) on WebP50-compressed authentic traffic (CF-WebP50 FPR vs MLLM-Clean / WF-Chain TPR)
++    # Hypothetical traffic with WebP50 real images and WF-Chain generated images.
++    # A single LAION-excluded fitted map and threshold is used for both classes.
+     cf_w = _load("pebigg", "cf_webp50")["z_5crop"]
+-    mpg0 = loso_g[None]
+-    f_raw_w = float(np.mean(mpg0["see_unit"].score_all(cf_w)["raw"] > conformal_quantile(mpg0["sc_see_cal"]["raw"], 0.05)))
+-    f_dg_w = float(np.mean(mpg0["calibrator"].score_all(cf_w)["diff_cal"] > group_conformal_quantile(mpg0["sc_diff_cal"]["diff_cal"], mpg0["cal_src_tags"], 0.05)))
+-    # At WF-Chain TPR: raw 97.2% vs DiffCal-Grp 88.0%
+-    print(f"\n  [WebP50 Traffic PPV(pi=5%) Stress Test, WF-Chain TPR]: Raw (F={f_raw_w*100:.1f}%, T=97.2%) PPV={ppv_at_pi(0.972, f_raw_w, 0.05)*100:.1f}% -> DiffCal-Grp (F={f_dg_w*100:.1f}%, T=88.0%) PPV={ppv_at_pi(0.880, f_dg_w, 0.05)*100:.1f}%")
++    wf = _load("pebigg", "wildfake_chain")
++    mpg0 = loso_g[SUITE_EXCLUDE["wildfake_chain"]]
++    stress = {}
++    for name in ("raw", "diffgrp"):
++        score = lambda z: (mpg0["see_unit"].score_all(z)["raw"] if name == "raw" else mpg0["calibrator"].score_all(z)["diff_cal"])
++        tau = (conformal_quantile(mpg0["sc_see_cal"]["raw"], 0.05) if name == "raw" else group_conformal_quantile(mpg0["sc_diff_cal"]["diff_cal"], mpg0["cal_src_tags"], 0.05))
++        fpr = float(np.mean(score(cf_w) > tau))
++        tpr = float(np.mean(score(wf["z_5crop"])[wf["label"] == 1] > tau))
++        stress[name] = {"fpr": fpr, "tpr": tpr, "ppv5": ppv_at_pi(tpr=tpr, fpr=fpr, pi=0.05)}
++    print("Consistent fixed-map hypothetical PPV", stress)
+     print(f"  [7-Core Mean PPV(pi=5%)]: bigG-See1F={np.mean([r['see1f_p5'] for r in rows[:7]])*100:.1f}% | bigG-DiffGrp={np.mean([r['diffgrp_p5'] for r in rows[:7]])*100:.1f}% | PE-L={np.mean([r['pel_p5'] for r in rows[:7]])*100:.1f}% | Casc~10={np.mean([r['casc10_p5'] for r in rows[:7]])*100:.1f}% | Casc~20={np.mean([r['casc20_p5'] for r in rows[:7]])*100:.1f}%")
+-    return {"rows": rows}
++    return {"rows": rows, "consistent_stress": stress}
+ 
+ 
+ def run_u5_exact_parity() -> dict:

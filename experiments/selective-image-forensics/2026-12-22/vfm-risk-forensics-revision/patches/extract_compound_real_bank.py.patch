@@ -1,0 +1,11 @@
+--- baseline/src/extract_compound_real_bank.py
++++ src/extract_compound_real_bank.py
+@@ -17,7 +17,7 @@
+ os.environ.setdefault("HF_HOME", r"D:\research\cache\hf")
+ os.environ.setdefault("HF_HUB_DISABLE_SYMLINKS_WARNING", "1")
+ sys.path.insert(0, r"D:\research\vfm-risk-forensics\pydeps")
+-sys.path.insert(0, r"D:\research\vfm-risk-forensics\src")
++sys.path.insert(0, str(__import__("pathlib").Path(__file__).resolve().parent))
+ sys.path.append(r"D:\source-event-study\venv\Lib\site-packages")
+ 
+ import numpy as np

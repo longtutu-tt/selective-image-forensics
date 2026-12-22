@@ -1,0 +1,11 @@
+--- baseline/src/eval_step2_pebigg_and_mllm.py
++++ src/eval_step2_pebigg_and_mllm.py
+@@ -19,7 +19,7 @@
+ 
+ warnings.filterwarnings("ignore")
+ sys.path.append(r"D:\research\vfm-risk-forensics\pydeps")
+-sys.path.insert(0, r"D:\research\vfm-risk-forensics\src")
++sys.path.insert(0, str(__import__("pathlib").Path(__file__).resolve().parent))
+ 
+ import numpy as np
+ from sklearn.covariance import LedoitWolf

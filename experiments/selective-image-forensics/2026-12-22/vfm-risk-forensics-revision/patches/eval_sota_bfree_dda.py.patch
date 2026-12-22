@@ -1,0 +1,11 @@
+--- baseline/src/eval_sota_bfree_dda.py
++++ src/eval_sota_bfree_dda.py
+@@ -29,7 +29,7 @@
+ os.environ.setdefault("HF_HOME", r"D:\research\cache\hf")
+ os.environ.setdefault("TORCH_HOME", r"D:\research\cache\torch")
+ sys.path.insert(0, r"D:\research\vfm-risk-forensics\pydeps")
+-sys.path.insert(0, r"D:\research\vfm-risk-forensics\src")
++sys.path.insert(0, str(__import__("pathlib").Path(__file__).resolve().parent))
+ sys.path.append(r"D:\source-event-study\venv\Lib\site-packages")
+ 
+ import numpy as np

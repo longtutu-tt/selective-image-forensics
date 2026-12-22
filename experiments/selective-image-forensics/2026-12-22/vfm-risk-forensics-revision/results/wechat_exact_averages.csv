@@ -1,0 +1,19 @@
+﻿validation,method,n_platform,ascending_rank,expected_fpr,expected_tpr,n_real_total,n_fake,averaging
+historical,Raw,25,25,0.038461538461538464,0.4528169054557747,99,100,all equiprobable no-replacement calibration subsets; conditional on this cohort
+historical,Half,25,25,0.03846153846153846,0.47200266492644977,99,100,all equiprobable no-replacement calibration subsets; conditional on this cohort
+historical,DiffCal,25,25,0.03846153846153846,0.4789645016787988,99,100,all equiprobable no-replacement calibration subsets; conditional on this cohort
+historical,Raw,40,39,0.04878048780487805,0.4892519245801266,99,100,all equiprobable no-replacement calibration subsets; conditional on this cohort
+historical,Half,40,39,0.04878048780487805,0.503792338816661,99,100,all equiprobable no-replacement calibration subsets; conditional on this cohort
+historical,DiffCal,40,39,0.04878048780487805,0.4862321330635271,99,100,all equiprobable no-replacement calibration subsets; conditional on this cohort
+historical,Raw,40,40,0.024390243902439025,0.42065371386148526,99,100,all equiprobable no-replacement calibration subsets; conditional on this cohort
+historical,Half,40,40,0.024390243902439025,0.4446674616749358,99,100,all equiprobable no-replacement calibration subsets; conditional on this cohort
+historical,DiffCal,40,40,0.024390243902439025,0.4687701567521303,99,100,all equiprobable no-replacement calibration subsets; conditional on this cohort
+photo_grouped,Raw,25,25,0.038461538461538464,0.4528169054557747,99,100,all equiprobable no-replacement calibration subsets; conditional on this cohort
+photo_grouped,Half,25,25,0.03846153846153846,0.4688194574699376,99,100,all equiprobable no-replacement calibration subsets; conditional on this cohort
+photo_grouped,DiffCal,25,25,0.03846153846153846,0.46517245353636144,99,100,all equiprobable no-replacement calibration subsets; conditional on this cohort
+photo_grouped,Raw,40,39,0.04878048780487805,0.4892519245801266,99,100,all equiprobable no-replacement calibration subsets; conditional on this cohort
+photo_grouped,Half,40,39,0.04878048780487805,0.5014256439650824,99,100,all equiprobable no-replacement calibration subsets; conditional on this cohort
+photo_grouped,DiffCal,40,39,0.04878048780487804,0.4885931548329425,99,100,all equiprobable no-replacement calibration subsets; conditional on this cohort
+photo_grouped,Raw,40,40,0.024390243902439025,0.42065371386148526,99,100,all equiprobable no-replacement calibration subsets; conditional on this cohort
+photo_grouped,Half,40,40,0.02439024390243902,0.44101517979479327,99,100,all equiprobable no-replacement calibration subsets; conditional on this cohort
+photo_grouped,DiffCal,40,40,0.024390243902439025,0.4450624197271088,99,100,all equiprobable no-replacement calibration subsets; conditional on this cohort

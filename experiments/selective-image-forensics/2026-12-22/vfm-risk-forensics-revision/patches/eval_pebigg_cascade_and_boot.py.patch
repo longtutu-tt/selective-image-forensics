@@ -1,0 +1,11 @@
+--- baseline/src/eval_pebigg_cascade_and_boot.py
++++ src/eval_pebigg_cascade_and_boot.py
+@@ -18,7 +18,7 @@
+ 
+ warnings.filterwarnings("ignore")
+ sys.path.append(r"D:\research\vfm-risk-forensics\pydeps")
+-sys.path.insert(0, r"D:\research\vfm-risk-forensics\src")
++sys.path.insert(0, str(__import__("pathlib").Path(__file__).resolve().parent))
+ 
+ import numpy as np
+ from sklearn.metrics import roc_auc_score

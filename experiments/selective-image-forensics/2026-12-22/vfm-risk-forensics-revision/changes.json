@@ -1,0 +1,514 @@
+[
+  {
+    "path": "src/audit_pebigg_reddit_mechanism.py",
+    "operation": "modify_copy",
+    "baseline_sha256": "d561e0bc9b9bff15d4125ca60d947f890c004c61917504022abdaa49dfce5f4f",
+    "revised_sha256": "b6d959a344efcd862243a000047ae01f81b75da558c14d40d55ffbb328e07877",
+    "reasons": [
+      "isolate imports and output paths"
+    ],
+    "patch": "patches/src__audit_pebigg_reddit_mechanism.py.patch",
+    "hunks": [
+      "@@ -15,7 +15,7 @@"
+    ]
+  },
+  {
+    "path": "src/audit_revision.py",
+    "operation": "create",
+    "baseline_sha256": null,
+    "revised_sha256": "d602b3747e8f725f870b37c6b3c7411d74c81f901972c84fad5c61340028d441",
+    "reasons": [
+      "isolated evaluation/reproduction entry point"
+    ],
+    "patch": "patches/src__audit_revision.py.patch",
+    "hunks": [
+      "@@ -0,0 +1,43 @@"
+    ]
+  },
+  {
+    "path": "src/benchmark_cascade_revision.py",
+    "operation": "create",
+    "baseline_sha256": null,
+    "revised_sha256": "9e598d02d05c6af0080b790d66cef8becc43a53129e8997e0d1f329c2cee43f6",
+    "reasons": [
+      "isolated evaluation/reproduction entry point"
+    ],
+    "patch": "patches/src__benchmark_cascade_revision.py.patch",
+    "hunks": [
+      "@@ -0,0 +1,93 @@"
+    ]
+  },
+  {
+    "path": "src/build_revision_report.py",
+    "operation": "create",
+    "baseline_sha256": null,
+    "revised_sha256": "2c968f6b418c3221f8e92bf23748dcf5b0f9419252ded29fb5b51271bef7a288",
+    "reasons": [
+      "isolated evaluation/reproduction entry point"
+    ],
+    "patch": "patches/src__build_revision_report.py.patch",
+    "hunks": [
+      "@@ -0,0 +1,90 @@"
+    ]
+  },
+  {
+    "path": "src/diagnose_p03_fpr_rootcause.py",
+    "operation": "modify_copy",
+    "baseline_sha256": "705b2901fcefa7df641bea92a2d1ba37419c1e42ab0dd7e6bf840cd05b8f4e40",
+    "revised_sha256": "b0a974427cae5425c716b9768524410c97ce7dda6befe451cbfab6222328d4a2",
+    "reasons": [
+      "isolate imports and output paths"
+    ],
+    "patch": "patches/src__diagnose_p03_fpr_rootcause.py.patch",
+    "hunks": [
+      "@@ -21,7 +21,7 @@"
+    ]
+  },
+  {
+    "path": "src/eval_external_screenshots.py",
+    "operation": "modify_copy",
+    "baseline_sha256": "939e363b7a9d1de2e264ec70a334670cc5c00514e05f476af391afe9d0372830",
+    "revised_sha256": "c9c2a17dd761b2f2042a63a6446ab3be7180c51d5d619ecd1f2adbd3a851b081",
+    "reasons": [
+      "isolate imports and output paths"
+    ],
+    "patch": "patches/src__eval_external_screenshots.py.patch",
+    "hunks": [
+      "@@ -27,7 +27,7 @@"
+    ]
+  },
+  {
+    "path": "src/eval_pebigg_cascade_and_boot.py",
+    "operation": "modify_copy",
+    "baseline_sha256": "942d2c68b38c0f79ec4afd44e3aa987ed100ba41374554da353aae336eb6a349",
+    "revised_sha256": "b853716501b064973425272135c1b151f4c0e915e0901d5ec3fd47ab4ec6d9c7",
+    "reasons": [
+      "isolate imports and output paths"
+    ],
+    "patch": "patches/src__eval_pebigg_cascade_and_boot.py.patch",
+    "hunks": [
+      "@@ -18,7 +18,7 @@"
+    ]
+  },
+  {
+    "path": "src/eval_real_wechat_platform.py",
+    "operation": "modify_copy",
+    "baseline_sha256": "5a9de5698744e936129ccbdb2bf5334627b4861f6b3faec82bc2c0b239c744dd",
+    "revised_sha256": "05de337770ce67a1281a39f0334365680cc3809dc1edec7ac93a03679781614d",
+    "reasons": [
+      "isolate imports and output paths"
+    ],
+    "patch": "patches/src__eval_real_wechat_platform.py.patch",
+    "hunks": [
+      "@@ -35,7 +35,7 @@"
+    ]
+  },
+  {
+    "path": "src/eval_sota_bfree_dda.py",
+    "operation": "modify_copy",
+    "baseline_sha256": "7eacfa42b9de9a1e5165be9307d93b487416ab6b42a6701ed2983e388bad84ad",
+    "revised_sha256": "3148a814c5206c144d2d24acd687ad9bcdc660cd606ff6c8b9f8791ff436be00",
+    "reasons": [
+      "isolate imports and output paths"
+    ],
+    "patch": "patches/src__eval_sota_bfree_dda.py.patch",
+    "hunks": [
+      "@@ -29,7 +29,7 @@"
+    ]
+  },
+  {
+    "path": "src/eval_step1_continuous_cal.py",
+    "operation": "modify_copy",
+    "baseline_sha256": "73d5a5b5afc06e8e0bc0cd7982dc5769d955cf152351502329481a5907fb75aa",
+    "revised_sha256": "02120054ccc6bf61fa0a97574a652df714d8bc2628e8798f9d0a7a641af80ff0",
+    "reasons": [
+      "integer empirical FPR cap",
+      "optional photo-grouped solver validation",
+      "document balanced-view dependence",
+      "narrow invariance and processing claims"
+    ],
+    "patch": "patches/src__eval_step1_continuous_cal.py.patch",
+    "hunks": [
+      "@@ -34,7 +34,7 @@",
+      "@@ -51,13 +51,18 @@",
+      "@@ -73,6 +78,7 @@",
+      "@@ -94,7 +100,7 @@",
+      "@@ -123,9 +129,27 @@",
+      "@@ -221,8 +245,9 @@",
+      "@@ -258,10 +283,11 @@",
+      "@@ -297,11 +323,13 @@",
+      "@@ -322,6 +350,7 @@"
+    ]
+  },
+  {
+    "path": "src/eval_step2_pebigg_and_mllm.py",
+    "operation": "modify_copy",
+    "baseline_sha256": "813a91aab298c69e2d86bec3c599e8fedf748ac716fe5830e90a941082ba7445",
+    "revised_sha256": "63a9354a71d1ad6e1e606fda02702364324d3b3db6519679640df9a4bbf9f28c",
+    "reasons": [
+      "isolate imports and output paths"
+    ],
+    "patch": "patches/src__eval_step2_pebigg_and_mllm.py.patch",
+    "hunks": [
+      "@@ -19,7 +19,7 @@"
+    ]
+  },
+  {
+    "path": "src/eval_step3_risk_and_cascade.py",
+    "operation": "modify_copy",
+    "baseline_sha256": "3909fe186efcc39c499e500b5e555a82a745dfab3b09ce0f50183682f2cf2ff9",
+    "revised_sha256": "7bf64216a826de4619ceb2fedbab48020978ebab83b0945fff7c88e1b8867892",
+    "reasons": [
+      "isolate imports and output paths"
+    ],
+    "patch": "patches/src__eval_step3_risk_and_cascade.py.patch",
+    "hunks": [
+      "@@ -18,7 +18,7 @@"
+    ]
+  },
+  {
+    "path": "src/extract_compound_real_bank.py",
+    "operation": "modify_copy",
+    "baseline_sha256": "ddd7aaf5f3885b0b4d755bee152679e48f73740b49a7411f7551f3bf4b3cad7f",
+    "revised_sha256": "78cdfa07e89a97b2fc2601363f824fce32acb292df1e0ef7c6e06a392bfaf4cb",
+    "reasons": [
+      "isolate imports and output paths"
+    ],
+    "patch": "patches/src__extract_compound_real_bank.py.patch",
+    "hunks": [
+      "@@ -17,7 +17,7 @@"
+    ]
+  },
+  {
+    "path": "src/extract_dino_full_and_reside.py",
+    "operation": "modify_copy",
+    "baseline_sha256": "ade4c4d222e3db14ecafd33f0df0f926dc194f497b711724eee907ef141a8cd4",
+    "revised_sha256": "de4e3a2f386312e9f4bc58bc233936a25997742fbc544d5bc67e333f78c18e8c",
+    "reasons": [
+      "isolate imports and output paths"
+    ],
+    "patch": "patches/src__extract_dino_full_and_reside.py.patch",
+    "hunks": [
+      "@@ -14,7 +14,7 @@"
+    ]
+  },
+  {
+    "path": "src/extract_siglip2.py",
+    "operation": "modify_copy",
+    "baseline_sha256": "2dc6243a42c578aadb33c837ce724fd20046856d538b8681e054be62d254c2fc",
+    "revised_sha256": "01808297e0b8b388f99000edc222ec25f373b1b0143ce16666fd0c9af8e54ff0",
+    "reasons": [
+      "isolate imports and output paths"
+    ],
+    "patch": "patches/src__extract_siglip2.py.patch",
+    "hunks": [
+      "@@ -11,7 +11,7 @@"
+    ]
+  },
+  {
+    "path": "src/extract_siglip2_openclip.py",
+    "operation": "modify_copy",
+    "baseline_sha256": "7d1ecbff006271b58892f9dd5c797736a5c46997c3e54e2d3ce264bc08e6e520",
+    "revised_sha256": "bfe36c99c71033af54f6f72efa6c107070234ad8191d896a8110c1f3b335bb4b",
+    "reasons": [
+      "isolate imports and output paths"
+    ],
+    "patch": "patches/src__extract_siglip2_openclip.py.patch",
+    "hunks": [
+      "@@ -11,7 +11,7 @@"
+    ]
+  },
+  {
+    "path": "src/extract_step2_mllm_large.py",
+    "operation": "modify_copy",
+    "baseline_sha256": "c57b1b4c930a827ddc02fc56c5eadb2ffd12831eed7a280ebc12b95b4e619b73",
+    "revised_sha256": "0ddd8ea88274f1d2229174f28a330f3437f1a5559f7559f4be04caa9280ecf03",
+    "reasons": [
+      "isolate imports and output paths"
+    ],
+    "patch": "patches/src__extract_step2_mllm_large.py.patch",
+    "hunks": [
+      "@@ -14,7 +14,7 @@"
+    ]
+  },
+  {
+    "path": "src/extract_step2_pebigg.py",
+    "operation": "modify_copy",
+    "baseline_sha256": "eb6d639293cbed71563936d725749df5d4ca54c73ed764fb9a6e9f8127bacf68",
+    "revised_sha256": "7770c8069d18ea2f332a4a2847bdc084737d1c6653fce328e21ada03e717158e",
+    "reasons": [
+      "isolate imports and output paths"
+    ],
+    "patch": "patches/src__extract_step2_pebigg.py.patch",
+    "hunks": [
+      "@@ -22,7 +22,7 @@",
+      "@@ -45,7 +45,7 @@"
+    ]
+  },
+  {
+    "path": "src/make_figures.py",
+    "operation": "modify_copy",
+    "baseline_sha256": "5af58cca8abdfd98843d0eed0f356e32391033a0e321e1b447ae833cf8c876c8",
+    "revised_sha256": "17525c0ed400e0494eed7f8bbd952a26afb71c36cc134aa4edf25979d4a30a29",
+    "reasons": [
+      "isolate imports and output paths"
+    ],
+    "patch": "patches/src__make_figures.py.patch",
+    "hunks": [
+      "@@ -18,7 +18,7 @@"
+    ]
+  },
+  {
+    "path": "src/make_pipeline_figure.py",
+    "operation": "modify_copy",
+    "baseline_sha256": "c54a1db18a0fa980959d48abc3ed1135247b20090d020a5752a1445a79a26a8c",
+    "revised_sha256": "5ee34c407d5786bd4eabaf6cdfc7fad7f3921763239881269f6ab5cb0f5845ff",
+    "reasons": [
+      "isolate figure output paths"
+    ],
+    "patch": "patches/src__make_pipeline_figure.py.patch",
+    "hunks": [
+      "@@ -19,8 +19,8 @@"
+    ]
+  },
+  {
+    "path": "src/make_upgrade_figures.py",
+    "operation": "modify_copy",
+    "baseline_sha256": "d690725efb37a028c5daa4a79296e962b94e8fa20e368accea0bc4130428b7ac",
+    "revised_sha256": "995dc5a70638a3b408f8fd66fe48f8433841e5f35afa4a5e4b3cac6bd104047b",
+    "reasons": [
+      "isolate imports and output paths"
+    ],
+    "patch": "patches/src__make_upgrade_figures.py.patch",
+    "hunks": [
+      "@@ -13,7 +13,7 @@"
+    ]
+  },
+  {
+    "path": "src/revision_common.py",
+    "operation": "create",
+    "baseline_sha256": null,
+    "revised_sha256": "af51cbfbf9912046c6f33bef4d5da9fd9f7bbced467c9f4f472fe48b88e57932",
+    "reasons": [
+      "isolated evaluation/reproduction entry point"
+    ],
+    "patch": "patches/src__revision_common.py.patch",
+    "hunks": [
+      "@@ -0,0 +1,57 @@"
+    ]
+  },
+  {
+    "path": "src/run_cascade_revision.py",
+    "operation": "create",
+    "baseline_sha256": null,
+    "revised_sha256": "dc817b482e9b1eb6f896f9626fbbb4d6939ce3f5d47709f461392f4a9db5d37f",
+    "reasons": [
+      "isolated evaluation/reproduction entry point"
+    ],
+    "patch": "patches/src__run_cascade_revision.py.patch",
+    "hunks": [
+      "@@ -0,0 +1,47 @@"
+    ]
+  },
+  {
+    "path": "src/run_cvpr_upgrade_experiments.py",
+    "operation": "modify_copy",
+    "baseline_sha256": "d69d5e3985b2a2209eac929d9a5f36e9590a8abb209e47c09238cee22e05f8aa",
+    "revised_sha256": "6eb7bb14a005537800635f0fe83d717177126b21159d2c79679c306591a4ff6b",
+    "reasons": [
+      "correct PPV keyword order"
+    ],
+    "patch": "patches/src__run_cvpr_upgrade_experiments.py.patch",
+    "hunks": [
+      "@@ -18,7 +18,7 @@",
+      "@@ -458,10 +458,10 @@"
+    ]
+  },
+  {
+    "path": "src/run_cvpr_upgrade_patch.py",
+    "operation": "modify_copy",
+    "baseline_sha256": "6ec8488e42f61cedc521dfc99201b531d8d5848b1be811f446f5d31e33722999",
+    "revised_sha256": "b4aee7225ee6e13e3f064bde64fcb0c29f433a1eb4640007d953eebf1f824215",
+    "reasons": [
+      "consistent fitted map and threshold for both PPV classes",
+      "remove hardcoded TPR"
+    ],
+    "patch": "patches/src__run_cvpr_upgrade_patch.py.patch",
+    "hunks": [
+      "@@ -15,7 +15,7 @@",
+      "@@ -185,15 +185,21 @@"
+    ]
+  },
+  {
+    "path": "src/run_extra_audits.py",
+    "operation": "modify_copy",
+    "baseline_sha256": "550b4b51e240111bfdaff1b8aafd2447dcd504ae79d2335037085bf674042b65",
+    "revised_sha256": "463c5c247a9b43de286cc3f678b56623566348197ed18bec945c9543e87acbbe",
+    "reasons": [
+      "isolate imports and output paths"
+    ],
+    "patch": "patches/src__run_extra_audits.py.patch",
+    "hunks": [
+      "@@ -15,7 +15,7 @@"
+    ]
+  },
+  {
+    "path": "src/run_final_bootstrap_audit.py",
+    "operation": "modify_copy",
+    "baseline_sha256": "72c1a45ac7d8cab30c693fb9d53470349bcc1c77e3d19f8ae6ed9a53f85969cb",
+    "revised_sha256": "23e4429dfdfbb3e9ebe0a6023daa80a8ba8773ac75aca070af63988918547dfe",
+    "reasons": [
+      "isolate imports and output paths"
+    ],
+    "patch": "patches/src__run_final_bootstrap_audit.py.patch",
+    "hunks": [
+      "@@ -23,7 +23,7 @@"
+    ]
+  },
+  {
+    "path": "src/run_full_benchmark.py",
+    "operation": "modify_copy",
+    "baseline_sha256": "d4183e7c9db5f84b298fd87ca6c58a0bc92bb1174c62d2c1ad25c1c36228b9c9",
+    "revised_sha256": "9ff97afbd84b6bb162f90d67d67bda7981eaee2426f8d092993ec83b7aca1477",
+    "reasons": [
+      "isolate imports and output paths"
+    ],
+    "patch": "patches/src__run_full_benchmark.py.patch",
+    "hunks": [
+      "@@ -23,7 +23,7 @@"
+    ]
+  },
+  {
+    "path": "src/run_kill_tests.py",
+    "operation": "modify_copy",
+    "baseline_sha256": "62003e90aab76186574961e8fbdb1960e4f652c9beec504fe51592e75c5debb2",
+    "revised_sha256": "c6a0e683d9f20770fd192ed5f3c5b8a6e7684ff62b72c69e127b6b84fb800a55",
+    "reasons": [
+      "explicit conformal order statistic",
+      "infinite threshold for unattainable tail",
+      "input validation"
+    ],
+    "patch": "patches/src__run_kill_tests.py.patch",
+    "hunks": [
+      "@@ -23,7 +23,7 @@",
+      "@@ -146,9 +146,14 @@"
+    ]
+  },
+  {
+    "path": "src/run_mechanism_revision.py",
+    "operation": "create",
+    "baseline_sha256": null,
+    "revised_sha256": "6909c5efee8652ad46f4c0bae3b91d8f5b3c6f6ebfa7b27529444e3ba8f551fb",
+    "reasons": [
+      "isolated evaluation/reproduction entry point"
+    ],
+    "patch": "patches/src__run_mechanism_revision.py.patch",
+    "hunks": [
+      "@@ -0,0 +1,30 @@"
+    ]
+  },
+  {
+    "path": "src/run_nested_validation.py",
+    "operation": "create",
+    "baseline_sha256": null,
+    "revised_sha256": "d7b1f006189fe2e89cb0f6d08adb9d2caa7fb3499b960f158cc8282e9b6b1ff7",
+    "reasons": [
+      "isolated evaluation/reproduction entry point"
+    ],
+    "patch": "patches/src__run_nested_validation.py.patch",
+    "hunks": [
+      "@@ -0,0 +1,35 @@"
+    ]
+  },
+  {
+    "path": "src/run_other_backbones.py",
+    "operation": "create",
+    "baseline_sha256": null,
+    "revised_sha256": "27bf9413a86abdbcd79174a3192dcc4dafaa0a3d9b7baf30d2e3dd000a251158",
+    "reasons": [
+      "isolated evaluation/reproduction entry point"
+    ],
+    "patch": "patches/src__run_other_backbones.py.patch",
+    "hunks": [
+      "@@ -0,0 +1,47 @@"
+    ]
+  },
+  {
+    "path": "src/run_revision.py",
+    "operation": "create",
+    "baseline_sha256": null,
+    "revised_sha256": "de54f09da481e8506e5bc8ca40a16b7a5481d3e4aa114c58c71cb0770c8d1124",
+    "reasons": [
+      "isolated evaluation/reproduction entry point"
+    ],
+    "patch": "patches/src__run_revision.py.patch",
+    "hunks": [
+      "@@ -0,0 +1,60 @@"
+    ]
+  },
+  {
+    "path": "src/run_stability_revision.py",
+    "operation": "create",
+    "baseline_sha256": null,
+    "revised_sha256": "a2ab5c469b4536f155b6b3410b0e344ed768a6e9af5f705c9b5d105aeee8dbdd",
+    "reasons": [
+      "isolated evaluation/reproduction entry point"
+    ],
+    "patch": "patches/src__run_stability_revision.py.patch",
+    "hunks": [
+      "@@ -0,0 +1,65 @@"
+    ]
+  },
+  {
+    "path": "src/run_support_gated_screenshot_audit.py",
+    "operation": "modify_copy",
+    "baseline_sha256": "7c34d0dc8e9fae7ec3abc95ddd70021788b4e369cb852098223bb3dcaa463782",
+    "revised_sha256": "7d892b92ab99d7457e9a7ad3c180964100e6fb9bf977a5184e0e6662c840bfde",
+    "reasons": [
+      "isolate imports and output paths"
+    ],
+    "patch": "patches/src__run_support_gated_screenshot_audit.py.patch",
+    "hunks": [
+      "@@ -27,7 +27,7 @@"
+    ]
+  },
+  {
+    "path": "src/run_u1_pebigg_real_proto.py",
+    "operation": "modify_copy",
+    "baseline_sha256": "aa357065d8ef1a5d85094537dc8b0e897737547edacdbf89f91dd9863833baae",
+    "revised_sha256": "4e2a72681694fcfa8ebfe38b2990abadcbd143aab21cea8af90ce79da6e5e9aa",
+    "reasons": [
+      "isolate imports and output paths"
+    ],
+    "patch": "patches/src__run_u1_pebigg_real_proto.py.patch",
+    "hunks": [
+      "@@ -12,7 +12,7 @@"
+    ]
+  },
+  {
+    "path": "src/run_wechat_revision.py",
+    "operation": "create",
+    "baseline_sha256": null,
+    "revised_sha256": "68d999deed78a58b91168b5f9f96d3b23b595bb3070f18bbcc32da1e4b53d28e",
+    "reasons": [
+      "isolated evaluation/reproduction entry point"
+    ],
+    "patch": "patches/src__run_wechat_revision.py.patch",
+    "hunks": [
+      "@@ -0,0 +1,36 @@"
+    ]
+  },
+  {
+    "path": "tests/test_metrics.py",
+    "operation": "create",
+    "baseline_sha256": null,
+    "revised_sha256": "2721be026b08b5918c84816df1fd4cb6eff0b08678f577639e4c4e31fd9d4e2e",
+    "reasons": [
+      "isolated evaluation/reproduction entry point"
+    ],
+    "patch": "patches/tests__test_metrics.py.patch",
+    "hunks": [
+      "@@ -0,0 +1,41 @@"
+    ]
+  }
+]

@@ -1,0 +1,7 @@
+{
+  "torch": "2.11.0+cu128",
+  "gpu": "NVIDIA GeForce RTX 5060 Laptop GPU",
+  "min_embedding_cosine": 0.9999991059303284,
+  "peak_allocated_bytes": 4695793152,
+  "protocol": "5 native crops, batch one image, both vision towers resident, FP16, JPEG decode through decision, load excluded, fixed 76 real / 4 fake reused WeChat images, strategy order randomized per image, 3 warmups per tower."
+}

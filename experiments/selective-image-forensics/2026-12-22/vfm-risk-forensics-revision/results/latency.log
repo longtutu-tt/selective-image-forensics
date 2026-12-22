@@ -1,0 +1,12 @@
+Loading resident models
+bigG loaded 17.49
+Both resident. GPU MB 4401.012224
+Timed 10 /80
+Timed 20 /80
+Timed 30 /80
+Timed 40 /80
+Timed 50 /80
+Timed 60 /80
+Timed 70 /80
+Timed 80 /80
+[{'strategy': 'PE-L', 'n': 80, 'n_real': 76, 'n_fake': 4, 'mean_ms': 111.29218499954732, 'p50_ms': 112.10664999089204, 'p95_ms': 120.09587499269401, 'call_rate': 0.0}, {'strategy': 'bigG', 'n': 80, 'n_real': 76, 'n_fake': 4, 'mean_ms': 996.5382912503628, 'p50_ms': 1013.1168000007165, 'p95_ms': 1024.5047149925085, 'call_rate': 1.0}, {'strategy': 'Raw-margin20', 'n': 80, 'n_real': 76, 'n_fake': 4, 'mean_ms': 297.3130187499919, 'p50_ms': 114.81570000614738, 'p95_ms': 1125.458454999898, 'call_rate': 0.1875}, {'strategy': 'DiffCal-margin20', 'n': 80, 'n_real': 76, 'n_fake': 4, 'mean_ms': 618.060073749075, 'p50_ms': 1012.2396500082687, 'p95_ms': 1131.4215299935313, 'call_rate': 0.5125}, {'strategy': 'DiffCal-random20', 'n': 80, 'n_real': 76, 'n_fake': 4, 'mean_ms': 383.99852124894096, 'p50_ms': 114.6414500035462, 'p95_ms': 1127.357470006973, 'call_rate': 0.275}]

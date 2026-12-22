@@ -1,0 +1,20 @@
+--- baseline/src/extract_step2_pebigg.py
++++ src/extract_step2_pebigg.py
+@@ -22,7 +22,7 @@
+ os.environ.setdefault("HF_HOME", r"D:\research\cache\hf")
+ os.environ.setdefault("HF_HUB_DISABLE_SYMLINKS_WARNING", "1")
+ sys.path.insert(0, r"D:\research\vfm-risk-forensics\pydeps")
+-sys.path.insert(0, r"D:\research\vfm-risk-forensics\src")
++sys.path.insert(0, str(__import__("pathlib").Path(__file__).resolve().parent))
+ sys.path.append(r"D:\source-event-study\venv\Lib\site-packages")
+ 
+ import numpy as np
+@@ -45,7 +45,7 @@
+ from extract_features_fast import _load_parquet_meta_and_bytes, _l2_norm_np
+ 
+ FEAT_DIR = Path(r"D:\research\vfm-risk-forensics\features")
+-RES_DIR = Path(r"D:\research\vfm-risk-forensics\results")
++RES_DIR = Path(str(__import__("pathlib").Path(__file__).resolve().parent.parent / "results"))
+ LOCAL_DIR = Path(r"D:\research\cache\pe_core_bigg_448")
+ 
+ 

@@ -1,0 +1,11 @@
+--- baseline/src/make_figures.py
++++ src/make_figures.py
+@@ -18,7 +18,7 @@
+ matplotlib.use("Agg")
+ import matplotlib.pyplot as plt
+ 
+-RES_DIR = Path(r"D:\research\vfm-risk-forensics\results")
++RES_DIR = Path(str(__import__("pathlib").Path(__file__).resolve().parent.parent / "results"))
+ FIG_DIR = RES_DIR / "figures"
+ FIG_DIR.mkdir(parents=True, exist_ok=True)
+ 

@@ -1,0 +1,128 @@
+--- baseline/src/eval_step1_continuous_cal.py
++++ src/eval_step1_continuous_cal.py
+@@ -34,7 +34,7 @@
+ 
+ warnings.filterwarnings("ignore")
+ sys.path.append(r"D:\research\vfm-risk-forensics\pydeps")
+-sys.path.insert(0, r"D:\research\vfm-risk-forensics\src")
++sys.path.insert(0, str(__import__("pathlib").Path(__file__).resolve().parent))
+ 
+ import numpy as np
+ from sklearn.cluster import MiniBatchKMeans
+@@ -51,13 +51,18 @@
+     """Oracle/exact matched-FPR TPR for fair cross-backbone discriminative comparison."""
+     s0 = scores[y == 0]
+     s1 = scores[y == 1]
+-    thr = float(np.quantile(s0, 1.0 - target_fpr))
++    # Test-label oracle diagnostic. This is separate from held-out calibration.
++    if not len(s0) or not 0.0 <= target_fpr <= 1.0:
++        raise ValueError("Need real samples and target_fpr in [0, 1]")
++    allowed = int(np.floor(len(s0) * target_fpr + 1e-12))
++    thr = float("-inf") if allowed == len(s0) else float(np.sort(s0)[len(s0) - allowed - 1])
+     return float(np.mean(s1 > thr))
+ 
+ 
+ class DifferentialContinuousCalibrator:
+     """
+-    Reference-Invariant Multi-Source Differential Continuous Calibration strictly orthogonal to w.
++    Multi-source differential calibration with logits strictly orthogonal to w.
++    The paired ridge objective is statistical and can have class-dependent residuals.
+     Uses balanced 50/50 covariance (0.5 * cov_f + 0.5 * cov_sem) and global Fold-A affine standardization
+     (no noisy heteroscedastic denominator amplification).
+     """
+@@ -73,6 +78,7 @@
+         z_all_fold_a: np.ndarray,
+         n_comp_clusters: int = 45,
+         var_shrink_kappa: float = 40.0,
++        validation_groups: np.ndarray | None = None,
+     ):
+         self.w = see_ref.w_unit.astype(np.float64)
+         self.w /= max(np.linalg.norm(self.w), 1e-12)
+@@ -94,7 +100,7 @@
+         prec_perp = P @ np.linalg.pinv(cov_bal + 1e-4 * np.eye(d), rcond=1e-5) @ P
+         assert float(np.max(np.abs(prec_perp @ self.w))) < 1e-6, "Precision orthogonality violated!"
+ 
+-        # 2. Semantic-free paired-displacement compound prototypes
++        # 2. Paired processing-displacement prototypes may retain content interactions.
+         km = MiniBatchKMeans(n_clusters=n_comp_clusters, random_state=42, batch_size=512, n_init=8).fit(
+             (d_comp @ P) @ inv_sqrt_f
+         )
+@@ -123,9 +129,27 @@
+         L_ref = z_ref @ self.gA.T + self.gc[None, :]
+ 
+         rng = np.random.default_rng(7)
+-        perm = rng.permutation(len(ds))
+-        n_val = max(1, len(ds) // 5)
+-        iv, it = perm[:n_val], perm[n_val:]
++        if validation_groups is None:
++            # Historical row split is retained only for paired reproduction.
++            perm = rng.permutation(len(ds))
++            n_val = max(1, len(ds) // 5)
++            iv, it = perm[:n_val], perm[n_val:]
++            self.validation_protocol = "historical_pair_rows"
++        else:
++            groups = np.asarray(validation_groups)
++            if groups.shape != ds.shape:
++                raise ValueError("One photo group is required per processing pair")
++            unique = rng.permutation(np.unique(groups))
++            if len(unique) < 2:
++                raise ValueError("At least two photos are needed")
++            val_groups = unique[:max(1, len(unique) // 5)]
++            mask = np.isin(groups, val_groups)
++            iv, it = np.flatnonzero(mask), np.flatnonzero(~mask)
++            assert set(groups[iv]).isdisjoint(groups[it])
++            self.validation_protocol = "photo_grouped_solver_cv"
++            self.validation_photo_count = len(val_groups)
++        # Prototype/covariance construction still uses all Fold A. This split
++        # validates solver hyperparameters conditional on that fixed bank.
+         Ik = np.eye(K_b)
+ 
+         best_r2, best_lg, best_eg = -1e9, 0.1, 5e-3
+@@ -221,8 +245,9 @@
+     seed: int = 2026,
+ ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+     """
+-    Strict Theorem-1 exchangeability: sample EXACTLY ONE balanced view from {clean, proc, comp1, comp2}
+-    per unique Fold-B authentic photo.
++    Sample one view per Fold-B photo with fixed near-balanced view counts.
++    Fixed counts couple view assignments. One view per photo alone does not
++    establish exchangeability with a future independently processed image.
+     Returns (Z_cal_1v, cal_src_tags, cal_photo_ids).
+     """
+     rng = np.random.default_rng(seed)
+@@ -258,10 +283,11 @@
+     see_ref,
+     subset_ids_by_src: dict[str, tuple[np.ndarray, np.ndarray]] | None = None,
+     seed: int = 2026,
++    photo_group_cv: bool = False,
+ ):
+     """
+-    Fit LOSO DifferentialContinuousCalibrators with strict 50/50 photo-level Split Conformal
+-    (EXACTLY 1 randomly sampled view per unique Fold-B photo for strict Theorem-1 exchangeability).
++    Fit LOSO calibrators using photo-disjoint fitting and calibration folds.
++    Conditional conformal claims additionally require matching score laws.
+ 
+     Optional `subset_ids_by_src`: dict[source -> (fold_a_sample_ids, fold_b_sample_ids)] so two
+     backbones with different extracted calibration subsets (e.g. PE-Core-L and PE-Core-bigG-14-448)
+@@ -297,11 +323,13 @@
+         ks = [k for k in src_views if k != excl]
+         f_src, f_dst, f_uniq, f_dcomp, f_all_fa = [z_ref_p], [z_deg_p], [z_ref], [], [z_deg_p]
+         fa_pids = []
++        pair_groups = [np.repeat(np.array([f"prototype_photo_{i}" for i in range(len(zg))]), zg.shape[1])]
+         for k in ks:
+             sv = src_views[k]
+             ia = fa_idx_map[k]
+             fa_pids.extend(list(sv["sample_id"][ia]))
+             zc = sv["clean"][ia]
++            pair_groups.extend([np.asarray(sv["sample_id"])[ia]] * 4)
+             f_uniq.append(zc)
+             f_all_fa.append(zc)
+             for vn in ["proc", "comp1", "comp2"]:
+@@ -322,6 +350,7 @@
+             z_clean_unique=np.vstack(f_uniq),
+             d_comp=np.vstack(f_dcomp),
+             z_all_fold_a=np.vstack(f_all_fa),
++            validation_groups=np.concatenate(pair_groups) if photo_group_cv else None,
+         )
+         # Strict 1-view-per-unique-photo Fold B for Theorem 1!
+         Z_cal, cal_src_tags_arr, fb_pids = sample_1view_fold_b_from_indices(src_views, ks, fb_idx_map, seed=seed)

@@ -1,0 +1,26 @@
+--- baseline/src/run_cvpr_upgrade_experiments.py
++++ src/run_cvpr_upgrade_experiments.py
+@@ -18,7 +18,7 @@
+ 
+ warnings.filterwarnings("ignore")
+ sys.path.append(r"D:\research\vfm-risk-forensics\pydeps")
+-sys.path.insert(0, r"D:\research\vfm-risk-forensics\src")
++sys.path.insert(0, str(__import__("pathlib").Path(__file__).resolve().parent))
+ 
+ import numpy as np
+ from scipy.special import softmax
+@@ -458,10 +458,10 @@
+         rf10, rt10, rts10 = eval_random_esc(r10, 5000)
+         rf20, rt20, rts20 = eval_random_esc(r20, 6000)
+ 
+-        pl5 = ppv_at_pi(fl, tl, 0.05)
+-        pg5 = ppv_at_pi(fg, tg, 0.05)
+-        p10 = ppv_at_pi(f10, t10, 0.05)
+-        p20 = ppv_at_pi(f20, t20, 0.05)
++        pl5 = ppv_at_pi(tpr=tl, fpr=fl, pi=0.05)
++        pg5 = ppv_at_pi(tpr=tg, fpr=fg, pi=0.05)
++        p10 = ppv_at_pi(tpr=t10, fpr=f10, pi=0.05)
++        p20 = ppv_at_pi(tpr=t20, fpr=f20, pi=0.05)
+         print(
+             f"  {suite:23s} | {fl*100:4.1f}/{tl*100:4.1f} ({pl5*100:4.1f}%) | "
+             f"{rf10*100:4.1f}/{rt10*100:4.1f}%  | "

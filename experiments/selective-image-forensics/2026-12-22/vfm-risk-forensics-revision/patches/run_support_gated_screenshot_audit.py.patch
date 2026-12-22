@@ -1,0 +1,11 @@
+--- baseline/src/run_support_gated_screenshot_audit.py
++++ src/run_support_gated_screenshot_audit.py
+@@ -27,7 +27,7 @@
+ 
+ warnings.filterwarnings("ignore")
+ sys.path.insert(0, r"D:\research\vfm-risk-forensics\pydeps")
+-sys.path.insert(0, r"D:\research\vfm-risk-forensics\src")
++sys.path.insert(0, str(__import__("pathlib").Path(__file__).resolve().parent))
+ sys.path.append(r"D:\source-event-study\venv\Lib\site-packages")
+ 
+ import numpy as np

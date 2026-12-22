@@ -1,0 +1,29 @@
+--- baseline/src/run_kill_tests.py
++++ src/run_kill_tests.py
+@@ -23,7 +23,7 @@
+ from degradations import REF_CONDITION_NAME
+ 
+ FEAT_DIR = Path(r"D:\research\vfm-risk-forensics\features")
+-RES_DIR = Path(r"D:\research\vfm-risk-forensics\results")
++RES_DIR = Path(str(__import__("pathlib").Path(__file__).resolve().parent.parent / "results"))
+ RES_DIR.mkdir(parents=True, exist_ok=True)
+ 
+ 
+@@ -146,9 +146,14 @@
+ 
+ 
+ def conformal_quantile(cal_scores: np.ndarray, alpha: float) -> float:
+-    n = len(cal_scores)
+-    level = min(1.0, np.ceil((n + 1) * (1.0 - alpha)) / n)
+-    return float(np.quantile(cal_scores, level, method="higher"))
++    """Split-conformal kth order statistic with strict score > threshold decisions."""
++    scores = np.asarray(cal_scores, dtype=float)
++    if scores.ndim != 1 or not len(scores) or not np.all(np.isfinite(scores)):
++        raise ValueError("Calibration scores must be a nonempty finite vector")
++    if not 0.0 < alpha < 1.0:
++        raise ValueError("alpha must be strictly between zero and one")
++    k = int(np.ceil((len(scores) + 1) * (1.0 - alpha)))
++    return float(np.partition(scores, k - 1)[k - 1]) if k <= len(scores) else float("inf")
+ 
+ 
+ def weighted_conformal_quantile(cal_scores: np.ndarray, weights: np.ndarray, alpha: float) -> float:

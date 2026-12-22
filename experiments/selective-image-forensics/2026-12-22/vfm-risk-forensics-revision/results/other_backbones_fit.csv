@@ -1,0 +1,10 @@
+﻿backbone,mode,excluded,r2,fallback35,n_fit,n_cal,validation,supervised_direction
+dino,probe,none,0.24944570541425748,False,550,550,photo_grouped_solver_cv,True
+dino,probe,laion5b,0.26749673566445487,False,425,425,photo_grouped_solver_cv,True
+dino,probe,aivr20k_real,0.29916431630614504,False,425,425,photo_grouped_solver_cv,True
+siglip2,say,none,0.5912217963781008,False,550,550,photo_grouped_solver_cv,False
+siglip2,say,laion5b,0.48869602707874804,True,425,425,photo_grouped_solver_cv,False
+siglip2,say,aivr20k_real,0.4982027982364905,True,425,425,photo_grouped_solver_cv,False
+siglip2,probe,none,0.48257865501638786,True,550,550,photo_grouped_solver_cv,True
+siglip2,probe,laion5b,0.5271412552939182,True,425,425,photo_grouped_solver_cv,True
+siglip2,probe,aivr20k_real,0.5172278991873627,True,425,425,photo_grouped_solver_cv,True

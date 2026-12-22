@@ -1,0 +1,109 @@
+[
+  {
+    "query": "Distribution-Free, Risk-Controlling Prediction Sets",
+    "results": [
+      {
+        "title": [
+          "Distribution-free, Risk-controlling Prediction Sets"
+        ],
+        "DOI": "10.1145/3478535",
+        "URL": "https://doi.org/10.1145/3478535",
+        "published": {
+          "date-parts": [
+            [
+              2021,
+              9,
+              30
+            ]
+          ]
+        }
+      },
+      {
+        "title": [
+          "Distribution-Free Prediction Sets"
+        ],
+        "DOI": "10.1080/01621459.2012.751873",
+        "URL": "https://doi.org/10.1080/01621459.2012.751873",
+        "published": {
+          "date-parts": [
+            [
+              2013,
+              3
+            ]
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "query": "On Learning Invariant Representations for Domain Adaptation",
+    "results": [
+      {
+        "title": [
+          "Learning Domain Invariant Word Representations for Parsing Domain Adaptation"
+        ],
+        "DOI": "10.1007/978-3-030-32233-5_62",
+        "URL": "https://doi.org/10.1007/978-3-030-32233-5_62",
+        "published": {
+          "date-parts": [
+            [
+              2019
+            ]
+          ]
+        }
+      },
+      {
+        "title": [
+          "Learning Unforgotten Domain-Invariant Representations for Online Unsupervised Domain Adaptation"
+        ],
+        "DOI": "10.24963/ijcai.2022/410",
+        "URL": "https://doi.org/10.24963/ijcai.2022/410",
+        "published": {
+          "date-parts": [
+            [
+              2022,
+              7
+            ]
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "query": "Conformal Prediction Under Covariate Shift",
+    "results": [
+      {
+        "title": [
+          "Generative Conformal Prediction Under Covariate Shift"
+        ],
+        "DOI": "10.1080/10618600.2026.2703276",
+        "URL": "https://doi.org/10.1080/10618600.2026.2703276",
+        "published": {
+          "date-parts": [
+            [
+              2026,
+              8,
+              20
+            ]
+          ]
+        }
+      },
+      {
+        "title": [
+          "Conformal Prediction Sets for Tabular Regression Under Covariate Shift"
+        ],
+        "DOI": "10.21203/rs.3.rs-9822449/v1",
+        "URL": "https://doi.org/10.21203/rs.3.rs-9822449/v1",
+        "published": {
+          "date-parts": [
+            [
+              2026,
+              5,
+              27
+            ]
+          ]
+        }
+      }
+    ]
+  }
+]

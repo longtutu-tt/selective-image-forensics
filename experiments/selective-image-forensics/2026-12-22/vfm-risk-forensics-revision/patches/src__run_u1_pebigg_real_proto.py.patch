@@ -1,0 +1,11 @@
+--- baseline/src/run_u1_pebigg_real_proto.py
++++ src/run_u1_pebigg_real_proto.py
+@@ -12,7 +12,7 @@
+ 
+ warnings.filterwarnings("ignore")
+ sys.path.append(r"D:\research\vfm-risk-forensics\pydeps")
+-sys.path.insert(0, r"D:\research\vfm-risk-forensics\src")
++sys.path.insert(0, str(__import__("pathlib").Path(__file__).resolve().parent))
+ 
+ import numpy as np
+ from scipy.special import softmax

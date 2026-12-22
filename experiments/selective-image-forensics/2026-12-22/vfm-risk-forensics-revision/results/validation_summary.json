@@ -1,0 +1,25 @@
+{
+  "original_files_unchanged": true,
+  "source_ast_valid": true,
+  "unit_tests_passed": true,
+  "csv_rows": {
+    "cascade_controls.csv": 396,
+    "cascade_gates.csv": 108,
+    "consistent_ppv.csv": 48,
+    "content_codec_counts.csv": 12,
+    "fit_metadata.csv": 12,
+    "latency_resident.csv": 5,
+    "matched_controls.csv": 720,
+    "nested_photo_validation.csv": 8,
+    "other_backbones_controls.csv": 612,
+    "other_backbones_fit.csv": 9,
+    "processing_response.csv": 48,
+    "quantile_changes.csv": 48,
+    "stability_summary.csv": 60,
+    "stability_trials.csv": 2400,
+    "wechat_exact_averages.csv": 18,
+    "wechat_paired_splits.csv": 2400,
+    "wechat_paired_summary.csv": 48
+  },
+  "source_changes": 38
+}

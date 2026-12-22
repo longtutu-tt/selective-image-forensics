@@ -1,0 +1,13 @@
+--- baseline/src/make_pipeline_figure.py
++++ src/make_pipeline_figure.py
+@@ -19,8 +19,8 @@
+ from matplotlib.offsetbox import OffsetImage, AnnotationBbox
+ from PIL import Image
+ 
+-OUT_DIR = Path(r"D:\research\vfm-risk-forensics\results\figures")
+-PAPER_FIG_DIR = Path(r"D:\research\vfm-risk-forensics\paper\figures")
++OUT_DIR = Path(__file__).resolve().parent.parent / "results" / "figures"
++PAPER_FIG_DIR = Path(__file__).resolve().parent.parent / "paper" / "figures"
+ SAMPLE_PHOTO = Path(r"D:\research\cache\coco_thumbs\cand_2_orig3.png")
+ OUT_DIR.mkdir(parents=True, exist_ok=True)
+ PAPER_FIG_DIR.mkdir(parents=True, exist_ok=True)
