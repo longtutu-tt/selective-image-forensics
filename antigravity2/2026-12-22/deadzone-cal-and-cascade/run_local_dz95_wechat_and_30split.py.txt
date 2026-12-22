@@ -1,0 +1,291 @@
+#!/usr/bin/env python3
+"""
+Local One-Click Verification Script for DZ-DiffCal (antigravity2)
+==================================================================
+Runs BOTH local-only experiments that require D:/research/vfm-risk-forensics/features/:
+  Part A: Legacy WeChat (199 images)
+    1) Exact hypergeometric fair control (n=40, j=39) for Raw, Half, DiffCal, DZ90, DZ95, DZ98.
+    2) Real PE-L -> PE-bigG 20% nominal cascade call rate & RTX 5060 estimated latency on WeChat.
+  Part B: Full Per-Split Ridge-Refit 30-Split Stability on PE-bigG
+    - Uses the EXACT same seeds (8000+trial, 9000+trial) and photo-grouped refit logic as
+      codex/.../src/run_stability_revision.py, adding DZ90, DZ95, DZ98 alongside Raw, Half, DiffCal.
+
+Usage (from your local repo root):
+    python run_local_dz95_wechat_and_30split.py
+
+Does NOT modify codex/ or antigravity/. Writes results to:
+    antigravity2/2026-12-22/local-dz95-verification/
+"""
+import argparse
+import csv
+import json
+import sys
+import time
+from pathlib import Path
+
+import numpy as np
+from scipy.stats import hypergeom
+
+
+def setup_imports(repo_root: Path, feat_root: Path):
+    rev_src = repo_root / "codex/experiments/selective-image-forensics/2026-12-22/vfm-risk-forensics-revision/src"
+    orig_src = repo_root / "antigravity/experiments/selective-image-forensics/2026-12-21/vfm-risk-forensics/src"
+    for p in (rev_src, orig_src, feat_root / "src"):
+        if p.exists() and str(p) not in sys.path:
+            sys.path.insert(0, str(p))
+
+
+def transform(raw, b, mode, tau=0.0):
+    if mode == "Raw":
+        return raw.copy()
+    if mode == "Half":
+        return raw - 0.5 * b
+    if mode == "DiffCal":
+        return raw - b
+    if mode.startswith("DZ"):
+        return raw - np.maximum(0.0, b - tau)
+    raise ValueError(mode)
+
+
+def write_csv(path: Path, rows):
+    if not rows:
+        return
+    with path.open("w", newline="", encoding="utf-8-sig") as f:
+        w = csv.DictWriter(f, fieldnames=list(rows[0].keys()))
+        w.writeheader()
+        w.writerows(rows)
+
+
+def fit_photo_grouped_bundle(rc, prefix: str):
+    """Fit photo_grouped LOSO calibrator directly from features (no private/models.pkl needed)."""
+    print(f"[Fit] Building photo_grouped calibrator for {prefix} from features...", flush=True)
+    # Use revision_common's exact fit_loso_calibrators with photo_grouped validation
+    sv = rc.load_source_views(prefix, with_ids=True)
+    if prefix == "pe":
+        sg = rc.load_source_views("pebigg", with_ids=True)
+        sv = {
+            k: {
+                a: (b[np.isin(v["sample_id"], sg[k]["sample_id"])] if len(b) == len(v["sample_id"]) else b)
+                for a, b in v.items()
+            }
+            for k, v in sv.items()
+        }
+    see_u = rc.see(prefix)
+    # Match revision pipeline: fit_loso_calibrators returns dict keyed by excluded source (None = all)
+    try:
+        bundles = rc.fit_loso_calibrators(prefix, see_u, sv, group_validation=True)
+    except TypeError:
+        bundles = rc.fit_loso_calibrators(prefix, see_u, sv)
+    return bundles[None], sv
+
+
+def run_part_a_wechat(rc, feat_root: Path, out_dir: Path, mp_bigg, mp_pe):
+    print("\n=== PART A: LEGACY WECHAT EXACT FAIR CONTROL + CASCADE CALL RATE ===", flush=True)
+    wx_npz = np.load(feat_root / "features/real_wechat_200_all_models.npz")
+    manifest_path = feat_root / "data/real_wechat_200/matched_manifest.json"
+    manifest = json.loads(manifest_path.read_text("utf-8"))
+    y = np.array([r["label"] for r in manifest], dtype=int)
+    real = np.flatnonzero(y == 0)
+    fake = np.flatnonzero(y == 1)
+
+    z_bigg = wx_npz["pebigg_wx"]
+    # Find PE-L key in WeChat npz
+    pe_key = None
+    for cand in ("pe_wx", "pel_wx", "pe_l_wx"):
+        if cand in wx_npz.files:
+            pe_key = cand
+            break
+    print(f"[WeChat] Keys in npz: {wx_npz.files} (using pebigg='pebigg_wx', pe='{pe_key}')", flush=True)
+
+    # Fold-A clean real offsets for tau_q
+    fa_bigg = mp_bigg["calibrator"].score_all(mp_bigg["Z_fold_a_clean"]) if "Z_fold_a_clean" in mp_bigg else mp_bigg["calibrator"].score_all(mp_bigg["Z_cal"])
+    taus_bigg = {f"DZ{q}": float(np.quantile(fa_bigg["offset_b"], q / 100.0)) for q in (90, 95, 98)}
+
+    sc_wx_bigg = mp_bigg["calibrator"].score_all(z_bigg)
+    modes = ["Raw", "Half", "DiffCal", "DZ90", "DZ95", "DZ98"]
+
+    # 1) Exact hypergeometric fair control (n=40, j=39 -> matched FPR = 4.88%)
+    exact_rows = []
+    for n, j in [(25, 25), (40, 39), (40, 40)]:
+        for m in modes:
+            s = transform(sc_wx_bigg["raw"], sc_wx_bigg["offset_b"], m, taus_bigg.get(m, 0.0))
+            sr, sf = s[real], s[fake]
+            below_fake = np.sum(sr[:, None] < sf[None, :], axis=0)
+            exp_tpr = float(hypergeom.sf(j - 1, len(real), below_fake, n).mean())
+            below_real = np.sum(sr[:, None] < sr[None, :], axis=0)
+            exp_fpr = float(hypergeom.sf(j - 1, len(real) - 1, below_real, n).mean())
+            exact_rows.append(dict(
+                n_platform=n, ascending_rank=j, method=m,
+                expected_fpr=exp_fpr, expected_tpr=exp_tpr,
+                n_real=len(real), n_fake=len(fake),
+            ))
+            if (n, j) == (40, 39):
+                print(f"  Exact WeChat (n=40,j=39) | {m:7s} | FPR={exp_fpr*100:5.2f}% | TPR={exp_tpr*100:5.2f}%", flush=True)
+
+    # 2) Real PE-L -> PE-bigG 20% nominal cascade call rate on WeChat
+    cascade_rows = []
+    if pe_key is not None and mp_pe is not None:
+        z_pe = wx_npz[pe_key]
+        fa_pe_z = mp_pe["Z_fold_a_clean"] if "Z_fold_a_clean" in mp_pe else mp_pe["Z_cal"]
+        fa_pe = mp_pe["calibrator"].score_all(fa_pe_z)
+        cal_pe = mp_pe["calibrator"].score_all(mp_pe["Z_cal"])
+        cal_bigg = mp_bigg["calibrator"].score_all(mp_bigg["Z_cal"])
+        wx_pe = mp_pe["calibrator"].score_all(z_pe)
+        tau_pe_95 = float(np.quantile(fa_pe["offset_b"], 0.95))
+
+        MS_PEL, MS_BIGG = 111.3, 996.5
+        configs = [
+            ("Raw-margin20 -> Raw", "Raw", "margin", "Raw"),
+            ("Raw-margin20 -> DZ95", "Raw", "margin", "DZ95"),
+            ("DiffCal-margin20 -> DiffCal", "DiffCal", "margin", "DiffCal"),
+            ("DZ95-margin20 -> DZ95", "DZ95", "margin", "DZ95"),
+            ("DiffCal-triage20 -> DZ95", "DiffCal", "triage", "DZ95"),
+        ]
+        for name, s1m, rtype, s2m in configs:
+            t1_tau = tau_pe_95 if s1m == "DZ95" else 0.0
+            t2_tau = taus_bigg["DZ95"] if s2m == "DZ95" else 0.0
+            s1_fa = transform(fa_pe["raw"], fa_pe["offset_b"], s1m, t1_tau)
+            s1_wx = transform(wx_pe["raw"], wx_pe["offset_b"], s1m, t1_tau)
+            s2_wx = transform(sc_wx_bigg["raw"], sc_wx_bigg["offset_b"], s2m, t2_tau)
+
+            s1_cal = transform(cal_pe["raw"], cal_pe["offset_b"], s1m, t1_tau)
+            s2_cal = transform(cal_bigg["raw"], cal_bigg["offset_b"], s2m, t2_tau)
+            t1_cal = rc.threshold(s1_cal, mp_pe["cal_src_tags"], "Grp")
+            t2_cal = rc.threshold(s2_cal, mp_bigg["cal_src_tags"], "Grp")
+
+            if rtype == "margin":
+                t1_fa = rc.conformal_quantile(s1_fa, 0.05)
+                mw = float(np.quantile(np.abs(s1_fa - t1_fa), 0.20))
+                esc = np.abs(s1_wx - t1_fa) <= mw
+                pred = np.where(esc, s2_wx > t2_cal, s1_wx > t1_cal)
+            else:
+                gate = float(np.quantile(s1_fa, 0.80))
+                esc = s1_wx >= gate
+                pred = esc & (s2_wx > t2_cal)
+
+            call_real = float(np.mean(esc[real]))
+            call_fake = float(np.mean(esc[fake]))
+            call_pi5 = 0.95 * call_real + 0.05 * call_fake
+            est_ms = MS_PEL + call_pi5 * MS_BIGG
+            speedup = MS_BIGG / est_ms
+            fpr = float(np.mean(pred[real]))
+            tpr = float(np.mean(pred[fake]))
+            cascade_rows.append(dict(
+                config=name, wechat_call_real=call_real, wechat_call_fake=call_fake,
+                wechat_call_pi5=call_pi5, est_ms_rtx5060=est_ms, est_speedup=speedup,
+                wechat_fpr_unadapted=fpr, wechat_tpr_unadapted=tpr,
+            ))
+            print(f"  WeChat Cascade | {name:28s} | call_real={call_real*100:5.1f}% | "
+                  f"call_pi5={call_pi5*100:5.1f}% | est={est_ms:5.1f}ms ({speedup:.2f}x) | "
+                  f"FPR={fpr*100:5.2f}% | TPR={tpr*100:5.2f}%", flush=True)
+    else:
+        print("[WeChat] PE-L key not found in real_wechat_200_all_models.npz; skipping cascade call rate.", flush=True)
+
+    write_csv(out_dir / "local_dz95_wechat_exact.csv", exact_rows)
+    write_csv(out_dir / "local_dz95_wechat_cascade.csv", cascade_rows)
+    return exact_rows, cascade_rows
+
+
+def run_part_b_30split(rc, feat_root: Path, out_dir: Path, trials: int = 30):
+    print(f"\n=== PART B: FULL PER-SPLIT RIDGE-REFIT {trials}-SPLIT STABILITY (PE-bigG) ===", flush=True)
+    from run_stability_revision import arrays
+    from eval_step1_continuous_cal import DifferentialContinuousCalibrator
+
+    prefix = "pebigg"
+    sv = rc.load_source_views(prefix, with_ids=True)
+    test = {suite: rc._load(prefix, suite)["z_5crop"] for suite in rc.CF_SUITES}
+    modes = ["Raw", "Half", "DiffCal", "DZ90", "DZ95", "DZ98"]
+
+    rows = []
+    for trial in range(trials):
+        t0 = time.time()
+        rng = np.random.default_rng(8000 + trial)
+        fa, fb = {}, {}
+        for k, v in sv.items():
+            perm = rng.permutation(len(v["clean"]))
+            h = len(perm) // 2
+            fa[k] = perm[:h]
+            fb[k] = perm[h:]
+
+        args = arrays(prefix, sv, fa)
+        cal = DifferentialContinuousCalibrator(**args)
+
+        # Clean Fold-A offsets for deadzone floor tau_q (zero Fold-B or test leakage)
+        fa_clean_b = cal.score_all(args["z_clean_unique"])["offset_b"]
+        taus = {f"DZ{q}": float(np.quantile(fa_clean_b, q / 100.0)) for q in (90, 95, 98)}
+
+        rng = np.random.default_rng(9000 + trial)
+        z, tags = [], []
+        for k, v in sv.items():
+            vi = rng.integers(0, 4, len(fb[k]))
+            bank = np.stack([v[n][fb[k]] for n in ["clean", "proc", "comp1", "comp2"]], axis=1)
+            z.append(bank[np.arange(len(vi)), vi])
+            tags.extend([k] * len(vi))
+        z = np.vstack(z)
+        tags = np.array(tags)
+        cb = cal.score_all(z)
+        test_scores = {suite: cal.score_all(zt) for suite, zt in test.items()}
+
+        for m in modes:
+            tau_q = taus.get(m, 0.0)
+            scb = transform(cb["raw"], cb["offset_b"], m, tau_q)
+            thr = rc.threshold(scb, tags, "Grp")
+            fprs = []
+            for suite in rc.CF_SUITES:
+                sc = test_scores[suite]
+                fpr = float(np.mean(transform(sc["raw"], sc["offset_b"], m, tau_q) > thr))
+                fprs.append(fpr)
+                rows.append(dict(backbone=prefix, trial=trial, method=m, calibration="Grp", suite=suite, fpr=fpr))
+            rows.append(dict(backbone=prefix, trial=trial, method=m, calibration="Grp", suite="CF-Max", fpr=max(fprs)))
+
+        print(f"  Trial {trial+1:2d}/{trials} done in {time.time()-t0:.2f}s", flush=True)
+
+    write_csv(out_dir / "local_dz95_30split_trials.csv", rows)
+
+    summary = []
+    for m in modes:
+        v = np.array([r["fpr"] for r in rows if r["method"] == m and r["suite"] == "CF-Max"])
+        s = dict(
+            backbone=prefix, method=m, calibration="Grp", suite="CF-Max",
+            n_trials=len(v), mean=float(v.mean()), std=float(v.std()),
+            p95=float(np.percentile(v, 95)), maximum=float(v.max()),
+            gt5_count=int(np.sum(v > 0.05)), fraction_above_5=float(np.mean(v > 0.05)),
+        )
+        summary.append(s)
+        print(f"  30-Split Refit | {m:7s} | >5%={s['gt5_count']:2d}/{trials} | "
+              f"CF-Max mean={s['mean']*100:5.2f}% | p95={s['p95']*100:5.2f}% | max={s['maximum']*100:5.2f}%", flush=True)
+    return summary
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--repo-root", type=Path, default=Path("."))
+    ap.add_argument("--feat-root", type=Path, default=Path("D:/research/vfm-risk-forensics"))
+    ap.add_argument("--out-dir", type=Path, default=Path("antigravity2/2026-12-22/local-dz95-verification"))
+    ap.add_argument("--trials", type=int, default=30)
+    args = ap.parse_args()
+
+    out_dir = args.repo_root / args.out_dir
+    out_dir.mkdir(parents=True, exist_ok=True)
+    setup_imports(args.repo_root.resolve(), args.feat_root.resolve())
+
+    import revision_common as rc
+    rc.ROOT = args.feat_root.resolve()
+
+    mp_bigg, _ = fit_photo_grouped_bundle(rc, "pebigg")
+    mp_pe, _ = fit_photo_grouped_bundle(rc, "pe")
+
+    wx_exact, wx_casc = run_part_a_wechat(rc, args.feat_root.resolve(), out_dir, mp_bigg, mp_pe)
+    stab_summ = run_part_b_30split(rc, args.feat_root.resolve(), out_dir, trials=args.trials)
+
+    out_json = out_dir / "local_dz95_wechat_and_30split_summary.json"
+    out_json.write_text(json.dumps({
+        "wechat_exact_fair_control": wx_exact,
+        "wechat_cascade_call_rate": wx_casc,
+        "pebigg_30split_full_refit_stability": stab_summ,
+    }, indent=2), encoding="utf-8")
+    print(f"\n[DONE] Saved all local verification outputs to {out_dir}", flush=True)
+
+
+if __name__ == "__main__":
+    main()
