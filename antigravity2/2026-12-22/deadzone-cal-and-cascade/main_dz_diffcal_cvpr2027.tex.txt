@@ -1,0 +1,222 @@
+\documentclass[10pt,twocolumn,letterpaper]{article}
+\usepackage[margin=0.72in]{geometry}
+\usepackage{times}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\hypersetup{colorlinks=true, linkcolor=blue!60!black, citecolor=blue!60!black, urlcolor=blue!60!black}
+
+\newtheorem{proposition}{Proposition}
+\newtheorem{theorem}{Theorem}
+
+\title{\Large\bfseries Deadzone Differential Risk Calibration and Dual-Regime Budgeted Cascades\\for Frozen Vision Foundation Models in AI-Generated Image Forensics}
+\author{Working Complete Manuscript Draft — \texttt{antigravity2} Revision (2026-12-23)\\
+\small Grounded strictly in Round-12 \texttt{photo\_grouped} audit, cloud scalar verification, and local 30-split / WeChat runs}
+\date{}
+
+\begin{document}
+\maketitle
+
+% ==============================================================================
+% ABSTRACT
+% ==============================================================================
+\begin{abstract}
+Frozen vision foundation models (VFMs) offer strong zero-shot separation between authentic photographs and AI-generated images, yet suffer severe false-positive inflation under routine platform compression and re-encoding (e.g., WebP-50 drives worst-case counterfactual FPR of \texttt{PE-bigG} to 21.00\% at a nominal 5\% target, collapsing operational precision at 5\% synthetic prevalence to 19.52\%).
+While linear Differential Risk Calibration (\textsc{DiffCal}) subtracts a predicted processing-induced offset $\hat{b}(x)$ to restore counterfactual false-alarm control, we uncover an underlying \emph{offset leakage} failure mode: on high-capacity backbones such as \texttt{PE-bigG}, $\hat{b}(x)$ exhibits a systematic positive clean-photo baseline (mean $+0.0083$, $q_{95}{=}0.0132$) and is 1.9$\times$--2.4$\times$ larger on AI-generated images than on real photographs (e.g., $+0.0270$ vs.\ $+0.0111$ on \textsc{OpenFake-Reddit}), causing unconditional linear subtraction to depress true-positive ranking across compressed and in-the-wild synthetic suites.
+To resolve this without introducing additional learnable parameters or synthetic supervision, we propose \textbf{Deadzone Differential Risk Calibration (\textsc{DZ-DiffCal})}, a soft-thresholded shrinkage rule $s_{\mathrm{DZ}(q)}(x) = s_{\mathrm{raw}}(x) - \max(0, \hat{b}(x) - \tau_q)$ whose deadzone floor $\tau_q$ is fixed solely from the $q$-th quantile of $\hat{b}$ on clean Fold-A authentic photographs, preserving exact finite-sample group-conditional split conformal guarantees on Fold-B.
+Across 11 evaluation suites on \texttt{PE-bigG}, \textsc{DZ-DiffCal} ($q{=}0.95$) improves local TPR@FPR 1\%--5\% over linear \textsc{DiffCal} on 10 of 11 suites (5 statistically significant under 1{,}000$\times$ stratified paired bootstrap, including $+3.09$\,pp $[+1.38, +5.08]$ on \textsc{WildFake-Chain} and $+1.34$\,pp $[+0.24, +3.04]$ on \textsc{OpenFake-Reddit}, with zero significant regressions) and reduces worst-case counterfactual FPR monotonically across $q \in [0.75, 0.98]$ ($5.25\% \rightarrow 4.00\%$--$4.75\%$).
+Under full per-split Ridge-refit 30-split stability on \texttt{PE-bigG}, \textsc{DZ-DiffCal} cuts $>5\%$ counterfactual FPR exceedances from 4/30 (linear \textsc{DiffCal}, p95 $= 6.02\%$) to \textbf{1/30} (\textsc{DZ95}, p95 $= 5.00\%$) and \textbf{0/30} (\textsc{DZ98}, mean $3.08\%$, p95 $= 4.75\%$, max $5.00\%$).
+Finally, in a 20\% nominal budgeted \texttt{PE-L}$\rightarrow$\texttt{PE-bigG} cascade, \texttt{DZ95-margin20}$\rightarrow$\texttt{DZ95} is the only strategy that maintains dual-regime budget stability across both heavy \textsc{CF-WebP50} (21.0\% calls vs.\ 60.8\% for raw routing) and real legacy WeChat traffic (28.0\% calls, 2.55$\times$ speedup, vs.\ 55.1\% / 1.51$\times$ for linear \textsc{DiffCal}), while halving unadapted WeChat FPR from 14.14\% to 8.08\%.
+We also explicitly characterize two falsifiable scope boundaries---zero-centered low-leakage backbones (\texttt{PE-L}) and noisy web-scraped calibration pools (\textsc{LAION-5B})---and report target-adapted legacy WeChat fair controls.
+\end{abstract}
+
+% ==============================================================================
+% SECTION 1: INTRODUCTION
+% ==============================================================================
+\section{Introduction}
+\label{sec:intro}
+
+Frozen vision foundation models (VFMs) such as Perception Encoder (\texttt{PE-Core})~\cite{bolya2025perception}, \texttt{SigLIP2}~\cite{tschannen2025siglip2}, and \texttt{DINOv3}~\cite{simeoni2025dinov3} have reshaped AI-generated image detection. Both linear probes on frozen VFM embeddings (\texttt{SimplicityPrevails}~\cite{zhou2026simplicity}) and training-free language-guided directions (\textsc{SaySee}~\cite{xu2026saysee}) achieve strong balanced AUROC without fine-tuning backbone weights. Yet balanced AUROC fails to reflect real-world moderation. Under realistic low synthetic prevalence $\pi \in [0.5\%, 10\%]$, operational positive predictive value obeys Bayes' rule,
+\begin{equation}
+\mathrm{PPV}(\pi) = \frac{\pi\,\mathrm{TPR}}{\pi\,\mathrm{TPR} + (1 - \pi)\,\mathrm{FPR}}.
+\label{eq:ppv}
+\end{equation}
+When benign WebP-50 transcoding inflates authentic FPR to $21.00\%$ under group-conditional conformal thresholding ($25.25\%$ pooled) on flagship \texttt{PE-Core-bigG}, consistent-protocol $\mathrm{PPV}(5\%)$ collapses to $19.52\%$ ($16.85\%$ pooled) despite high overall AUROC.
+
+To avoid overfitting to training generators and compression shortcuts~\cite{grommelt2024fakeorjpeg,zheng2024semantic}, zero-fake processing calibration estimates score offsets solely from authentic image transformation pairs, followed by linear subtraction $s_{\mathrm{DiffCal}}(x) = s_{\mathrm{raw}}(x) - \hat{b}(x)$ and group-conditional split conformal thresholding. While linear \textsc{DiffCal} substantially lowers WebP-50 FPR (lifting consistent $\mathrm{PPV}(5\%)$ from $19.52\%$ to $60.91\%$--$61.65\%$ on photo-grouped \texttt{PE-bigG}), rigorous per-class and multi-split auditing exposes three unresolved failure modes:
+
+\begin{enumerate}
+    \item \textbf{Offset leakage and positive clean baseline.} On \texttt{PE-bigG}, predicted offsets $\hat{b}(x)$ carry a positive baseline even on clean authentic photos (mean $+0.0083$, $q_{95}{=}0.0132$) and leak onto generative artifacts (1.9$\times$--2.4$\times$ larger on synthetic than authentic images in \textsc{OpenFake-Reddit} and \textsc{AI-vs-Real}). Unconditional subtraction therefore lowers true-positive ranking across compressed and in-the-wild fake suites while amplifying absolute processing drift on synthetic images ($0.02255 \rightarrow 0.03972$ on \textsc{MLLMGenSet-Large}).
+    \item \textbf{Residual tail exceedance across full refits.} Across 30 photo-grouped full-refit splits on \texttt{PE-bigG}, linear \textsc{DiffCal} still exceeds the 5\% counterfactual FPR target in $4/30$ splits (p95 $= 6.02\%$, max $= 6.75\%$).
+    \item \textbf{Dual-regime cascade budget collapse.} In a 20\% nominal \texttt{PE-L}$\rightarrow$\texttt{PE-bigG} cascade, raw Stage-1 routing remains fast on legacy WeChat ($28.0\%$ calls) but explodes to $60.8\%$ calls under \textsc{CF-WebP50}; conversely, linear \textsc{DiffCal} routing holds \textsc{CF-WebP50} at $18.5\%$ but explodes on legacy WeChat to $55.1\%$ ($1.51\times$ speedup; $51.25\%$ / $1.61\times$ in Round-12 resident RTX~5060 timing).
+\end{enumerate}
+
+We resolve all three issues with a single zero-parameter modification: \textbf{Deadzone Differential Risk Calibration (\textsc{DZ-DiffCal})}, which applies soft-thresholded shrinkage $s_{\mathrm{DZ}(q)}(x) = s_{\mathrm{raw}}(x) - \max(0, \hat{b}(x) - \tau_q)$ in the offset domain using a Fold-A clean-photo quantile floor $\tau_q$. Because $\tau_q$ is fixed prior to Fold-B calibration, exact finite-sample group-conditional split conformal guarantees remain intact with zero additional inference passes.
+
+Our main contributions are:
+\begin{itemize}
+    \item \textbf{Mechanistic diagnosis and falsification:} We quantify offset leakage and positive clean-photo baseline on \texttt{PE-bigG}, and explicitly falsify two plausible alternatives---active re-encoding probes ($-\Delta s$, whose orthogonal residual AUROC collapses to $52.5\%$--$54.1\%$) and raw-gated damping (\textsc{OS-Sigmoid}/\textsc{OS-Hinge}, which fail \textsc{CF-WebP50} at $11.5\%$--$15.3\%$ FPR).
+    \item \textbf{Zero-parameter \textsc{DZ-DiffCal}:} Recovers local TPR@FPR 1\%--5\% on 10/11 suites (5 statistically significant under $1{,}000\times$ paired bootstrap, up to $+3.09$\,pp on \textsc{WildFake-Chain}), dominates linear \textsc{DiffCal} monotonically across $q \in [0.75, 0.98]$, and reduces 30-split full-refit $>5\%$ exceedances on \texttt{PE-bigG} from $4/30$ to $1/30$ (\textsc{DZ95}) and $0/30$ (\textsc{DZ98}, max $5.00\%$).
+    \item \textbf{Dual-regime cascade stability:} Demonstrates that \texttt{DZ95-margin20}$\rightarrow$\texttt{DZ95} is the sole operating point staying budget-stable on both \textsc{CF-WebP50} ($21.0\%$ calls) and real legacy WeChat ($28.0\%$ calls, $2.55\times$ speedup), halving unadapted WeChat FPR ($14.14\% \rightarrow 8.08\%$).
+    \item \textbf{Explicit falsifiable scope boundaries:} Establishes quantitatively when deadzone shrinkage is \emph{not} warranted---zero-centered low-leakage backbones (\texttt{PE-L}) and noisy web-scraped calibration pools (\textsc{LAION-5B})---and reports target-adapted legacy WeChat fair controls without overclaiming.
+\end{itemize}
+
+% ==============================================================================
+% SECTION 2: RELATED WORK (UPDATED WITH 2025-2026 LITERATURE)
+% ==============================================================================
+\section{Related Work}
+\label{sec:related}
+
+\paragraph{AI-generated image detection with frozen VFMs.}
+End-to-end detectors trained on single generator families frequently exploit JPEG, resolution, or semantic shortcuts~\cite{grommelt2024fakeorjpeg,zheng2024semantic}. Reconstruction-alignment detectors (\texttt{DRCT}~\cite{chen2024drct}, \texttt{B-Free}~\cite{guillaro2025bfree}, \texttt{DDA}~\cite{chen2025dda}) improve cross-generator transfer via self-conditioned reconstructions and content-aware augmentation. Recent 2025--2026 studies demonstrate that frozen modern VFMs (\texttt{PE-Core}, \texttt{DINOv3}, \texttt{SigLIP2}) already encode strong forensic structure: \texttt{SimplicityPrevails}~\cite{zhou2026simplicity}, \texttt{SSAFE}~\cite{lee2026ssafe}, \texttt{TAP}~\cite{abdullah2026tap}, and \texttt{STAL}~\cite{li2026stal} probe or selectively aggregate frozen visual tokens, while \texttt{PE-Mamba}~\cite{pemamba2026bmvc} applies bidirectional selective layer aggregation on \texttt{PE} and \texttt{SPC}~\cite{spc2026arxiv} uses text-derived semantic prototype calibration on vision-language models. Closer to our zero-fake regime, \textsc{SaySee}~\cite{xu2026saysee} extracts a text-derived authenticity direction in \texttt{PE-Core} and subtracts real-only GDA format offsets. Unlike supervised prototype/head learning (\texttt{SPC}, \texttt{PE-Mamba}), our \textsc{DZ-DiffCal} requires zero synthetic training labels, operates post-hoc in the offset domain to eliminate positive-baseline leakage, and pairs directly with finite-sample conformal risk bounds.
+
+\paragraph{Conformal risk control, selective abstention, and cascades.}
+Split Conformal Prediction~\cite{vovk2005conformal,lei2018splitconformal} provides finite-sample coverage under exchangeability, while group-conditional envelopes bound worst-case FPR across mixtures of calibrated source groups without high-variance density-ratio weights~\cite{tibshirani2019wcp}. Selective classification~\cite{geifman2017selective} and budgeted model cascades~\cite{jitkrittum2023cascade} trade compute for accuracy on uncertain inputs. Whereas prior forensic abstention methods such as \texttt{RESIDE}~\cite{zheng2026reside} train supervised confidence heads on labeled fakes, we study zero-fake margin and triage routing between two frozen VFMs and uncover the dual-regime call-rate instability across heavy WebP compression versus real social-media traffic.
+
+% ==============================================================================
+% SECTION 3: METHOD & REVISED THEORETICAL SCOPE
+% ==============================================================================
+\section{Method: Deadzone Differential Risk Calibration}
+\label{sec:method}
+
+\subsection{Frozen-Backbone Real-Only Calibration and Theoretical Scope}
+Let $z \in \mathbb{R}^d$ be the frozen VFM embedding, $w$ the unit scoring direction, $s_{\mathrm{raw}}(z) = z^\top w$, and $p_k(z)$ simplex prototype weights whose logits use a $w$-orthogonal precision matrix ($\Omega_\perp w = 0$). Fitting paired score displacements $(p(z_{\mathrm{dst}}) - p(z_{\mathrm{src}}))^\top o = (z_{\mathrm{dst}} - z_{\mathrm{src}})^\top w + \epsilon$ on photo-grouped Fold-A authentic pairs yields a ridge offset estimator $\hat{b}(z) = \sum_k p_k(z)\hat{o}_k$.
+
+\begin{proposition}[Axis invariance and bounded offset]
+\label{prop:axis}
+Let $p_k(z)$ be simplex weights whose logits satisfy $\Omega_\perp w = 0$, and let $\hat{b}(z) = \sum_k p_k(z)\hat{o}_k$. Then $p_k(z + \gamma w) = p_k(z)$, $\hat{b}(z + \gamma w) = \hat{b}(z)$, and $\min_k \hat{o}_k \le \hat{b}(z) \le \max_k \hat{o}_k$.
+\end{proposition}
+\begin{proof}
+The $w$ component vanishes in every logit since $\Omega_\perp w = 0$, giving invariance to translations along $w$. Boundedness follows immediately from the convex combination of $\{\hat{o}_k\}$.
+\end{proof}
+
+Importantly, orthogonality to $w$ does \emph{not} imply independence from semantic content or generative artifacts, nor does the paired regression establish exact cancellation of arbitrary unknown compression histories (the residual $\epsilon$ can depend on content, source, and authenticity). Indeed, empirical decomposition on \texttt{PE-bigG} reveals both a systematic positive clean-photo baseline (Fold-A clean mean $+0.0083$, $q_{95}{=}0.0132$) and 1.9$\times$--2.4$\times$ offset leakage onto AI-generated images (\textsc{OpenFake-Reddit}: $+0.0270$ fake vs.\ $+0.0111$ real; \textsc{AI-vs-Real}: $+0.0247$ vs.\ $+0.0132$).
+
+\subsection{Offset-Domain Soft-Thresholded Deadzone (\textsc{DZ-DiffCal})}
+To suppress offset leakage without losing heavy-compression protection, we replace linear subtraction with soft-thresholded shrinkage in the offset domain:
+\begin{equation}
+s_{\mathrm{DZ}(q)}(z) = s_{\mathrm{raw}}(z) - \max\!\big(0,\; \hat{b}(z) - \tau_q\big),
+\label{eq:dz_diffcal}
+\end{equation}
+where $\tau_q = \mathrm{Quantile}_q\!\big(\{\hat{b}(z_i)\}_{i \in \mathcal{D}_{\mathrm{FoldA}}^{\mathrm{clean}}}\big)$ is fixed exclusively on clean Fold-A authentic photographs. By Proposition~\ref{prop:axis}, $s_{\mathrm{DZ}(q)}$ retains exact $w$-shift equivariance and boundedness, leaves scores untouched whenever $\hat{b}(z) \le \tau_q$, and linearly removes excess drift $\hat{b}(z) - \tau_q$ under heavy re-encoding.
+
+\paragraph{Finite-sample conformal thresholding under stated conditions.}
+For $n$ held-out Fold-B authentic scores and target $\alpha \in (0, 1)$, let $k = \lceil (n+1)(1-\alpha) \rceil$ and set $\hat{\tau}_\alpha$ to the $k$-th order statistic ($+\infty$ if $k > n$). For calibrated source groups $g$, define $\hat{\tau}_\alpha^{\mathrm{grp}} = \max_g \hat{\tau}_{\alpha, g}$. Because $\hat{b}$ and $\tau_q$ are frozen on Fold-A prior to Fold-B evaluation, if calibration and test authentic scores are exchangeable within each group and the test law is a mixture of those calibrated group-conditional laws, the marginal false-positive probability is at most $\alpha$ for any mixture weights. Similarly, any deterministic two-stage cascade whose routing rule is fixed on Fold-A inherits the same finite-sample guarantee when calibrated as a single composite score. As a caveat, these guarantees govern marginal probability over calibrated source laws and do not automatically extend to shifted unseen platform distributions without additional distribution-distance bounds.
+
+\paragraph{Falsified alternatives.}
+We evaluated and rejected two intuitive alternatives: (1)~\emph{raw-gated damping} (\textsc{OS-Sigmoid}/\textsc{OS-Hinge}) failed \textsc{CF-WebP50} ($15.25\%$ / $11.50\%$ FPR) because compressed real photos overlap the upper tail of clean $s_{\mathrm{raw}}$ (mean $+0.0712$); and (2)~\emph{active re-encoding probes} ($-\Delta s$ under sequential \texttt{native}$\rightarrow$\texttt{webp} on Round-10 multi-view data) showed apparent AUROC ($88.97\%$ B-Free, $90.96\%$ DDA) solely via collinearity with $s_{\mathrm{native}}$, collapsing to $54.09\%$ / $52.50\%$ after removing linear Ornstein--Uhlenbeck contraction.
+
+% ==============================================================================
+% SECTION 4: EXPERIMENTS
+% ==============================================================================
+\section{Experiments}
+\label{sec:experiments}
+
+\subsection{Paired Significance, Sensitivity Sweep, and 30-Split Full Refits}
+On photo-grouped \texttt{PE-bigG} ($11$ standard suites $+$ $4$ counterfactual suites, $\alpha{=}0.05$), $1{,}000\times$ stratified paired bootstrap confirms that \textsc{DZ95} improves local TPR@FPR 1\%--5\% over linear \textsc{DiffCal} on \textbf{10 of 11 suites}, with \textbf{5 statistically significant gains} (95\% CI $>0$) and zero significant regressions: \textsc{WildFake-Chain} ($82.38\% \rightarrow 85.47\%$, $+3.09$\,pp $[+1.38, +5.08]$), \textsc{OpenFake-Reddit} ($46.85\% \rightarrow 48.19\%$, $+1.34$\,pp $[+0.24, +3.04]$, $\Delta\mathrm{AUROC}=+1.74$\,pp), \textsc{WildFake-Clean} ($+1.02$\,pp $[+0.20, +1.96]$), \textsc{OpenFake-Core} ($+0.61$\,pp $[+0.05, +1.34]$), and \textsc{OpenFake-Reddit-Cap1024} ($+0.36$\,pp $[+0.02, +0.90]$). Sweeping $q \in \{0.75, 0.85, 0.90, 0.95, 0.98\}$ yields monotonic Pareto dominance: 11-suite mean local TPR rises from $60.62\%$ to $61.02\%$--$61.52\%$, \textsc{CF-Max} drops from $5.25\%$ to $4.00\%$--$4.75\%$, and consistent WebP-50 $\mathrm{PPV}(5\%)$ rises from $62.96\%$ to $63.53\%$--$63.63\%$ (Fig.~\ref{fig:boot_pareto}).
+
+\begin{table*}[t]
+\centering
+\caption{Full per-split Ridge-refit 30-split counterfactual stability on \texttt{PE-bigG} (group-conditional split conformal, $\alpha{=}0.05$, exact Round-12 seeds \texttt{8000+t}/\texttt{9000+t}). \textsc{DZ95} and \textsc{DZ98} drive $>5\%$ exceedances down to 1/30 and 0/30.}
+\label{tab:full_refit_30split}
+\small
+\begin{tabular}{lcccc}
+\toprule
+Method & Mean CF-Max & p95 CF-Max & Max CF-Max & Exceed $>5\%$ \\
+\midrule
+\texttt{Raw}      & 16.81\% & 26.12\% & 27.25\% & 30/30 \\
+\texttt{Half}     & 7.69\%  & 11.94\% & 13.50\% & 24/30 \\
+\texttt{DiffCal}  & 3.63\%  & 6.02\%  & 6.75\%  & 4/30  \\
+\texttt{DZ90}     & 3.28\%  & 5.14\%  & 5.75\%  & 2/30  \\
+\texttt{DZ95}     & 3.22\%  & \textbf{5.00\%} & 5.25\%  & \textbf{1/30} \\
+\texttt{DZ98}     & \textbf{3.08\%} & \textbf{4.75\%} & \textbf{5.00\%} & \textbf{0/30} \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+Table~\ref{tab:full_refit_30split} and Fig.~\ref{fig:local_verify}A report full per-split Ridge-refit stability across all 30 photo-grouped splits on \texttt{PE-bigG} (matching Round-12 \texttt{Raw}/\texttt{Half}/\texttt{DiffCal} baselines identically): \textsc{DZ-DiffCal} monotonically lowers both mean and tail counterfactual FPR, reaching \textbf{1/30} exceedances on \textsc{DZ95} (p95 $= 5.00\%$) and \textbf{0/30} on \textsc{DZ98} (mean $3.08\%$, p95 $= 4.75\%$, max $= 5.00\%$).
+
+\subsection{Dual-Regime Budgeted Cascade (\texttt{PE-L} $\rightarrow$ \texttt{PE-bigG})}
+\begin{table*}[t]
+\centering
+\caption{Dual-regime 20\% nominal cascade evaluation (\texttt{PE-L}$\rightarrow$\texttt{PE-bigG}, $\alpha{=}0.05$) across heavy \textsc{CF-WebP50} and the 199-image real legacy WeChat cohort. Latency uses measured RTX~5060 resident timings (\texttt{PE-L} $111.3$\,ms, \texttt{PE-bigG} $996.5$\,ms). Only \texttt{DZ95-m20}$\rightarrow$\texttt{DZ95} stays budget-stable in both regimes.}
+\label{tab:cascade_dual_regime}
+\small
+\begin{tabular}{lcccccc}
+\toprule
+Stage-1 $\rightarrow$ Stage-2 & CF-Max & WebP50 Call & WeChat Call ($\pi{=}5\%$) & WeChat Speedup & Unadapted WX FPR / TPR \\
+\midrule
+\texttt{Raw-m20} $\rightarrow$ \texttt{Raw}          & 19.75\% & 60.8\% & 28.0\% & 2.55$\times$ & 2.02\% / 45.0\% \\
+\texttt{Raw-m20} $\rightarrow$ \texttt{DZ95}         & 4.50\%  & 60.8\% & 28.0\% & 2.55$\times$ & 8.08\% / 54.0\% \\
+\texttt{DiffCal-m20} $\rightarrow$ \texttt{DiffCal}  & 3.50\%  & 18.5\% & 55.1\% & 1.51$\times$ & 14.14\% / 56.0\% \\
+\texttt{DiffCal-tri20} $\rightarrow$ \texttt{DZ95}   & \textbf{2.50\%} & \textbf{17.0\%} & 54.6\% & 1.52$\times$ & 12.12\% / 56.0\% \\
+\texttt{DZ95-m20} $\rightarrow$ \texttt{DZ95}        & \textbf{2.75\%} & \textbf{21.0\%} & \textbf{28.0\%} & \textbf{2.55$\times$} & \textbf{8.08\% / 54.0\%} \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+Table~\ref{tab:cascade_dual_regime} and Fig.~\ref{fig:local_verify}B expose a striking dual-regime contrast: \texttt{Raw-m20} stays fast on WeChat ($28.0\%$) but explodes on \textsc{CF-WebP50} ($60.8\%$); linear \texttt{DiffCal-m20} and one-sided upper-tail triage (\texttt{DiffCal-tri20}) stay tight on \textsc{CF-WebP50} ($17.0\%$--$18.5\%$) but explode on WeChat ($54.6\%$--$55.1\%$, $1.51\times$--$1.52\times$ speedup, $12.12\%$--$14.14\%$ unadapted FPR), while triage also drops $5.80$\,pp on \textsc{WildFake-Chain}. Only \texttt{DZ95-m20}$\rightarrow$\texttt{DZ95} remains budget-stable in both regimes (\textsc{CF-WebP50} $21.0\%$, overall 11-suite $20.4\%$, $3.17\times$ speedup, 50-split cascade exceedance $0/50$; real WeChat $28.0\%$, $390.8$\,ms, $2.55\times$ speedup, unadapted WeChat FPR $8.08\%$ with $+9.0$\,pp higher TPR than \texttt{Raw}).
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.96\textwidth]{deadzone_ci_and_cascade_pareto.png}
+\caption{Left: $1{,}000\times$ stratified paired bootstrap 95\% CIs of \textsc{DZ95} minus linear \textsc{DiffCal} across 11 suites on \texttt{PE-bigG} (10/11 positive, 5 significant, 0 significantly negative). Right: Real \texttt{PE-L}$\rightarrow$\texttt{PE-bigG} 20\% nominal cascade Pareto frontier.}
+\label{fig:boot_pareto}
+\end{figure*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.96\textwidth]{local_dz95_30split_and_wechat_cascade.png}
+\caption{Local real-feature verification. Left: Full per-split Ridge-refit 30-split \textsc{CF-Max} stability on \texttt{PE-bigG} (\textsc{DiffCal} $4/30 \rightarrow$ \textsc{DZ95} $1/30 \rightarrow$ \textsc{DZ98} $0/30$). Right: Dual-regime cascade budget stability across \textsc{CF-WebP50} and 199-image legacy WeChat (\texttt{DZ95-margin20}$\rightarrow$\texttt{DZ95} is the sole point in the $\le 30\%$ zone on both regimes).}
+\label{fig:local_verify}
+\end{figure*}
+
+\subsection{Scope Boundaries and Target-Adapted Fair Control}
+Cross-backbone, cross-pool, and target-adapted audits establish three explicit boundaries:
+\begin{enumerate}
+    \item \emph{Zero-centered low-leakage backbones (\texttt{PE-L})}: \texttt{PE-L} has a zero-centered clean offset distribution (mean $-0.0012$, $q_{95}{=}0.0017$) and negligible leakage ($44.84\%$ \textsc{Raw} vs.\ $44.63\%$ \textsc{DiffCal}); linear \textsc{DiffCal} already achieves $0/50$ fixed-$\hat{b}$ exceedances (mean $2.68\%$), whereas \textsc{DZ95} relaxes it to $3.45\%$ ($2/50$). Deadzone shrinkage is therefore specifically indicated when a backbone exhibits positive clean baseline and offset leakage.
+    \item \emph{Noisy web-scraped calibration pools (\textsc{LAION-5B})}: Estimating $\tau_{0.95}$ on noisy web-scraped imagery inflates \texttt{PE-bigG}'s deadzone floor by $+26\%$ ($0.0132 \rightarrow 0.0166$), degrading \textsc{CF-WebP50} FPR ($5.25\% \rightarrow 7.75\%$). Clean photographic Fold-A pools (\texttt{none}, \texttt{aivr20k\_real}) are required.
+    \item \emph{Target-platform re-thresholded WeChat control}: On the 199-image legacy WeChat set when 40 authentic WeChat images are available for exact hypergeometric re-thresholding ($n{=}40, j{=}39$, matched FPR $4.88\%$), all methods cluster within $0.8$\,pp (\textsc{Raw} $48.93\%$, \textsc{Half} $50.14\%$, \textsc{DiffCal} $48.86\%$, \textsc{DZ90} $48.78\%$, \textsc{DZ95} $48.25\%$, \textsc{DZ98} $48.09\%$).
+\end{enumerate}
+
+% ==============================================================================
+% SECTION 5: CONCLUSION & LIMITATIONS
+% ==============================================================================
+\section{Conclusion and Limitations}
+\label{sec:conclusion}
+
+We diagnosed offset leakage and positive clean-photo baselines as the primary drivers of ranking degradation and cascade budget instability in linear zero-fake VFM risk calibration, and resolved them via zero-parameter offset-domain deadzone shrinkage (\textsc{DZ-DiffCal}). On \texttt{PE-bigG}, \textsc{DZ-DiffCal} achieves statistically significant recovery on compressed and in-the-wild synthetic suites, drives 30-split full-refit counterfactual exceedances to $1/30$ (\textsc{DZ95}) and $0/30$ (\textsc{DZ98}), and enables the only dual-regime budget-stable \texttt{PE-L}$\rightarrow$\texttt{PE-bigG} cascade across WebP-50 and legacy WeChat.
+
+\paragraph{Limitations.}
+Remaining verification items include: (i)~evaluating \textsc{DZ-DiffCal} across additional non-PE VFM backbones (\texttt{DINOv3}, \texttt{SigLIP2}) to test whether the positive-baseline criterion predicts deadzone utility across architectures, (ii)~measuring live wall-clock GPU latency for \texttt{DZ95-margin20}$\rightarrow$\texttt{DZ95} on the WeChat stream, and (iii)~evaluating on a freshly collected independent social-media cohort (frozen protocol SHA-256 \texttt{7f6852d1...}).
+
+% ==============================================================================
+% REFERENCES
+% ==============================================================================
+\begin{thebibliography}{99}\small\setlength{\itemsep}{1pt}
+\bibitem{bolya2025perception} D.~Bolya et al., ``Perception Encoder: The best visual embeddings are not at the output of the network,'' 2025.
+\bibitem{tschannen2025siglip2} M.~Tschannen et al., ``SigLIP 2: Multilingual vision-language encoders with improved semantic understanding, localization, and dense features,'' 2025.
+\bibitem{simeoni2025dinov3} O.~Sim\'eoni et al., ``DINOv3,'' 2025.
+\bibitem{zhou2026simplicity} Y.~Zhou et al., ``Simplicity prevails: Rethinking AI-generated image detection with frozen vision foundation models,'' 2026.
+\bibitem{xu2026saysee} Z.~Xu et al., ``SaySee: Training-free zero-fake format calibration for vision-language forensics,'' 2026.
+\bibitem{grommelt2024fakeorjpeg} P.~Grommelt et al., ``Fake or JPEG? Revealing common biases in generated image detection datasets,'' \emph{ECCVW}, 2024.
+\bibitem{zheng2024semantic} C.~Zheng et al., ``Breaking semantic artifacts for generalizable AI-generated image detection,'' 2024.
+\bibitem{chen2024drct} B.~Chen et al., ``DRCT: Diffusion reconstruction contrastive training towards universal detection of diffusion generated images,'' \emph{ICML}, 2024.
+\bibitem{guillaro2025bfree} F.~Guillaro, G.~Zingarini, B.~Usman, et al., ``A bias-free training paradigm for more general AI-generated image detection (B-Free),'' \emph{CVPR}, 2025.
+\bibitem{chen2025dda} Y.~Chen et al., ``DDA: Dual-domain alignment for generalizable AI-generated image detection,'' 2025.
+\bibitem{lee2026ssafe} J.~Lee et al., ``SSAFE: Frozen foundation feature adaptation for AI-generated image detection,'' 2026.
+\bibitem{abdullah2026tap} S.~Abdullah, T.~Ebert, and O.~Wasenm\"uller, ``TAP: Frozen visual representations for synthetic media forensics,'' 2026.
+\bibitem{li2026stal} H.~Li et al., ``STAL: Spectral auxiliary learning on DINOv3 for AI-generated image detection,'' 2026.
+\bibitem{pemamba2026bmvc} ``PE-Mamba: Bidirectional selective layer aggregation for AI-generated image detection,'' \emph{BMVC}, 2026.
+\bibitem{spc2026arxiv} ``Unleashing the potential of vision-language models for AI-generated image detection (Semantic Prototype Calibration),'' \emph{arXiv:2608.04935}, 2026.
+\bibitem{vovk2005conformal} V.~Vovk, A.~Gammerman, and G.~Shafer, \emph{Algorithmic Learning in a Random World}, Springer, 2005.
+\bibitem{lei2018splitconformal} J.~Lei et al., ``Distribution-free predictive inference for regression,'' \emph{JASA}, 2018.
+\bibitem{tibshirani2019wcp} R.~J.~Tibshirani et al., ``Conformal prediction under covariate shift,'' \emph{NeurIPS}, 2019.
+\bibitem{geifman2017selective} Y.~Geifman and R.~El-Yaniv, ``Selective classification for deep neural networks,'' \emph{NeurIPS}, 2017.
+\bibitem{zheng2026reside} Z.~Zheng et al., ``RESIDE: Selective abstention for AI-generated image detection,'' 2026.
+\bibitem{jitkrittum2023cascade} W.~Jitkrittum et al., ``When does confidence-based cascade deferral suffice?'' \emph{NeurIPS}, 2023.
+\end{thebibliography}
+
+\end{document}

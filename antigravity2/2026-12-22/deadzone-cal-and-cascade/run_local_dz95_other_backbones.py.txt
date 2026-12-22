@@ -1,0 +1,168 @@
+#!/usr/bin/env python3
+"""
+Local 2-Minute Verification Script: DZ-DiffCal on Other Backbones (DINOv3 & SigLIP2)
+====================================================================================
+Tests the falsifiable prediction from our PE-bigG vs PE-L analysis:
+  - Does a backbone's clean Fold-A offset baseline (mean_b, q95_b) predict whether
+    DZ-DiffCal outperforms linear DiffCal across DINOv3 and SigLIP2?
+
+Usage (from your local repo root):
+    python run_local_dz95_other_backbones.py
+
+Writes results to:
+    antigravity2/2026-12-22/local-dz95-other-backbones/
+Does NOT modify codex/ or antigravity/.
+"""
+import argparse
+import csv
+import json
+import sys
+import time
+from pathlib import Path
+import numpy as np
+
+
+def setup_imports(repo_root: Path, feat_root: Path):
+    rev_src = repo_root / "codex/experiments/selective-image-forensics/2026-12-22/vfm-risk-forensics-revision/src"
+    orig_src = repo_root / "antigravity/experiments/selective-image-forensics/2026-12-21/vfm-risk-forensics/src"
+    for p in reversed((rev_src, orig_src, feat_root / "src")):
+        if p.exists() and str(p) not in sys.path:
+            sys.path.insert(0, str(p))
+
+
+def transform(raw, b, mode, tau=0.0):
+    if mode == "Raw":
+        return raw.copy()
+    if mode == "Half":
+        return raw - 0.5 * b
+    if mode == "DiffCal":
+        return raw - b
+    if mode.startswith("DZ"):
+        return raw - np.maximum(0.0, b - tau)
+    raise ValueError(mode)
+
+
+def detect_available_prefixes(feat_root: Path):
+    fdir = feat_root / "features"
+    found = []
+    for p in sorted(fdir.glob("*_proto_fmt.npz")):
+        pref = p.name.replace("_proto_fmt.npz", "")
+        if pref not in ("pebigg", "pe") and (fdir / f"{pref}_say_directions.npz").exists():
+            found.append(pref)
+    return found
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--repo-root", type=Path, default=Path("."))
+    ap.add_argument("--feat-root", type=Path, default=Path("D:/research/vfm-risk-forensics"))
+    ap.add_argument("--out-dir", type=Path, default=Path("antigravity2/2026-12-22/local-dz95-other-backbones"))
+    args = ap.parse_args()
+
+    out_dir = args.repo_root / args.out_dir
+    out_dir.mkdir(parents=True, exist_ok=True)
+    setup_imports(args.repo_root.resolve(), args.feat_root.resolve())
+
+    import revision_common as rc
+    rc.ROOT = args.feat_root.resolve()
+
+    prefixes = detect_available_prefixes(rc.ROOT)
+    print(f"[Detect] Non-PE backbone prefixes with say_directions + proto_fmt: {prefixes}", flush=True)
+    if not prefixes:
+        print("[Warn] No additional backbone prefixes found with *_say_directions.npz; check features/.", flush=True)
+        return
+
+    sv_bigg = rc.load_source_views("pebigg", with_ids=True)
+    ids = {
+        k: (v["sample_id"][: len(v["clean"]) // 2], v["sample_id"][len(v["clean"]) // 2 :])
+        for k, v in sv_bigg.items()
+    }
+
+    summary_rows = []
+    b_diag_rows = []
+    modes = ["Raw", "Half", "DiffCal", "DZ90", "DZ95", "DZ98"]
+
+    for prefix in prefixes:
+        t0 = time.time()
+        print(f"\n=== Evaluating backbone: {prefix} ===", flush=True)
+        try:
+            bundles = rc.fit_loso_calibrators(
+                prefix, rc.see(prefix), subset_ids_by_src=ids, photo_group_cv=True
+            )
+            sv = rc.load_source_views(prefix, with_ids=True)
+        except Exception as e:
+            print(f"[Skip] {prefix} failed to fit: {e}", flush=True)
+            continue
+
+        mp = bundles[None]
+        fa_clean = np.vstack([v["clean"][np.isin(v["sample_id"], ids[k][0])] for k, v in sv.items()])
+        fa_b = mp["calibrator"].score_all(fa_clean)["offset_b"]
+        b_diag = dict(
+            backbone=prefix,
+            clean_b_mean=float(np.mean(fa_b)),
+            clean_b_median=float(np.median(fa_b)),
+            clean_b_q90=float(np.quantile(fa_b, 0.90)),
+            clean_b_q95=float(np.quantile(fa_b, 0.95)),
+            clean_b_q98=float(np.quantile(fa_b, 0.98)),
+        )
+        b_diag_rows.append(b_diag)
+        print(f"  Fold-A clean b(x): mean={b_diag['clean_b_mean']:.4f}, q95={b_diag['clean_b_q95']:.4f}", flush=True)
+
+        cal_sc = mp["calibrator"].score_all(mp["Z_cal"])
+        cf_sc = {st: mp["calibrator"].score_all(rc.dataset(prefix, st)["z_5crop"]) for st in rc.CF_SUITES}
+
+        std_data = {}
+        for st in rc.SUITES:
+            try:
+                excl = rc.SUITE_EXCLUDE.get(st)
+                mp_st = bundles[excl]
+                forb = set(mp_st["fold_a_photo_ids"]) | set(mp_st["cal_photo_ids"])
+                d = rc.dataset(prefix, st, forb)
+                std_data[st] = (mp_st["calibrator"].score_all(d["z_5crop"]), d["label"])
+            except Exception:
+                continue
+
+        for m in modes:
+            tau = b_diag[f"clean_b_q{m[2:]}"] if m.startswith("DZ") else 0.0
+            s_cal = transform(cal_sc["raw"], cal_sc["offset_b"], m, tau)
+            thr = rc.threshold(s_cal, mp["cal_src_tags"], "Grp", alpha=0.05)
+
+            cf_fprs = {st: float(np.mean(transform(sc["raw"], sc["offset_b"], m, tau) > thr)) for st, sc in cf_sc.items()}
+            ltprs = []
+            wfc_tpr = None
+            for st, (sc, y) in std_data.items():
+                s = transform(sc["raw"], sc["offset_b"], m, tau)
+                lt = rc.pauc(y, s)
+                if lt is not None:
+                    ltprs.append(lt)
+                if st == "wildfake_chain":
+                    wfc_tpr = float(np.mean(s[y == 1] > thr))
+
+            row = dict(
+                backbone=prefix, mode=m, tau=tau,
+                mean_ltpr=float(np.mean(ltprs)) if ltprs else None,
+                cf_max_fpr=max(cf_fprs.values()),
+                webp50_fpr=cf_fprs["cf_webp50"],
+                wf_chain_tpr=wfc_tpr,
+                n_suites=len(ltprs),
+            )
+            summary_rows.append(row)
+            print(f"  {prefix:10s} | {m:7s} | lTPR={row['mean_ltpr']*100:5.2f}% | "
+                  f"CF-Max={row['cf_max_fpr']*100:5.2f}% | WebP50={row['webp50_fpr']*100:5.2f}%", flush=True)
+        print(f"  Finished {prefix} in {time.time() - t0:.1f}s", flush=True)
+
+    out_json = out_dir / "other_backbones_dz95_summary.json"
+    out_json.write_text(json.dumps({
+        "folda_clean_b_diagnostics": b_diag_rows,
+        "other_backbones_dz_summary": summary_rows,
+    }, indent=2), encoding="utf-8")
+    if summary_rows:
+        with (out_dir / "other_backbones_dz95_summary.csv").open("w", newline="", encoding="utf-8-sig") as f:
+            w = csv.DictWriter(f, fieldnames=list(summary_rows[0].keys()))
+            w.writeheader()
+            w.writerows(summary_rows)
+    print(f"\n[DONE] Saved to {out_dir}", flush=True)
+
+
+if __name__ == "__main__":
+    main()
