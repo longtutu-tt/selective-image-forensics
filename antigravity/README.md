@@ -1,0 +1,11 @@
+# Antigravity 图像鉴伪研究
+
+本目录保存用户确认归属 Antigravity 的 2026 年 12 月 21 日工作。迁移时 109 个已跟踪文件内容全部保持不变。
+
+- [VFM 差分校准与级联实验](experiments/selective-image-forensics/2026-12-21/vfm-risk-forensics/)
+- [理论与方法](experiments/selective-image-forensics/2026-12-21/vfm-risk-forensics/docs/theory_and_method.md)
+- [主文 LaTeX](experiments/selective-image-forensics/2026-12-21/vfm-risk-forensics/paper/main.tex)
+- [跨智能体规则](../AGENTS.md)
+- [Codex 独立复核与修订](../codex/experiments/selective-image-forensics/2026-12-22/vfm-risk-forensics-revision/)
+
+后续只在本目录修改。使用其他智能体的材料时，复制到本目录并记录来源。原稿主张、历史结果与后续复核的口径分别保留，目录归属不代表对科学结论的认可或否定。

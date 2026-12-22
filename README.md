@@ -1,49 +1,23 @@
-# 图像鉴伪的选择性复核
+# 图像鉴伪研究的智能体隔离仓库
 
-一张图的真假分数接近阈值时，怎样用有限的计算预算，让复核改对的次数多于改错的次数？
+同一课题按智能体分别维护。每个智能体只修改自己的目录，可以读取其他目录，也可以复制材料到自己的目录后修改。复制来源和后续改动记录在接收方目录中。
 
-[第十二轮：口径修复、公平对照与实测延迟](experiments/selective-image-forensics/2026-12-22/vfm-risk-forensics-revision/) · [第十一轮：2026 VFM 零假图差分校准与预算级联（含 CVPR 论文源码）](experiments/selective-image-forensics/2026-12-21/vfm-risk-forensics/) · [第十轮完整报告](experiments/selective-image-forensics/2026-12-19/counterfactual-subspace-and-value/) · [研究思路与纠偏](docs/research-log.md) · [全部插件](plugins/) · [迁移与核验](docs/migration.md) · [交互预算图](visualizations/review-budget.html)
-
-本仓保存 2026 年 12 月 18 日至 19 日的研究记录。项目从“无法确定”这一输出出发，逐步发展为两项可分开检验的工作。**A** 使用真图建立局部统计参照，复核时不增加神经网络调用。**B** 使用小型带标签的校准集，在固定调用预算下挑选另一台冻结鉴伪器。两线的监督信息、成本与结论分别报告。整套系统仍使用已有的首轮鉴伪器。
-
-## 最新结果
-
-第十二轮修复分位数与 PPV 口径，补齐 Raw、固定半强度与 DiffCal 的相同数据对照。旧微信全部校准子集的精确平均在同为 4.88% 误报时，检出率为 48.93%、50.14% 与 48.86%。DiffCal 对特定传播误报有收益，域外排序与调用预算仍需独立验证。本轮保存真实端到端延迟、决策与交互记录，原目录 730 个文件未变。独立微信新批次尚未采集，协议已冻结。
-
-第十轮在 290 个匹配新场景上检验处理响应投影和复核收益预测。正常再压变化能量仅剩 22.69%，但同场景重建与真图的差异也只剩 23.20% 至 24.46%。按局部收益选 10% 请求固定搭档，假图检出率从 22.33% 升至 25.92%，平均真图误报率从 3.88% 到 3.97%。与近阈值选图相比，检出率差的区间跨零，低假图比例和跨库结果未显示稳定优势。
-
-![第十轮的变化能量与等误报复核](experiments/selective-image-forensics/2026-12-19/counterfactual-subspace-and-value/chart.png)
-
-## 按问题阅读
-
-| 轮次 | 原始报告、代码和逐图数据 | 最重要的检验 |
+| 工作目录 | 归属与内容 | 入口 |
 |---|---|---|
-| 起点 | [拒判与局部重建](experiments/selective-image-forensics/2026-12-18/README.md) · [4,000 图回放](experiments/selective-image-forensics/2026-12-18/replay.csv) | 什么时候需要再看一遍 |
-| 1 | [局部重建与少样本融合](experiments/selective-image-forensics/2026-12-18/patch-review/) | 可靠度加权、挖空区域与随机遮挡 |
-| 2 | [特征消融与新来源](experiments/selective-image-forensics/2026-12-18/feature-transfer/) | 固定判假数量的相对排序、稀疏取块 |
-| 3 | [传播处理与跨鉴伪器](experiments/selective-image-forensics/2026-12-18/processing-transfer/) | 同样的额外调用预算给谁 |
-| 4 | [处理估计与反演](experiments/selective-image-forensics/2026-12-18/condition-inversion/) | 像素恢复能否转化为鉴伪收益 |
-| 5 | [收益归因](experiments/selective-image-forensics/2026-12-19/review-and-residual/) · [残差旁路](experiments/selective-image-forensics/2026-12-19/review-and-residual/residual-report.md) | 正收益有多少依赖第二模型 |
-| 6 | [单模型残差](experiments/selective-image-forensics/2026-12-19/residual-and-peer-selection/residual.md) · [公开校准选配](experiments/selective-image-forensics/2026-12-19/residual-and-peer-selection/peer-report.md) | 单图残差和静态搭档的独立贡献 |
-| 7 | [条件取证](experiments/selective-image-forensics/2026-12-19/conditional-residual-dynamic-peers/A-report.md) · [动态搭档](experiments/selective-image-forensics/2026-12-19/conditional-residual-dynamic-peers/B-report.md) | 低预测误差与纹理混淆，换搭档的有效性 |
-| 8 | [同场景重建与编辑、分歧选配](experiments/selective-image-forensics/2026-12-19/paired-evidence-and-disagreement/) · [原分析约定](experiments/selective-image-forensics/2026-12-19/paired-evidence-and-disagreement/PROTOCOL.md) | 排除场景差异后还有没有纠错信号 |
-| 9 | [误报约束、无编辑控制与跨库检验](experiments/selective-image-forensics/2026-12-19/false-alarm-controlled-review/) · [方法](experiments/selective-image-forensics/2026-12-19/false-alarm-controlled-review/METHODS.md) | 实际误报相同，第二模型还能多检出多少 |
-| 10 | [反事实响应投影、有限预算的收益预测](experiments/selective-image-forensics/2026-12-19/counterfactual-subspace-and-value/) · [方法](experiments/selective-image-forensics/2026-12-19/counterfactual-subspace-and-value/METHODS.md) | 去除处理响应保留了什么，10% 预算能获得多少全查收益 |
-| 11 | [2026 VFM 零假图差分校准、保形风险控制与快慢级联](experiments/selective-image-forensics/2026-12-21/vfm-risk-forensics/) · [理论推导](experiments/selective-image-forensics/2026-12-21/vfm-risk-forensics/docs/theory_and_method.md) · [CVPR LaTeX 手稿](experiments/selective-image-forensics/2026-12-21/vfm-risk-forensics/paper/main.tex) | 冻结 2026 基础模型在严格 5% 误报约束下的跨传播链校准、无混杂 MLLM 评测与零假图快慢级联 |
-| 12 | [统计修复、公平对照与实测级联](experiments/selective-image-forensics/2026-12-22/vfm-risk-forensics-revision/) · [逐项决策与交互](experiments/selective-image-forensics/2026-12-22/vfm-risk-forensics-revision/docs/决策与交互记录.md) | 一致配置 PPV、照片级外层验证、旧微信配对校准、Raw 级联与实测延迟，独立新批次协议冻结 |
+| `codex/` | 用户确认的 2026 年 12 月 19 日及以前工作，以及 Codex 在 12 月 22 日完成的处理、复核和实验 | [Codex 索引](codex/README.md) |
+| `antigravity/` | 用户确认的 2026 年 12 月 21 日工作，含 VFM、DiffCal、论文和相关实验 | [Antigravity 索引](antigravity/README.md) |
 
-## 复算与引用
+## 工作规则
 
-从根目录运行 `python docs/check_history.py` 可核对迁入的 916 个文件。第十轮离线验证不需要下载神经网络或原图，使用 Python 3.13 和 [依赖清单](experiments/selective-image-forensics/2026-12-19/counterfactual-subspace-and-value/requirements.txt)。
+- 修改、新增、删除、重命名和实验输出均须留在当前智能体自己的目录内。
+- 其他智能体的目录只读。需要修改其中信息时，先复制到自己的目录，再注明来源、源提交和文件哈希。
+- 根目录保存公共导航、Git 配置和 [AGENTS.md](AGENTS.md)。常规科研进展更新各自索引。
+- 本次用户授权的整理只调整存放位置，迁移前 1552 个已跟踪文件的内容全部保留。
 
-```sh
-cd experiments/selective-image-forensics/2026-12-19/counterfactual-subspace-and-value
-python -m pip install -r requirements.txt
-python code/verify10.py .
-```
+[迁移说明、用户更正与决策](codex/docs/repository-isolation-2026-12-22/README.md) · [逐文件迁移清单](codex/docs/repository-isolation-2026-12-22/migration_manifest.json) · [内容校验](codex/docs/repository-isolation-2026-12-22/migration_validation.json)
 
-各轮评测对象和分母不同，不能直接把跨轮数字当作纵向排名。优先查看每轮的测试集、是否事后选择、误报与漏检。原图、受限模型权重和第三方论文全文未再分发。论文笔记与实验结果分开存放。
+暂存范围可用 `python codex/tools/check_agent_scope.py --agent codex` 检查。Antigravity 将参数改为 `antigravity`。检查器会拒绝包含其他目录或公共根文件的变更，重命名的源路径和目标路径都纳入检查。
 
-* [CINEMAE 与遮挡复核](papers/cinemae/notes.md)
-* [ReSIDe 与首轮拒判](papers/reside/notes.md)
-* [SaySee 与处理变化](papers/saysee/2026-12-18.md)
+本次工作的本机克隆在迁移提交完成后启用提交钩子，声明的工作目录为 codex。其他克隆可按 AGENTS.md 安装。
+
+目录规则与检查器提供协作约束。当前没有配置按智能体区分的操作系统账户或 GitHub 服务端写权限，不能将其视为权限沙箱。

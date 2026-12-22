@@ -1,0 +1,15 @@
+{
+  "source_commit": "523b1089a8ef77ea3bba0a5106bd4e73dd4b78be",
+  "tracked_files_before": 1552,
+  "mapped_files": 1552,
+  "unchanged_content": 1552,
+  "changed_or_missing": [],
+  "ownership": {
+    "shared": 2,
+    "codex": 1441,
+    "antigravity": 109
+  },
+  "bytes_verified": 386356758,
+  "original_local_data_directory": "D:/research/vfm-risk-forensics",
+  "original_local_data_moved": false
+}

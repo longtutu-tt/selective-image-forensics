@@ -1,0 +1,7 @@
+# Local-only experiment assets and dependencies stay inside the Codex directory.
+private/
+deps/
+.cache/
+*.pkl
+*.npz
+*.partial

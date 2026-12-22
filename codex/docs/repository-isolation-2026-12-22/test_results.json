@@ -1,0 +1,44 @@
+{
+  "runs": [
+    {
+      "command": [
+        "python",
+        "codex/tools/verify_agent_migration.py"
+      ],
+      "exit_code": 0,
+      "stdout": "{\n  \"files\": 1552,\n  \"unchanged\": 1552,\n  \"failures\": []\n}\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "python",
+        "codex/docs/check_history.py"
+      ],
+      "exit_code": 0,
+      "stdout": "916 historical files match\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "python",
+        "codex/tests/test_agent_scope.py"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "........\n----------------------------------------------------------------------\nRan 8 tests in 2.143s\n\nOK\n"
+    },
+    {
+      "command": [
+        "python",
+        "codex/experiments/selective-image-forensics/2026-12-22/vfm-risk-forensics-revision/tests/test_metrics.py"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ".......\n----------------------------------------------------------------------\nRan 7 tests in 0.046s\n\nOK\n"
+    }
+  ],
+  "new_python_ast_valid": true,
+  "navigation_links_valid": true,
+  "automation_during_migration": "PAUSED",
+  "pre_commit_hook_to_enable_after_migration": true
+}
