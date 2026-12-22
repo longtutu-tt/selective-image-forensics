@@ -1,0 +1,408 @@
+#!/usr/bin/env python3
+"""
+Experiment 3 & 4 (Cloud Real-Data Verification on scalar_scores_for_cloud.npz):
+1. Heterogeneous One-Sided Upper-Tail Triage Cascade (PE-L -> PE-bigG):
+   - Tests whether matching each backbone to its measured offset-leakage regime
+     (PE-L: linear DiffCal; PE-bigG: DZ95) + replacing symmetric margin routing
+     with one-sided upper-tail triage (Stage-1 clears bottom 1-B as Real,
+     escalates top B to Stage-2; Stage-1 NEVER unilaterally convicts Fake)
+     simultaneously solves:
+       (a) WebP50 call-rate explosion (60.8% -> ~20%),
+       (b) Stage-1 false-positive leakage (CF-Max <= Stage-2 CF-Max),
+       (c) 11-suite TPR / Local-TPR & consistent WebP50 PPV(5%).
+2. Budget sweep across B in {10%, 15%, 20%, 25%, 30%, 40%, 100%}.
+3. 50-split calibration+routing stability of the heterogeneous triage cascade.
+4. Quantitative diagnosis of LAION-5B tau_q inflation & robust floor check.
+"""
+import json
+from pathlib import Path
+import numpy as np
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+
+NPZ_PATH = Path("/working_dir/c_2b19cc84c80ff148/user_uploaded_files/ttl=63d/user_uploaded/scalar_scores_for_cloud.npz")
+OUT = Path("/working_dir/c_2b19cc84c80ff148/artifacts/file_generation/ttl=63d/output")
+
+STD_SUITES = [
+    "wildfake_clean", "wildfake_chain", "ai_vs_real", "openfake_core",
+    "openfake_reddit", "mllmgenset_clean", "mllmgenset_chain",
+    "openfake_reddit_cap1024", "mllml_clean", "mllml_matched768", "mllml_chain",
+]
+CF_SUITES = ["cf_orig", "cf_rescale_bicubic", "cf_triple_repost", "cf_webp50"]
+MS_PEL = 111.3
+MS_BIGG = 996.5
+
+
+def transform(raw, b, mode, tau=0.0):
+    if mode == "Raw":
+        return raw.copy()
+    if mode == "Half":
+        return raw - 0.5 * b
+    if mode == "DiffCal":
+        return raw - b
+    if mode.startswith("DZ"):
+        return raw - np.maximum(0.0, b - tau)
+    raise ValueError(mode)
+
+
+def split_conformal_thr(scores, alpha=0.05):
+    n = len(scores)
+    k = int(np.ceil((n + 1) * (1.0 - alpha)))
+    k = min(max(k, 1), n)
+    return float(np.sort(scores)[k - 1])
+
+
+def group_conformal_thr(scores, groups, alpha=0.05):
+    return float(max(
+        split_conformal_thr(scores[groups == g], alpha=alpha)
+        for g in np.unique(groups) if np.any(groups == g)
+    ))
+
+
+def eval_cascade(d, s1_mode, routing_type, s2_mode, budget=0.20, pool="none", alpha=0.05):
+    """
+    routing_type:
+      - 'margin': symmetric margin around Fold-A Stage-1 threshold t1_fa (matches Round 12)
+      - 'triage': one-sided upper-tail triage: escalate if s1 >= quantile(FoldA_s1, 1 - budget);
+                  otherwise predict Real (stage-1 never convicts Fake).
+    """
+    # Fold-A for tau_q and routing thresholds
+    fa1_raw = d[f"pe_{pool}_folda_raw"].astype(np.float64)
+    fa1_b = d[f"pe_{pool}_folda_b"].astype(np.float64)
+    fa2_raw = d[f"pebigg_{pool}_folda_raw"].astype(np.float64)
+    fa2_b = d[f"pebigg_{pool}_folda_b"].astype(np.float64)
+
+    tau1 = float(np.quantile(fa1_b, int(s1_mode[2:]) / 100.0)) if s1_mode.startswith("DZ") else 0.0
+    tau2 = float(np.quantile(fa2_b, int(s2_mode[2:]) / 100.0)) if s2_mode.startswith("DZ") else 0.0
+
+    fa1_s = transform(fa1_raw, fa1_b, s1_mode, tau1)
+
+    # Fold-B for exact group-conditional split conformal thresholds
+    cal1_raw = d[f"pe_{pool}_cal_raw"].astype(np.float64)
+    cal1_b = d[f"pe_{pool}_cal_b"].astype(np.float64)
+    cal1_grp = d[f"pe_{pool}_cal_grp"]
+    cal1_s = transform(cal1_raw, cal1_b, s1_mode, tau1)
+    t1_cal = group_conformal_thr(cal1_s, cal1_grp, alpha=alpha)
+
+    cal2_raw = d[f"pebigg_{pool}_cal_raw"].astype(np.float64)
+    cal2_b = d[f"pebigg_{pool}_cal_b"].astype(np.float64)
+    cal2_grp = d[f"pebigg_{pool}_cal_grp"]
+    cal2_s = transform(cal2_raw, cal2_b, s2_mode, tau2)
+    t2_cal = group_conformal_thr(cal2_s, cal2_grp, alpha=alpha)
+
+    if routing_type == "margin":
+        # Fold-A margin width chosen so `budget` fraction of Fold-A real falls inside |s1 - t1_fa| <= m
+        t1_fa = split_conformal_thr(fa1_s, alpha=alpha)
+        m_width = float(np.quantile(np.abs(fa1_s - t1_fa), budget))
+        def route_and_predict(s1, s2):
+            esc = np.abs(s1 - t1_fa) <= m_width
+            pred = np.where(esc, s2 > t2_cal, s1 > t1_cal)
+            # Continuous score for local TPR diagnostic: escalated uses (s2 - t2_cal), non-escalated uses (s1 - t1_cal)
+            cont = np.where(esc, s2 - t2_cal, s1 - t1_cal)
+            return esc, pred, cont
+    elif routing_type == "triage":
+        # One-sided upper-tail triage: escalate top `budget` of Fold-A real; bottom (1-budget) cleared as Real!
+        # Also calibrate Stage-2 conformal threshold on ALL Fold-B real using cascaded score:
+        #   if escalated: s2; else: -inf (never fires false alarm!)
+        gate_thr = float(np.quantile(fa1_s, 1.0 - budget))
+        # Exact group-conditional conformal threshold for the full triage cascade!
+        cal_esc = cal1_s >= gate_thr
+        # For non-escalated real samples, effective score is -1e9 (cannot exceed threshold)
+        # Note: computing t2 on cal2_s directly is a valid conservative upper bound (since cascade_s <= cal2_s);
+        # we ALSO compute exact cascade conformal threshold t2_exact on cascaded Fold-B scores!
+        cal_casc_s = np.where(cal_esc, cal2_s, -1e9)
+        t2_exact = group_conformal_thr(cal_casc_s, cal2_grp, alpha=alpha)
+        def route_and_predict(s1, s2, use_exact=False):
+            esc = s1 >= gate_thr
+            t_use = t2_exact if use_exact else t2_cal
+            pred = esc & (s2 > t_use)
+            # Continuous ranking score: escalated samples ranked by (s2 - t_use), cleared samples shifted strictly below
+            shift = float(np.min(s2 - t_use)) - 1.0 if np.any(esc) else -10.0
+            cont = np.where(esc, s2 - t_use, shift + (s1 - gate_thr))
+            return esc, pred, cont
+    else:
+        raise ValueError(routing_type)
+
+    # Evaluate standard suites
+    fprs, tprs, calls_real, calls_pi5 = [], [], [], []
+    wf_chain_tpr = None
+    for st in STD_SUITES:
+        s1 = transform(d[f"pe_{st}_raw"].astype(np.float64), d[f"pe_{st}_b"].astype(np.float64), s1_mode, tau1)
+        s2 = transform(d[f"pebigg_{st}_raw"].astype(np.float64), d[f"pebigg_{st}_b"].astype(np.float64), s2_mode, tau2)
+        y = d[f"pebigg_{st}_y"]
+        esc, pred, _ = route_and_predict(s1, s2)
+        fpr = float(np.mean(pred[y == 0]))
+        tpr = float(np.mean(pred[y == 1]))
+        cr = float(np.mean(esc[y == 0]))
+        cf = float(np.mean(esc[y == 1]))
+        fprs.append(fpr)
+        tprs.append(tpr)
+        calls_real.append(cr)
+        calls_pi5.append(0.95 * cr + 0.05 * cf)
+        if st == "wildfake_chain":
+            wf_chain_tpr = tpr
+
+    # Evaluate counterfactual suites
+    cf_fprs, cf_calls = {}, {}
+    for st in CF_SUITES:
+        s1 = transform(d[f"pe_{st}_raw"].astype(np.float64), d[f"pe_{st}_b"].astype(np.float64), s1_mode, tau1)
+        s2 = transform(d[f"pebigg_{st}_raw"].astype(np.float64), d[f"pebigg_{st}_b"].astype(np.float64), s2_mode, tau2)
+        esc, pred, _ = route_and_predict(s1, s2)
+        cf_fprs[st] = float(np.mean(pred))
+        cf_calls[st] = float(np.mean(esc))
+
+    cf_max = max(cf_fprs.values())
+    webp50_fpr = cf_fprs["cf_webp50"]
+    webp50_call = cf_calls["cf_webp50"]
+    mean_call_pi5 = float(np.mean(calls_pi5))
+    est_ms = MS_PEL + mean_call_pi5 * MS_BIGG
+    speedup = MS_BIGG / est_ms
+    denom = 0.05 * wf_chain_tpr + 0.95 * webp50_fpr
+    ppv5_consistent = (0.05 * wf_chain_tpr / denom) if denom > 0 else 0.0
+
+    return {
+        "name": f"{s1_mode}-{routing_type}{int(budget*100)} -> {s2_mode}",
+        "s1_mode": s1_mode,
+        "routing_type": routing_type,
+        "s2_mode": s2_mode,
+        "budget": budget,
+        "mean_fpr_11": float(np.mean(fprs)),
+        "max_fpr_11": float(np.max(fprs)),
+        "mean_tpr_11": float(np.mean(tprs)),
+        "wf_chain_tpr": wf_chain_tpr,
+        "cf_max_fpr": cf_max,
+        "webp50_fpr": webp50_fpr,
+        "webp50_call": webp50_call,
+        "mean_call_pi5": mean_call_pi5,
+        "ppv5_consistent": ppv5_consistent,
+        "est_ms_rtx5060": est_ms,
+        "est_speedup": speedup,
+    }
+
+
+def run_50split_triage_stability(d, budget=0.20, pool="none", n_splits=50, alpha=0.05, seed=20261222):
+    rng = np.random.default_rng(seed)
+    fa1_raw, fa1_b = d[f"pe_{pool}_folda_raw"].astype(np.float64), d[f"pe_{pool}_folda_b"].astype(np.float64)
+    fa2_raw, fa2_b = d[f"pebigg_{pool}_folda_raw"].astype(np.float64), d[f"pebigg_{pool}_folda_b"].astype(np.float64)
+    cal1_raw, cal1_b, cal1_grp = d[f"pe_{pool}_cal_raw"].astype(np.float64), d[f"pe_{pool}_cal_b"].astype(np.float64), d[f"pe_{pool}_cal_grp"]
+    cal2_raw, cal2_b, cal2_grp = d[f"pebigg_{pool}_cal_raw"].astype(np.float64), d[f"pebigg_{pool}_cal_b"].astype(np.float64), d[f"pebigg_{pool}_cal_grp"]
+
+    n_fa = len(fa1_b)
+    grp_indices = {g: np.where(cal2_grp == g)[0] for g in np.unique(cal2_grp)}
+
+    cf1 = {st: (d[f"pe_{st}_raw"].astype(np.float64), d[f"pe_{st}_b"].astype(np.float64)) for st in CF_SUITES}
+    cf2 = {st: (d[f"pebigg_{st}_raw"].astype(np.float64), d[f"pebigg_{st}_b"].astype(np.float64)) for st in CF_SUITES}
+    wfc1 = (d["pe_wildfake_chain_raw"].astype(np.float64), d["pe_wildfake_chain_b"].astype(np.float64))
+    wfc2 = (d["pebigg_wildfake_chain_raw"].astype(np.float64), d["pebigg_wildfake_chain_b"].astype(np.float64), d["pebigg_wildfake_chain_y"])
+
+    configs = [
+        ("DiffCal-margin20 -> DiffCal", "DiffCal", "margin", "DiffCal"),
+        ("DZ95-margin20 -> DZ95", "DZ95", "margin", "DZ95"),
+        ("DiffCal-triage20 -> DZ95", "DiffCal", "triage", "DZ95"),
+        ("DiffCal-triage20 -> DiffCal", "DiffCal", "triage", "DiffCal"),
+    ]
+    res = {c[0]: {"cf_max": [], "webp50_call": [], "wfc_tpr": [], "ppv5": []} for c in configs}
+
+    for _ in range(n_splits):
+        fa_idx = rng.choice(n_fa, size=int(0.75 * n_fa), replace=False)
+        cal_idx = np.concatenate([rng.choice(idxs, size=max(10, int(0.75 * len(idxs))), replace=False) for idxs in grp_indices.values()])
+
+        for name, s1m, rtype, s2m in configs:
+            tau1 = float(np.quantile(fa1_b[fa_idx], 0.95)) if s1m == "DZ95" else 0.0
+            tau2 = float(np.quantile(fa2_b[fa_idx], 0.95)) if s2m == "DZ95" else 0.0
+            s1_fa = transform(fa1_raw[fa_idx], fa1_b[fa_idx], s1m, tau1)
+            s1_cal = transform(cal1_raw[cal_idx], cal1_b[cal_idx], s1m, tau1)
+            s2_cal = transform(cal2_raw[cal_idx], cal2_b[cal_idx], s2m, tau2)
+            t1_cal = group_conformal_thr(s1_cal, cal1_grp[cal_idx], alpha=alpha)
+            t2_cal = group_conformal_thr(s2_cal, cal2_grp[cal_idx], alpha=alpha)
+
+            if rtype == "margin":
+                t1_fa = split_conformal_thr(s1_fa, alpha=alpha)
+                mw = float(np.quantile(np.abs(s1_fa - t1_fa), budget))
+                def run_pair(s1, s2):
+                    esc = np.abs(s1 - t1_fa) <= mw
+                    pred = np.where(esc, s2 > t2_cal, s1 > t1_cal)
+                    return esc, pred
+            else:
+                gate = float(np.quantile(s1_fa, 1.0 - budget))
+                def run_pair(s1, s2):
+                    esc = s1 >= gate
+                    pred = esc & (s2 > t2_cal)
+                    return esc, pred
+
+            cf_vals = []
+            w50_call = None
+            w50_fpr = None
+            for st in CF_SUITES:
+                s1 = transform(cf1[st][0], cf1[st][1], s1m, tau1)
+                s2 = transform(cf2[st][0], cf2[st][1], s2m, tau2)
+                esc, pred = run_pair(s1, s2)
+                f = float(np.mean(pred))
+                cf_vals.append(f)
+                if st == "cf_webp50":
+                    w50_call = float(np.mean(esc))
+                    w50_fpr = f
+            s1_w = transform(wfc1[0], wfc1[1], s1m, tau1)
+            s2_w = transform(wfc2[0], wfc2[1], s2m, tau2)
+            _, pred_w = run_pair(s1_w, s2_w)
+            w_tpr = float(np.mean(pred_w[wfc2[2] == 1]))
+            denom = 0.05 * w_tpr + 0.95 * w50_fpr
+            ppv5 = (0.05 * w_tpr / denom) if denom > 0 else 0.0
+
+            res[name]["cf_max"].append(max(cf_vals))
+            res[name]["webp50_call"].append(w50_call)
+            res[name]["wfc_tpr"].append(w_tpr)
+            res[name]["ppv5"].append(ppv5)
+
+    out = []
+    for name, _, _, _ in configs:
+        arr = np.array(res[name]["cf_max"])
+        out.append({
+            "config": name,
+            "gt5_count": int(np.sum(arr > 0.05)),
+            "cf_max_mean": float(np.mean(arr)),
+            "cf_max_p95": float(np.quantile(arr, 0.95)),
+            "webp50_call_mean": float(np.mean(res[name]["webp50_call"])),
+            "wfc_tpr_mean": float(np.mean(res[name]["wfc_tpr"])),
+            "ppv5_mean": float(np.mean(res[name]["ppv5"])),
+        })
+    return out
+
+
+def diagnose_pool_b_distributions(d):
+    rows = []
+    for bb in ["pebigg", "pe"]:
+        for pool in ["none", "aivr20k_real", "laion5b"]:
+            b = d[f"{bb}_{pool}_folda_b"].astype(np.float64)
+            med = float(np.median(b))
+            mad = float(np.median(np.abs(b - med)))
+            rows.append({
+                "backbone": bb,
+                "pool": pool,
+                "mean_b": float(np.mean(b)),
+                "median_b": med,
+                "mad_b": mad,
+                "q75_b": float(np.quantile(b, 0.75)),
+                "q95_b": float(np.quantile(b, 0.95)),
+                "q95_over_median": float(np.quantile(b, 0.95) / max(abs(med), 1e-6)),
+            })
+    return rows
+
+
+def main():
+    d = np.load(NPZ_PATH, allow_pickle=True)
+
+    # 1. Head-to-head at B = 20%
+    print("=== HEAD-TO-HEAD CASCADE AT 20% NOMINAL BUDGET (PE-L -> PE-bigG) ===")
+    b20_rows = [
+        eval_cascade(d, "Raw", "margin", "Raw", 0.20),
+        eval_cascade(d, "Raw", "margin", "DZ95", 0.20),
+        eval_cascade(d, "DiffCal", "margin", "DiffCal", 0.20),
+        eval_cascade(d, "DZ95", "margin", "DZ95", 0.20),
+        eval_cascade(d, "Raw", "triage", "DZ95", 0.20),
+        eval_cascade(d, "DiffCal", "triage", "DiffCal", 0.20),
+        eval_cascade(d, "DiffCal", "triage", "DZ95", 0.20),
+        eval_cascade(d, "DZ95", "triage", "DZ95", 0.20),
+    ]
+    for r in b20_rows:
+        print(f"{r['name']:28s} | CF-Max={r['cf_max_fpr']*100:5.2f}% | FPR11={r['mean_fpr_11']*100:4.2f}% | "
+              f"TPR11={r['mean_tpr_11']*100:5.2f}% | WFC={r['wf_chain_tpr']*100:5.2f}% | "
+              f"PPV5={r['ppv5_consistent']*100:5.2f}% | W50_call={r['webp50_call']*100:5.1f}% | "
+              f"call5={r['mean_call_pi5']*100:4.1f}% ({r['est_speedup']:.2f}x)")
+
+    # 2. Budget Sweep B in {0.10, 0.15, 0.20, 0.25, 0.30, 0.40, 0.60, 1.00}
+    budgets = [0.10, 0.15, 0.20, 0.25, 0.30, 0.40, 0.60, 1.00]
+    sweep = {}
+    for label, s1m, rtype, s2m in [
+        ("DiffCal-margin -> DiffCal", "DiffCal", "margin", "DiffCal"),
+        ("DZ95-margin -> DZ95", "DZ95", "margin", "DZ95"),
+        ("DiffCal-triage -> DZ95", "DiffCal", "triage", "DZ95"),
+        ("Raw-triage -> DZ95", "Raw", "triage", "DZ95"),
+    ]:
+        sweep[label] = [eval_cascade(d, s1m, rtype, s2m, b) for b in budgets]
+
+    # 3. 50-split cascade stability
+    print("\n=== 50-SPLIT CASCADE STABILITY (20% NOMINAL BUDGET) ===")
+    stab_rows = run_50split_triage_stability(d, budget=0.20)
+    for r in stab_rows:
+        print(f"{r['config']:28s} | >5%={r['gt5_count']:2d}/50 | CF-Max={r['cf_max_mean']*100:4.2f}% "
+              f"(p95={r['cf_max_p95']*100:4.2f}%) | W50_call={r['webp50_call_mean']*100:4.1f}% | "
+              f"WFC={r['wfc_tpr_mean']*100:5.2f}% | PPV5={r['ppv5_mean']*100:5.2f}%")
+
+    # 4. Pool b(x) diagnostics
+    print("\n=== FOLD-A OFFSET b(x) DISTRIBUTION ACROSS CALIBRATION POOLS ===")
+    pool_diag = diagnose_pool_b_distributions(d)
+    for r in pool_diag:
+        print(f"{r['backbone']:6s} | {r['pool']:11s} | mean={r['mean_b']:.4f} | med={r['median_b']:.4f} | "
+              f"MAD={r['mad_b']:.4f} | q95={r['q95_b']:.4f}")
+
+    # Save JSON
+    out_json = OUT / "asymmetric_triage_cascade_results.json"
+    out_json.write_text(json.dumps({
+        "head_to_head_b20": b20_rows,
+        "budget_sweep": sweep,
+        "stability_50split_b20": stab_rows,
+        "folda_pool_b_diagnostics": pool_diag,
+    }, indent=2))
+
+    # Plot 2-panel publication figure
+    plt.rcParams.update({"font.size": 9.5, "axes.spines.top": False, "axes.spines.right": False})
+    fig, axes = plt.subplots(1, 2, figsize=(13.4, 5.0))
+
+    # Panel A: Budget Curve (Est Latency vs Consistent WebP50 PPV(5%) & CF-Max)
+    ax = axes[0]
+    styles = {
+        "DiffCal-triage -> DZ95": ("#1b9e77", "o-", 2.4, "Hetero Triage: PE-L DiffCal → bigG DZ95 (Ours)"),
+        "DiffCal-margin -> DiffCal": ("#c0392b", "s--", 1.8, "Baseline Margin: DiffCal → DiffCal"),
+        "DZ95-margin -> DZ95": ("#8e44ad", "^--", 1.8, "Symmetric Margin: DZ95 → DZ95"),
+        "Raw-triage -> DZ95": ("#2b5c8f", "D:", 1.8, "Raw Triage: PE-L Raw → bigG DZ95"),
+    }
+    for label, (col, fmt, lw, leg) in styles.items():
+        pts = sweep[label]
+        xs = [p["est_ms_rtx5060"] for p in pts]
+        ys = [p["ppv5_consistent"] * 100 for p in pts]
+        ax.plot(xs, ys, fmt, color=col, lw=lw, markersize=6, label=leg)
+        # Annotate B=20% point
+        p20 = [p for p in pts if abs(p["budget"] - 0.20) < 1e-6][0]
+        if label == "DiffCal-triage -> DZ95":
+            ax.annotate(f"B=20%\n({p20['est_speedup']:.2f}×, PPV={p20['ppv5_consistent']*100:.1f}%)",
+                        (p20["est_ms_rtx5060"], p20["ppv5_consistent"]*100),
+                        xytext=(12, -26), textcoords="offset points", fontsize=8.0, color=col, fontweight="bold",
+                        arrowprops=dict(arrowstyle="->", color=col, lw=1.0))
+    ax.set_xlabel("Estimated Mean Latency on RTX 5060 (ms/image, π=5%)")
+    ax.set_ylabel("Consistent WebP-50 PPV @ π=5% (%)")
+    ax.set_title("A. Cascade Budget Frontier (B = 10% to 100%)")
+    ax.legend(frameon=False, fontsize=8.2, loc="lower right")
+    ax.grid(alpha=0.25)
+
+    # Panel B: 50-Split Cascade Stability (CF-Max > 5% & WebP50 Call Rate)
+    ax = axes[1]
+    names_short = ["DiffCal-m20\n→ DiffCal", "DZ95-m20\n→ DZ95", "DiffCal-tri20\n→ DiffCal", "DiffCal-tri20\n→ DZ95"]
+    order = ["DiffCal-margin20 -> DiffCal", "DZ95-margin20 -> DZ95", "DiffCal-triage20 -> DiffCal", "DiffCal-triage20 -> DZ95"]
+    ordered_stab = [next(r for r in stab_rows if r["config"] == k) for k in order]
+    x = np.arange(len(order))
+    gt5 = [r["gt5_count"] for r in ordered_stab]
+    cols = ["#c0392b", "#8e44ad", "#e68a00", "#1b9e77"]
+    bars = ax.bar(x, gt5, width=0.52, color=cols, alpha=0.88)
+    for bar, r in zip(bars, ordered_stab):
+        h = bar.get_height()
+        ax.text(bar.get_x() + bar.get_width()/2, h + 1.0,
+                f"{int(h)}/50\n(CF={r['cf_max_mean']*100:.2f}%\nW50c={r['webp50_call_mean']*100:.1f}%)",
+                ha="center", va="bottom", fontsize=7.8, fontweight="bold")
+    ax.set_xticks(x)
+    ax.set_xticklabels(names_short, fontsize=8.5)
+    ax.set_ylabel("Splits with Cascade CF-Max FPR > 5% (out of 50)")
+    ax.set_ylim(0, max(gt5) + 14)
+    ax.set_title("B. 50-Split Cascade Risk & WebP50 Budget Stability")
+    ax.grid(axis="y", alpha=0.25)
+
+    plt.tight_layout()
+    out_png = OUT / "asymmetric_triage_cascade_frontier.png"
+    fig.savefig(out_png, dpi=180, bbox_inches="tight")
+    plt.close(fig)
+    print(f"\nSaved {out_png} and {out_json}")
+
+
+if __name__ == "__main__":
+    main()
