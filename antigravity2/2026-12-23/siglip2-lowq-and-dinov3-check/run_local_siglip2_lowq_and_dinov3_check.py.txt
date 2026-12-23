@@ -1,0 +1,242 @@
+#!/usr/bin/env python3
+"""
+Local 30-Second Diagnostic Script:
+1. Inventory D:/research/vfm-risk-forensics/features/ to see what dinov3 (and other
+   backbone) files exist vs. what is missing.
+2. Sweep low-to-high deadzone quantiles (DZ0, DZ_Mean, DZ25, DZ50, DZ75, DZ90, DZ95)
+   plus Raw / Half / DiffCal on SigLIP2, PE-L, and PE-bigG.
+3. Compute the dimensionless Nuisance-to-Clean-Tail Separation (SNR) across all 3
+   backbones to test whether it predicts a priori when DZ95 beats linear DiffCal.
+
+Usage (from your local repo root):
+    python run_local_siglip2_lowq_and_dinov3_check.py --feat-root D:/research/vfm-risk-forensics
+
+Writes results to:
+    antigravity2/2026-12-23/siglip2-lowq-and-dinov3-check/
+Does NOT modify codex/ or antigravity/.
+"""
+import argparse
+import csv
+import json
+import sys
+import time
+from collections import defaultdict
+from pathlib import Path
+import numpy as np
+
+
+def setup_imports(repo_root: Path, feat_root: Path):
+    rev_src = repo_root / "codex/experiments/selective-image-forensics/2026-12-22/vfm-risk-forensics-revision/src"
+    orig_src = repo_root / "antigravity/experiments/selective-image-forensics/2026-12-21/vfm-risk-forensics/src"
+    for p in reversed((rev_src, orig_src, feat_root / "src")):
+        if p.exists() and str(p) not in sys.path:
+            sys.path.insert(0, str(p))
+
+
+def inventory_features(feat_root: Path):
+    fdir = feat_root / "features"
+    by_prefix = defaultdict(list)
+    if fdir.exists():
+        for p in sorted(fdir.glob("*.npz")):
+            prefix = p.name.split("_")[0]
+            by_prefix[prefix].append(p.name)
+    report = {}
+    for pref, files in sorted(by_prefix.items()):
+        has_proto = f"{pref}_proto_fmt.npz" in files
+        has_say = f"{pref}_say_directions.npz" in files
+        report[pref] = {
+            "n_files": len(files),
+            "has_proto_fmt": has_proto,
+            "has_say_directions": has_say,
+            "ready_for_diffcal": has_proto and has_say,
+            "sample_files": files[:12],
+        }
+    return report
+
+
+def transform(raw, b, mode, tau=0.0):
+    if mode == "Raw":
+        return raw.copy()
+    if mode == "Half":
+        return raw - 0.5 * b
+    if mode == "DiffCal":
+        return raw - b
+    if mode == "DZ0":
+        return raw - np.maximum(0.0, b)
+    if mode.startswith("DZ"):
+        return raw - np.maximum(0.0, b - tau)
+    raise ValueError(mode)
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--repo-root", type=Path, default=Path("."))
+    ap.add_argument("--feat-root", type=Path, default=Path("D:/research/vfm-risk-forensics"))
+    ap.add_argument(
+        "--out-dir",
+        type=Path,
+        default=Path("antigravity2/2026-12-23/siglip2-lowq-and-dinov3-check"),
+    )
+    args = ap.parse_args()
+
+    out_dir = args.repo_root / args.out_dir
+    out_dir.mkdir(parents=True, exist_ok=True)
+    setup_imports(args.repo_root.resolve(), args.feat_root.resolve())
+
+    feat_inv = inventory_features(args.feat_root.resolve())
+    print("=== Feature Directory Inventory ===", flush=True)
+    for pref, info in feat_inv.items():
+        status = "READY" if info["ready_for_diffcal"] else (
+            f"MISSING: {'proto_fmt ' if not info['has_proto_fmt'] else ''}"
+            f"{'say_directions' if not info['has_say_directions'] else ''}"
+        ).strip()
+        print(f"  {pref:14s} | {info['n_files']:2d} npz | {status}", flush=True)
+
+    import revision_common as rc
+    rc.ROOT = args.feat_root.resolve()
+
+    sv_bigg = rc.load_source_views("pebigg", with_ids=True)
+    ids = {
+        k: (v["sample_id"][: len(v["clean"]) // 2], v["sample_id"][len(v["clean"]) // 2 :])
+        for k, v in sv_bigg.items()
+    }
+
+    target_prefixes = [p for p in ("pebigg", "pe", "siglip2") if feat_inv.get(p, {}).get("ready_for_diffcal")]
+    for p, info in feat_inv.items():
+        if info["ready_for_diffcal"] and p not in target_prefixes:
+            target_prefixes.append(p)
+
+    modes = ["Raw", "Half", "DiffCal", "DZ0", "DZ_Mean", "DZ25", "DZ50", "DZ75", "DZ90", "DZ95"]
+    snr_rows = []
+    summary_rows = []
+
+    for prefix in target_prefixes:
+        t0 = time.time()
+        print(f"\n=== Sweeping {prefix} ===", flush=True)
+        bundles = rc.fit_loso_calibrators(
+            prefix, rc.see(prefix), subset_ids_by_src=ids, photo_group_cv=True
+        )
+        sv = rc.load_source_views(prefix, with_ids=True)
+        mp = bundles[None]
+
+        fa_clean = np.vstack([v["clean"][np.isin(v["sample_id"], ids[k][0])] for k, v in sv.items()])
+        fa_b = mp["calibrator"].score_all(fa_clean)["offset_b"]
+        cal_sc = mp["calibrator"].score_all(mp["Z_cal"])
+        cf_sc = {st: mp["calibrator"].score_all(rc.dataset(prefix, st)["z_5crop"]) for st in rc.CF_SUITES}
+        w50_b = cf_sc["cf_webp50"]["offset_b"]
+
+        q_map = {
+            "mean": float(np.mean(fa_b)),
+            "std": float(np.std(fa_b)),
+            "q25": float(np.quantile(fa_b, 0.25)),
+            "q50": float(np.quantile(fa_b, 0.50)),
+            "q75": float(np.quantile(fa_b, 0.75)),
+            "q90": float(np.quantile(fa_b, 0.90)),
+            "q95": float(np.quantile(fa_b, 0.95)),
+            "q98": float(np.quantile(fa_b, 0.98)),
+        }
+        w50_shift = float(np.median(w50_b) - q_map["q50"])
+        clean_span = float(q_map["q95"] - q_map["q50"])
+        snr = {
+            "backbone": prefix,
+            **{f"clean_{k}": v for k, v in q_map.items()},
+            "webp50_b_mean": float(np.mean(w50_b)),
+            "webp50_b_median": float(np.median(w50_b)),
+            "webp50_b_q90": float(np.quantile(w50_b, 0.90)),
+            "webp50_shift_vs_clean_median": w50_shift,
+            "clean_upper_span_q95_minus_q50": clean_span,
+            "separation_ratio": float(w50_shift / max(1e-9, clean_span)),
+            "webp50_above_q95_frac": float(np.mean(w50_b > q_map["q95"])),
+            "webp50_retained_corr_at_q95": float(
+                np.mean(np.maximum(0.0, w50_b - q_map["q95"]))
+                / max(1e-9, np.mean(np.maximum(0.0, w50_b)))
+            ),
+        }
+        snr_rows.append(snr)
+        print(
+            f"  [SNR] sep_ratio={snr['separation_ratio']:.2f} | "
+            f"webp50>q95={snr['webp50_above_q95_frac']*100:.1f}% | "
+            f"retained_corr@q95={snr['webp50_retained_corr_at_q95']*100:.1f}%",
+            flush=True,
+        )
+
+        std_data = {}
+        for st in rc.SUITES:
+            try:
+                excl = rc.SUITE_EXCLUDE.get(st)
+                mp_st = bundles[excl]
+                forb = set(mp_st["fold_a_photo_ids"]) | set(mp_st["cal_photo_ids"])
+                d = rc.dataset(prefix, st, forb)
+                std_data[st] = (mp_st["calibrator"].score_all(d["z_5crop"]), d["label"])
+            except Exception:
+                continue
+
+        for m in modes:
+            if m == "DZ_Mean":
+                tau = q_map["mean"]
+            elif m in ("DZ25", "DZ50", "DZ75", "DZ90", "DZ95"):
+                tau = q_map[f"q{m[2:]}"]
+            else:
+                tau = 0.0
+
+            s_cal = transform(cal_sc["raw"], cal_sc["offset_b"], m, tau)
+            thr = rc.threshold(s_cal, mp["cal_src_tags"], "Grp", alpha=0.05)
+
+            cf_fprs = {
+                st: float(np.mean(transform(sc["raw"], sc["offset_b"], m, tau) > thr))
+                for st, sc in cf_sc.items()
+            }
+            worst_cf_suite = max(cf_fprs, key=cf_fprs.get)
+            ltprs = []
+            wfc_tpr = None
+            for st, (sc, y) in std_data.items():
+                s = transform(sc["raw"], sc["offset_b"], m, tau)
+                lt = rc.pauc(y, s)
+                if lt is not None:
+                    ltprs.append(lt)
+                if st == "wildfake_chain":
+                    wfc_tpr = float(np.mean(s[y == 1] > thr))
+
+            row = {
+                "backbone": prefix,
+                "mode": m,
+                "tau": tau,
+                "mean_ltpr": float(np.mean(ltprs)) if ltprs else None,
+                "cf_max_fpr": cf_fprs[worst_cf_suite],
+                "worst_cf_suite": worst_cf_suite,
+                "webp50_fpr": cf_fprs["cf_webp50"],
+                "wf_chain_tpr": wfc_tpr,
+                "n_suites": len(ltprs),
+            }
+            for st_k, st_v in cf_fprs.items():
+                row[f"fpr_{st_k}"] = st_v
+            summary_rows.append(row)
+            print(
+                f"  {prefix:8s} | {m:7s} | tau={tau:+.4f} | lTPR={row['mean_ltpr']*100:5.2f}% | "
+                f"CF-Max={row['cf_max_fpr']*100:5.2f}% ({worst_cf_suite}) | WebP50={row['webp50_fpr']*100:5.2f}%",
+                flush=True,
+            )
+        print(f"  Finished {prefix} in {time.time() - t0:.1f}s", flush=True)
+
+    out_json = out_dir / "siglip2_lowq_and_dinov3_check.json"
+    out_json.write_text(
+        json.dumps(
+            {
+                "features_inventory": feat_inv,
+                "backbone_snr_diagnostics": snr_rows,
+                "lowq_sweep_summary": summary_rows,
+            },
+            indent=2,
+        ),
+        encoding="utf-8",
+    )
+    if summary_rows:
+        with (out_dir / "siglip2_lowq_and_dinov3_check.csv").open("w", newline="", encoding="utf-8-sig") as f:
+            w = csv.DictWriter(f, fieldnames=list(summary_rows[0].keys()))
+            w.writeheader()
+            w.writerows(summary_rows)
+    print(f"\n[DONE] Saved to {out_dir}", flush=True)
+
+
+if __name__ == "__main__":
+    main()
