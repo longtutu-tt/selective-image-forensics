@@ -1,0 +1,238 @@
+==============================================================================================================
+ACTIVE RE-DEGRADATION PROBE & PER-PATCH CONSISTENCY FALSIFICATION AUDIT (2026-12-25)
+==============================================================================================================
+
+### BACKBONE: PE-Core-L-14-336 (probes=['orig', 'jpeg50', 'webp50', 'rescale50', 'blur08'])
+
+--- Dataset: wx_post (R=99, F=100 | GrayZone n=60 [R=21, F=39]) ---
+  [A] Physical Response Mean +/- Std by Source (ds_m = s(T(x)) - s(x)):
+    [1] FLUX.2/Texture Images            (n= 25): s0=+0.1142±0.0231 | ds_jpeg50=-0.0232±0.0100 | ds_webp50=+0.0093±0.0221 | ds_rescale50=+0.0257±0.0206 | ds_blur08=+0.0198±0.0144 | c_std=0.0261
+    [1] GPT Image 2/Texture Images       (n= 25): s0=+0.0727±0.0327 | ds_jpeg50=-0.0187±0.0169 | ds_webp50=+0.0178±0.0135 | ds_rescale50=+0.0129±0.0142 | ds_blur08=+0.0183±0.0078 | c_std=0.0187
+    [1] Nano Banana 2/Texture Images     (n= 25): s0=+0.0354±0.0280 | ds_jpeg50=-0.0175±0.0100 | ds_webp50=+0.0355±0.0116 | ds_rescale50=+0.0103±0.0156 | ds_blur08=+0.0142±0.0134 | c_std=0.0206
+    [1] Qwen Image 2.1/Texture Images    (n= 25): s0=+0.0950±0.0175 | ds_jpeg50=-0.0187±0.0148 | ds_webp50=+0.0205±0.0115 | ds_rescale50=+0.0153±0.0113 | ds_blur08=+0.0162±0.0100 | c_std=0.0205
+    [0] docci                            (n= 50): s0=+0.0449±0.0207 | ds_jpeg50=-0.0008±0.0075 | ds_webp50=+0.0359±0.0119 | ds_rescale50=+0.0303±0.0143 | ds_blur08=+0.0194±0.0101 | c_std=0.0169
+    [0] reddit                           (n= 49): s0=+0.0626±0.0298 | ds_jpeg50=-0.0036±0.0159 | ds_webp50=+0.0341±0.0160 | ds_rescale50=+0.0238±0.0180 | ds_blur08=+0.0226±0.0129 | c_std=0.0196
+
+  [B] Standalone Signal Separability (AUROC Full / GrayZone | DOCCI / Reddit if WeChat):
+    s0_raw                  : AUC= 71.3% | GZ-AUC= 63.5% | pAUC+= 24.2% pAUC-=  2.7% | DOCCI= 77.4% Reddit= 65.0%
+    crop_std                : AUC= 60.7% | GZ-AUC= 52.3% | pAUC+=  7.7% pAUC-=  2.2% | DOCCI= 65.7% Reddit= 55.6%
+    crop_range              : AUC= 60.5% | GZ-AUC= 50.8% | pAUC+=  6.7% pAUC-=  2.0% | DOCCI= 65.3% Reddit= 55.7%
+    crop_max_minus_med      : AUC= 58.3% | GZ-AUC= 46.5% | pAUC+=  5.9% pAUC-=  4.2% | DOCCI= 59.3% Reddit= 57.3%
+    crop_top2_mean          : AUC= 72.1% | GZ-AUC= 65.8% | pAUC+= 23.8% pAUC-=  2.2% | DOCCI= 79.1% Reddit= 64.8%
+    crop_embed_disp         : AUC= 42.6% | GZ-AUC= 31.6% | pAUC+=  5.0% pAUC-=  1.5% | DOCCI= 46.6% Reddit= 38.5%
+    probe_mahal_real_only   : AUC= 32.2% | GZ-AUC= 34.3% | pAUC+=  0.0% pAUC-=  6.4% | DOCCI= 20.0% Reddit= 44.6%
+    tta_std                 : AUC= 53.0% | GZ-AUC= 55.2% | pAUC+=  8.7% pAUC-=  0.5% | DOCCI= 55.8% Reddit= 50.1%
+    ds_jpeg50               : AUC= 14.4% | GZ-AUC= 26.3% | pAUC+=  0.0% pAUC-= 13.9% | DOCCI=  9.6% Reddit= 19.3%
+    abs_ds_jpeg50           : AUC= 80.2% | GZ-AUC= 68.3% | pAUC+= 13.9% pAUC-=  0.0% | DOCCI= 87.5% Reddit= 72.7%
+    l2_dz_jpeg50            : AUC= 60.3% | GZ-AUC= 58.2% | pAUC+=  2.0% pAUC-=  0.0% | DOCCI= 69.5% Reddit= 50.9%
+    l2_dz_perp_jpeg50       : AUC= 59.9% | GZ-AUC= 58.1% | pAUC+=  2.0% pAUC-=  0.0% | DOCCI= 69.1% Reddit= 50.6%
+    ds_webp50               : AUC= 26.6% | GZ-AUC= 33.9% | pAUC+=  1.5% pAUC-= 20.4% | DOCCI= 24.6% Reddit= 28.6%
+    abs_ds_webp50           : AUC= 26.7% | GZ-AUC= 33.2% | pAUC+=  1.5% pAUC-= 22.5% | DOCCI= 25.0% Reddit= 28.4%
+    l2_dz_webp50            : AUC= 26.7% | GZ-AUC= 27.1% | pAUC+=  1.5% pAUC-=  4.2% | DOCCI= 16.9% Reddit= 36.7%
+    l2_dz_perp_webp50       : AUC= 26.8% | GZ-AUC= 27.1% | pAUC+=  1.5% pAUC-=  3.7% | DOCCI= 16.9% Reddit= 36.8%
+    ds_rescale50            : AUC= 27.7% | GZ-AUC= 46.4% | pAUC+=  3.5% pAUC-=  6.4% | DOCCI= 23.2% Reddit= 32.3%
+    abs_ds_rescale50        : AUC= 27.4% | GZ-AUC= 42.4% | pAUC+=  3.5% pAUC-=  5.0% | DOCCI= 24.4% Reddit= 30.4%
+    l2_dz_rescale50         : AUC= 30.6% | GZ-AUC= 32.5% | pAUC+=  0.0% pAUC-=  4.7% | DOCCI= 20.6% Reddit= 40.9%
+    l2_dz_perp_rescale50    : AUC= 30.8% | GZ-AUC= 32.5% | pAUC+=  0.0% pAUC-=  4.0% | DOCCI= 20.7% Reddit= 41.1%
+    ds_blur08               : AUC= 39.6% | GZ-AUC= 49.3% | pAUC+=  3.7% pAUC-=  6.2% | DOCCI= 41.8% Reddit= 37.3%
+    abs_ds_blur08           : AUC= 40.1% | GZ-AUC= 49.8% | pAUC+=  3.7% pAUC-=  4.0% | DOCCI= 42.3% Reddit= 37.9%
+    l2_dz_blur08            : AUC= 30.5% | GZ-AUC= 35.4% | pAUC+=  0.2% pAUC-=  6.1% | DOCCI= 22.0% Reddit= 39.1%
+    l2_dz_perp_blur08       : AUC= 30.5% | GZ-AUC= 35.5% | pAUC+=  0.0% pAUC-=  6.1% | DOCCI= 22.0% Reddit= 39.2%
+
+  [C] Zero-Fake Candidate Scores vs Raw (Paired Bootstrap 95% CI & Exact Conformal TPR):
+    Raw                         : AUC=71.27% (+0.00pp) | pAUC1-5=24.18% (+0.00pp [+0.00,+0.00]) | GZ= 63.5% | ExactWx40(F=4.88%): T=30.18% (+0.00pp) | DOCCI/Red pAUC=51.2/17.8%
+    TTA_Mean                    : AUC=66.71% (-4.57pp) | pAUC1-5=22.94% (-1.24pp [-14.48,+10.06]) | GZ= 53.6% | ExactWx40(F=4.88%): T=26.89% (-3.29pp) | DOCCI/Red pAUC=48.0/16.5%
+    TTA_Min                     : AUC=63.03% (-8.24pp) | pAUC1-5=17.85% (-6.33pp [-20.14,+8.25]) | GZ= 39.3% | ExactWx40(F=4.88%): T=22.05% (-8.13pp) | DOCCI/Red pAUC=39.0/10.1%
+    TTA_Max                     : AUC=66.95% (-4.32pp) | pAUC1-5=22.69% (-1.48pp [-15.85,+10.33]) | GZ= 53.1% | ExactWx40(F=4.88%): T=25.27% (-4.91pp) | DOCCI/Red pAUC=40.0/18.9%
+    Patch_Top2                  : AUC=72.06% (+0.79pp) | pAUC1-5=23.84% (-0.34pp [-7.93,+10.80]) | GZ= 65.8% | ExactWx40(F=4.88%): T=30.47% (+0.29pp) | DOCCI/Red pAUC=48.0/16.7%
+    Z_Raw_plus_0.25_ProbeMahal  : AUC=64.92% (-6.35pp) | pAUC1-5=23.41% (-0.77pp [-15.18,+6.53]) | GZ= 48.4% | ExactWx40(F=4.88%): T=26.01% (-4.17pp) | DOCCI/Red pAUC=27.0/18.8%
+    Z_Raw_minus_0.25_ProbeMahal : AUC=74.11% (+2.84pp) | pAUC1-5=24.10% (-0.08pp [-6.26,+5.22]) | GZ= 66.9% | ExactWx40(F=4.88%): T=29.35% (-0.82pp) | DOCCI/Red pAUC=53.0/14.5%
+    Z_Raw_plus_0.25_CropStd     : AUC=71.46% (+0.19pp) | pAUC1-5=22.62% (-1.56pp [-8.78,+3.92]) | GZ= 62.0% | ExactWx40(F=4.88%): T=27.66% (-2.52pp) | DOCCI/Red pAUC=46.3/15.2%
+    Z_Raw_plus_0.25_CropHot     : AUC=71.49% (+0.22pp) | pAUC1-5=21.61% (-2.57pp [-12.75,+4.68]) | GZ= 61.3% | ExactWx40(F=4.88%): T=27.09% (-3.09pp) | DOCCI/Red pAUC=43.3/13.9%
+    Raw_plus_0.5_ds_jpeg50      : AUC=66.81% (-4.46pp) | pAUC1-5=19.93% (-4.24pp [-15.28,+3.57]) | GZ= 47.6% | ExactWx40(F=4.88%): T=24.08% (-6.10pp) | DOCCI/Red pAUC=45.8/15.1%
+    Raw_minus_0.5_ds_jpeg50     : AUC=74.66% (+3.38pp) | pAUC1-5=29.38% (+5.20pp [-4.47,+10.05]) | GZ= 73.5% | ExactWx40(F=4.88%): T=34.35% (+4.17pp) | DOCCI/Red pAUC=52.8/19.4%
+    Raw_plus_1.0_ds_jpeg50      : AUC=60.58% (-10.70pp) | pAUC1-5=10.45% (-13.73pp [-28.92,+1.35]) | GZ= 37.2% | ExactWx40(F=4.88%): T=15.27% (-14.90pp) | DOCCI/Red pAUC=38.8/ 6.6%
+    Raw_minus_1.0_ds_jpeg50     : AUC=77.01% (+5.74pp) | pAUC1-5=33.11% (+8.93pp [-7.23,+17.28]) | GZ= 74.8% | ExactWx40(F=4.88%): T=36.62% (+6.45pp) | DOCCI/Red pAUC=53.2/18.7%
+    Raw_plus_0.5_ds_webp50      : AUC=68.73% (-2.55pp) | pAUC1-5=20.16% (-4.02pp [-13.41,+3.29]) | GZ= 54.3% | ExactWx40(F=4.88%): T=24.92% (-5.25pp) | DOCCI/Red pAUC=45.2/12.8%
+    Raw_minus_0.5_ds_webp50     : AUC=72.82% (+1.55pp) | pAUC1-5=23.92% (-0.26pp [-4.98,+3.49]) | GZ= 68.0% | ExactWx40(F=4.88%): T=30.28% (+0.10pp) | DOCCI/Red pAUC=52.3/17.3%
+    Raw_plus_1.0_ds_webp50      : AUC=63.84% (-7.43pp) | pAUC1-5= 8.97% (-15.21pp [-31.99,-1.81]) | GZ= 45.2% | ExactWx40(F=4.88%): T=11.47% (-18.71pp) | DOCCI/Red pAUC=25.5/ 6.4%
+    Raw_minus_1.0_ds_webp50     : AUC=74.12% (+2.85pp) | pAUC1-5=23.63% (-0.55pp [-8.86,+5.71]) | GZ= 70.2% | ExactWx40(F=4.88%): T=29.94% (-0.23pp) | DOCCI/Red pAUC=51.2/15.0%
+    Raw_plus_0.5_ds_rescale50   : AUC=68.24% (-3.03pp) | pAUC1-5=26.10% (+1.92pp [-7.36,+10.93]) | GZ= 62.9% | ExactWx40(F=4.88%): T=31.36% (+1.18pp) | DOCCI/Red pAUC=49.3/18.4%
+    Raw_minus_0.5_ds_rescale50  : AUC=73.61% (+2.33pp) | pAUC1-5=22.34% (-1.84pp [-11.46,+4.48]) | GZ= 61.5% | ExactWx40(F=4.88%): T=28.10% (-2.08pp) | DOCCI/Red pAUC=47.0/10.8%
+    Raw_plus_1.0_ds_rescale50   : AUC=64.16% (-7.11pp) | pAUC1-5=26.13% (+1.95pp [-13.34,+16.11]) | GZ= 58.2% | ExactWx40(F=4.88%): T=30.19% (+0.01pp) | DOCCI/Red pAUC=45.8/18.7%
+    Raw_minus_1.0_ds_rescale50  : AUC=74.92% (+3.65pp) | pAUC1-5=20.81% (-3.37pp [-18.79,+8.04]) | GZ= 60.7% | ExactWx40(F=4.88%): T=27.23% (-2.94pp) | DOCCI/Red pAUC=48.0/ 5.8%
+    Raw_plus_0.5_ds_blur08      : AUC=70.06% (-1.21pp) | pAUC1-5=27.06% (+2.88pp [-6.31,+11.20]) | GZ= 61.4% | ExactWx40(F=4.88%): T=31.74% (+1.56pp) | DOCCI/Red pAUC=52.8/18.3%
+    Raw_minus_0.5_ds_blur08     : AUC=72.11% (+0.84pp) | pAUC1-5=22.42% (-1.76pp [-6.12,+2.00]) | GZ= 65.6% | ExactWx40(F=4.88%): T=28.70% (-1.47pp) | DOCCI/Red pAUC=49.0/15.2%
+    Raw_plus_1.0_ds_blur08      : AUC=68.30% (-2.97pp) | pAUC1-5=28.42% (+4.24pp [-9.80,+14.54]) | GZ= 57.5% | ExactWx40(F=4.88%): T=32.40% (+2.22pp) | DOCCI/Red pAUC=53.8/22.4%
+    Raw_minus_1.0_ds_blur08     : AUC=72.34% (+1.07pp) | pAUC1-5=19.88% (-4.30pp [-10.53,+2.48]) | GZ= 63.6% | ExactWx40(F=4.88%): T=26.81% (-3.36pp) | DOCCI/Red pAUC=46.5/14.1%
+
+--- Dataset: wx_pre (R=99, F=100 | GrayZone n=60 [R=22, F=38]) ---
+  [A] Physical Response Mean +/- Std by Source (ds_m = s(T(x)) - s(x)):
+    [1] FLUX.2/Texture Images            (n= 25): s0=+0.1341±0.0146 | ds_jpeg50=-0.0275±0.0132 | ds_webp50=-0.0096±0.0101 | ds_rescale50=+0.0025±0.0144 | ds_blur08=+0.0063±0.0097 | c_std=0.0283
+    [1] GPT Image 2/Texture Images       (n= 25): s0=+0.0877±0.0361 | ds_jpeg50=-0.0425±0.0171 | ds_webp50=+0.0036±0.0230 | ds_rescale50=-0.0038±0.0166 | ds_blur08=-0.0014±0.0088 | c_std=0.0231
+    [1] Nano Banana 2/Texture Images     (n= 25): s0=+0.0532±0.0289 | ds_jpeg50=-0.0516±0.0167 | ds_webp50=+0.0190±0.0151 | ds_rescale50=+0.0035±0.0125 | ds_blur08=-0.0076±0.0137 | c_std=0.0197
+    [1] Qwen Image 2.1/Texture Images    (n= 25): s0=+0.1327±0.0150 | ds_jpeg50=-0.0572±0.0118 | ds_webp50=-0.0153±0.0091 | ds_rescale50=-0.0202±0.0099 | ds_blur08=-0.0017±0.0061 | c_std=0.0246
+    [0] docci                            (n= 50): s0=+0.0552±0.0191 | ds_jpeg50=-0.0108±0.0137 | ds_webp50=+0.0236±0.0122 | ds_rescale50=+0.0237±0.0087 | ds_blur08=-0.0032±0.0115 | c_std=0.0149
+    [0] reddit                           (n= 49): s0=+0.0707±0.0326 | ds_jpeg50=-0.0180±0.0189 | ds_webp50=+0.0248±0.0209 | ds_rescale50=+0.0202±0.0139 | ds_blur08=+0.0073±0.0146 | c_std=0.0171
+
+  [B] Standalone Signal Separability (AUROC Full / GrayZone | DOCCI / Reddit if WeChat):
+    s0_raw                  : AUC= 76.9% | GZ-AUC= 81.0% | pAUC+= 49.7% pAUC-=  2.5% | DOCCI= 81.4% Reddit= 72.2%
+    crop_std                : AUC= 73.1% | GZ-AUC= 78.9% | pAUC+= 26.4% pAUC-=  0.5% | DOCCI= 77.1% Reddit= 69.1%
+    crop_range              : AUC= 74.3% | GZ-AUC= 81.3% | pAUC+= 29.1% pAUC-=  0.2% | DOCCI= 78.2% Reddit= 70.3%
+    crop_max_minus_med      : AUC= 71.1% | GZ-AUC= 78.6% | pAUC+= 26.1% pAUC-=  0.0% | DOCCI= 74.6% Reddit= 67.5%
+    crop_top2_mean          : AUC= 78.9% | GZ-AUC= 87.8% | pAUC+= 59.2% pAUC-=  2.0% | DOCCI= 83.3% Reddit= 74.3%
+    crop_embed_disp         : AUC= 40.7% | GZ-AUC= 30.0% | pAUC+=  2.2% pAUC-=  3.5% | DOCCI= 45.9% Reddit= 35.4%
+    probe_mahal_real_only   : AUC= 63.6% | GZ-AUC= 69.1% | pAUC+=  9.7% pAUC-=  0.0% | DOCCI= 64.3% Reddit= 62.8%
+    tta_std                 : AUC= 64.2% | GZ-AUC= 64.6% | pAUC+= 17.7% pAUC-=  8.2% | DOCCI= 68.5% Reddit= 59.7%
+    ds_jpeg50               : AUC= 11.4% | GZ-AUC= 21.2% | pAUC+=  0.0% pAUC-= 43.4% | DOCCI=  6.8% Reddit= 16.1%
+    abs_ds_jpeg50           : AUC= 88.0% | GZ-AUC= 78.8% | pAUC+= 43.4% pAUC-=  0.0% | DOCCI= 92.9% Reddit= 83.0%
+    l2_dz_jpeg50            : AUC= 87.6% | GZ-AUC= 83.5% | pAUC+= 29.8% pAUC-=  0.0% | DOCCI= 96.6% Reddit= 78.5%
+    l2_dz_perp_jpeg50       : AUC= 87.3% | GZ-AUC= 83.0% | pAUC+= 29.3% pAUC-=  0.0% | DOCCI= 96.5% Reddit= 77.9%
+    ds_webp50               : AUC= 18.2% | GZ-AUC= 17.0% | pAUC+=  0.0% pAUC-= 50.1% | DOCCI= 17.0% Reddit= 19.3%
+    abs_ds_webp50           : AUC= 35.1% | GZ-AUC= 42.6% | pAUC+=  0.0% pAUC-=  4.9% | DOCCI= 33.0% Reddit= 37.3%
+    l2_dz_webp50            : AUC= 46.6% | GZ-AUC= 61.7% | pAUC+=  4.2% pAUC-=  0.0% | DOCCI= 35.2% Reddit= 58.2%
+    l2_dz_perp_webp50       : AUC= 47.1% | GZ-AUC= 62.2% | pAUC+=  4.5% pAUC-=  0.0% | DOCCI= 35.7% Reddit= 58.8%
+    ds_rescale50            : AUC=  9.7% | GZ-AUC= 15.6% | pAUC+=  0.0% pAUC-= 62.5% | DOCCI=  6.5% Reddit= 13.0%
+    abs_ds_rescale50        : AUC= 29.8% | GZ-AUC= 49.0% | pAUC+=  0.0% pAUC-=  8.2% | DOCCI= 22.5% Reddit= 37.3%
+    l2_dz_rescale50         : AUC= 18.6% | GZ-AUC= 24.6% | pAUC+=  0.0% pAUC-= 14.6% | DOCCI= 10.0% Reddit= 27.4%
+    l2_dz_perp_rescale50    : AUC= 18.7% | GZ-AUC= 24.3% | pAUC+=  0.0% pAUC-= 14.9% | DOCCI= 10.1% Reddit= 27.4%
+    ds_blur08               : AUC= 44.4% | GZ-AUC= 44.9% | pAUC+=  0.5% pAUC-=  4.7% | DOCCI= 54.6% Reddit= 33.9%
+    abs_ds_blur08           : AUC= 41.8% | GZ-AUC= 42.7% | pAUC+=  0.5% pAUC-=  8.7% | DOCCI= 41.3% Reddit= 42.3%
+    l2_dz_blur08            : AUC= 10.5% | GZ-AUC= 11.0% | pAUC+=  0.0% pAUC-= 40.3% | DOCCI=  3.2% Reddit= 18.0%
+    l2_dz_perp_blur08       : AUC= 10.5% | GZ-AUC= 10.8% | pAUC+=  0.0% pAUC-= 40.3% | DOCCI=  3.2% Reddit= 18.0%
+
+  [C] Zero-Fake Candidate Scores vs Raw (Paired Bootstrap 95% CI & Exact Conformal TPR):
+    Raw                         : AUC=76.86% (+0.00pp) | pAUC1-5=49.69% (+0.00pp [+0.00,+0.00]) | GZ= 81.0% | ExactWx40(F=4.88%): T=52.67% (+0.00pp) | DOCCI/Red pAUC=64.0/44.0%
+    TTA_Mean                    : AUC=69.72% (-7.14pp) | pAUC1-5=35.11% (-14.58pp [-25.00,-5.08]) | GZ= 65.3% | ExactWx40(F=4.88%): T=39.90% (-12.77pp) | DOCCI/Red pAUC=58.5/26.8%
+    TTA_Min                     : AUC=61.11% (-15.75pp) | pAUC1-5=30.65% (-19.04pp [-33.08,-10.47]) | GZ= 47.1% | ExactWx40(F=4.88%): T=31.91% (-20.76pp) | DOCCI/Red pAUC=36.0/20.9%
+    TTA_Max                     : AUC=70.00% (-6.86pp) | pAUC1-5=33.60% (-16.10pp [-30.51,-5.73]) | GZ= 61.5% | ExactWx40(F=4.88%): T=37.59% (-15.09pp) | DOCCI/Red pAUC=58.2/23.2%
+    Patch_Top2                  : AUC=78.87% (+2.01pp) | pAUC1-5=59.20% (+9.51pp [+2.07,+15.32]) | GZ= 87.8% | ExactWx40(F=4.88%): T=60.10% (+7.42pp) | DOCCI/Red pAUC=64.5/54.3%
+    Z_Raw_plus_0.25_ProbeMahal  : AUC=76.99% (+0.13pp) | pAUC1-5=51.42% (+1.73pp [-3.97,+10.00]) | GZ= 83.5% | ExactWx40(F=4.88%): T=53.44% (+0.76pp) | DOCCI/Red pAUC=63.5/47.2%
+    Z_Raw_minus_0.25_ProbeMahal : AUC=75.90% (-0.96pp) | pAUC1-5=42.59% (-7.10pp [-24.04,+1.95]) | GZ= 73.8% | ExactWx40(F=4.88%): T=47.23% (-5.45pp) | DOCCI/Red pAUC=60.8/28.0%
+    Z_Raw_plus_0.25_CropStd     : AUC=78.58% (+1.72pp) | pAUC1-5=58.18% (+8.48pp [+1.00,+13.52]) | GZ= 85.9% | ExactWx40(F=4.88%): T=59.20% (+6.53pp) | DOCCI/Red pAUC=63.5/52.3%
+    Z_Raw_plus_0.25_CropHot     : AUC=78.39% (+1.54pp) | pAUC1-5=58.42% (+8.73pp [+0.18,+13.96]) | GZ= 85.9% | ExactWx40(F=4.88%): T=59.23% (+6.55pp) | DOCCI/Red pAUC=64.0/51.2%
+    Raw_plus_0.5_ds_jpeg50      : AUC=69.63% (-7.23pp) | pAUC1-5=41.61% (-8.08pp [-21.64,-1.50]) | GZ= 67.2% | ExactWx40(F=4.88%): T=44.82% (-7.85pp) | DOCCI/Red pAUC=56.8/29.9%
+    Raw_minus_0.5_ds_jpeg50     : AUC=83.40% (+6.55pp) | pAUC1-5=55.21% (+5.52pp [-0.98,+13.86]) | GZ= 86.1% | ExactWx40(F=4.88%): T=56.72% (+4.05pp) | DOCCI/Red pAUC=64.5/51.4%
+    Raw_plus_1.0_ds_jpeg50      : AUC=59.49% (-17.36pp) | pAUC1-5=28.14% (-21.55pp [-34.75,-12.27]) | GZ= 47.4% | ExactWx40(F=4.88%): T=29.76% (-22.91pp) | DOCCI/Red pAUC=34.0/19.5%
+    Raw_minus_1.0_ds_jpeg50     : AUC=87.36% (+10.51pp) | pAUC1-5=57.17% (+7.47pp [-2.57,+17.20]) | GZ= 86.8% | ExactWx40(F=4.88%): T=58.84% (+6.16pp) | DOCCI/Red pAUC=66.3/50.5%
+    Raw_plus_0.5_ds_webp50      : AUC=74.13% (-2.73pp) | pAUC1-5=40.38% (-9.31pp [-18.84,-1.58]) | GZ= 71.3% | ExactWx40(F=4.88%): T=45.12% (-7.55pp) | DOCCI/Red pAUC=61.0/30.7%
+    Raw_minus_0.5_ds_webp50     : AUC=78.60% (+1.74pp) | pAUC1-5=50.95% (+1.26pp [-2.51,+8.29]) | GZ= 84.7% | ExactWx40(F=4.88%): T=53.88% (+1.21pp) | DOCCI/Red pAUC=63.8/48.4%
+    Raw_plus_1.0_ds_webp50      : AUC=67.79% (-9.07pp) | pAUC1-5=18.41% (-31.28pp [-43.49,-19.73]) | GZ= 52.5% | ExactWx40(F=4.88%): T=21.57% (-31.10pp) | DOCCI/Red pAUC=50.5/10.7%
+    Raw_minus_1.0_ds_webp50     : AUC=79.84% (+2.98pp) | pAUC1-5=52.46% (+2.77pp [-3.81,+12.81]) | GZ= 85.9% | ExactWx40(F=4.88%): T=55.15% (+2.48pp) | DOCCI/Red pAUC=62.5/50.0%
+    Raw_plus_0.5_ds_rescale50   : AUC=71.16% (-5.70pp) | pAUC1-5=38.91% (-10.78pp [-19.04,-4.34]) | GZ= 66.0% | ExactWx40(F=4.88%): T=43.01% (-9.66pp) | DOCCI/Red pAUC=58.5/31.6%
+    Raw_minus_0.5_ds_rescale50  : AUC=81.31% (+4.45pp) | pAUC1-5=56.43% (+6.74pp [+1.29,+12.56]) | GZ= 87.3% | ExactWx40(F=4.88%): T=57.98% (+5.31pp) | DOCCI/Red pAUC=65.8/52.1%
+    Raw_plus_1.0_ds_rescale50   : AUC=63.35% (-13.51pp) | pAUC1-5=22.64% (-27.05pp [-38.75,-16.23]) | GZ= 45.9% | ExactWx40(F=4.88%): T=26.49% (-26.19pp) | DOCCI/Red pAUC=46.2/13.8%
+    Raw_minus_1.0_ds_rescale50  : AUC=84.46% (+7.61pp) | pAUC1-5=58.21% (+8.52pp [+1.02,+16.98]) | GZ= 88.4% | ExactWx40(F=4.88%): T=59.59% (+6.92pp) | DOCCI/Red pAUC=67.8/54.6%
+    Raw_plus_0.5_ds_blur08      : AUC=74.80% (-2.06pp) | pAUC1-5=42.85% (-6.85pp [-15.76,+1.72]) | GZ= 76.6% | ExactWx40(F=4.88%): T=47.93% (-4.74pp) | DOCCI/Red pAUC=63.8/36.4%
+    Raw_minus_0.5_ds_blur08     : AUC=78.79% (+1.93pp) | pAUC1-5=51.16% (+1.47pp [-3.46,+4.42]) | GZ= 81.7% | ExactWx40(F=4.88%): T=53.30% (+0.63pp) | DOCCI/Red pAUC=60.8/44.5%
+    Raw_plus_1.0_ds_blur08      : AUC=73.33% (-3.53pp) | pAUC1-5=40.55% (-9.14pp [-26.64,+1.27]) | GZ= 74.3% | ExactWx40(F=4.88%): T=45.68% (-6.99pp) | DOCCI/Red pAUC=62.2/30.0%
+    Raw_minus_1.0_ds_blur08     : AUC=79.73% (+2.87pp) | pAUC1-5=51.19% (+1.50pp [-6.74,+6.72]) | GZ= 80.5% | ExactWx40(F=4.88%): T=52.75% (+0.08pp) | DOCCI/Red pAUC=58.0/45.5%
+
+--- Dataset: mllm_tex_q75 (R=180, F=180 | GrayZone n=108 [R=1, F=107]) ---
+  [A] Physical Response Mean +/- Std by Source (ds_m = s(T(x)) - s(x)):
+    [1] FLUX.2/Texture Images            (n= 45): s0=+0.1302±0.0107 | ds_jpeg50=-0.0578±0.0193 | ds_webp50=-0.0033±0.0045 | ds_rescale50=+0.0149±0.0071 | ds_blur08=+0.0122±0.0081 | c_std=0.0210
+    [1] GPT Image 2/Texture Images       (n= 45): s0=+0.0908±0.0289 | ds_jpeg50=-0.0631±0.0124 | ds_webp50=-0.0009±0.0150 | ds_rescale50=-0.0053±0.0117 | ds_blur08=+0.0009±0.0159 | c_std=0.0157
+    [1] Nano Banana 2/Texture Images     (n= 45): s0=+0.0648±0.0392 | ds_jpeg50=-0.0566±0.0220 | ds_webp50=+0.0131±0.0272 | ds_rescale50=+0.0065±0.0170 | ds_blur08=+0.0036±0.0167 | c_std=0.0229
+    [1] Qwen Image 2.1/Texture Images    (n= 45): s0=+0.1170±0.0135 | ds_jpeg50=-0.0644±0.0086 | ds_webp50=-0.0044±0.0106 | ds_rescale50=-0.0055±0.0076 | ds_blur08=-0.0013±0.0072 | c_std=0.0201
+    [0] Real/Texture Images              (n=180): s0=+0.0109±0.0247 | ds_jpeg50=-0.0148±0.0098 | ds_webp50=+0.0546±0.0111 | ds_rescale50=+0.0166±0.0115 | ds_blur08=+0.0082±0.0108 | c_std=0.0135
+
+  [B] Standalone Signal Separability (AUROC Full / GrayZone | DOCCI / Reddit if WeChat):
+    s0_raw                  : AUC= 96.0% | GZ-AUC= 98.1% | pAUC+= 88.9% pAUC-=  0.0%
+    crop_std                : AUC= 71.6% | GZ-AUC= 40.2% | pAUC+= 18.5% pAUC-=  1.0%
+    crop_range              : AUC= 71.6% | GZ-AUC= 44.9% | pAUC+= 21.2% pAUC-=  0.8%
+    crop_max_minus_med      : AUC= 67.5% | GZ-AUC= 11.2% | pAUC+= 13.6% pAUC-=  1.1%
+    crop_top2_mean          : AUC= 97.1% | GZ-AUC= 90.7% | pAUC+= 89.8% pAUC-=  0.0%
+    crop_embed_disp         : AUC= 46.2% | GZ-AUC= 22.4% | pAUC+=  1.6% pAUC-=  0.0%
+    probe_mahal_real_only   : AUC= 96.2% | GZ-AUC= 99.1% | pAUC+= 80.7% pAUC-=  0.0%
+    tta_std                 : AUC= 63.7% | GZ-AUC= 68.2% | pAUC+= 17.8% pAUC-=  4.6%
+    ds_jpeg50               : AUC=  1.2% | GZ-AUC=  0.9% | pAUC+=  0.0% pAUC-= 91.5%
+    abs_ds_jpeg50           : AUC= 98.8% | GZ-AUC= 99.1% | pAUC+= 91.5% pAUC-=  0.0%
+    l2_dz_jpeg50            : AUC= 91.6% | GZ-AUC= 84.1% | pAUC+= 77.8% pAUC-=  0.6%
+    l2_dz_perp_jpeg50       : AUC= 91.0% | GZ-AUC= 82.2% | pAUC+= 75.8% pAUC-=  0.6%
+    ds_webp50               : AUC=  2.2% | GZ-AUC=  0.9% | pAUC+=  0.0% pAUC-= 94.2%
+    abs_ds_webp50           : AUC=  2.7% | GZ-AUC=  1.9% | pAUC+=  0.2% pAUC-= 93.5%
+    l2_dz_webp50            : AUC= 38.4% | GZ-AUC=  9.3% | pAUC+=  2.8% pAUC-=  6.6%
+    l2_dz_perp_webp50       : AUC= 41.8% | GZ-AUC= 10.3% | pAUC+=  3.0% pAUC-=  5.5%
+    ds_rescale50            : AUC= 22.6% | GZ-AUC= 70.1% | pAUC+=  0.6% pAUC-= 32.6%
+    abs_ds_rescale50        : AUC= 34.7% | GZ-AUC= 54.2% | pAUC+=  0.6% pAUC-=  7.3%
+    l2_dz_rescale50         : AUC= 72.2% | GZ-AUC= 50.5% | pAUC+= 21.2% pAUC-=  0.3%
+    l2_dz_perp_rescale50    : AUC= 72.5% | GZ-AUC= 50.5% | pAUC+= 21.5% pAUC-=  0.3%
+    ds_blur08               : AUC= 40.7% | GZ-AUC= 48.6% | pAUC+=  2.5% pAUC-= 19.0%
+    abs_ds_blur08           : AUC= 54.2% | GZ-AUC= 93.5% | pAUC+=  2.8% pAUC-=  3.5%
+    l2_dz_blur08            : AUC= 65.4% | GZ-AUC= 66.4% | pAUC+= 27.1% pAUC-=  2.2%
+    l2_dz_perp_blur08       : AUC= 65.4% | GZ-AUC= 66.4% | pAUC+= 27.4% pAUC-=  2.2%
+
+  [C] Zero-Fake Candidate Scores vs Raw (Paired Bootstrap 95% CI & Exact Conformal TPR):
+    Raw                         : AUC=95.96% (+0.00pp) | pAUC1-5=88.92% (+0.00pp [+0.00,+0.00]) | GZ= 98.1% | ExactM60(F=4.92%): T=90.14% (+0.00pp)
+    TTA_Mean                    : AUC=92.94% (-3.03pp) | pAUC1-5=81.50% (-7.42pp [-11.73,-3.19]) | GZ= 84.1% | ExactM60(F=4.92%): T=83.77% (-6.37pp)
+    TTA_Min                     : AUC=85.05% (-10.92pp) | pAUC1-5=63.61% (-25.31pp [-32.28,-18.38]) | GZ= 44.9% | ExactM60(F=4.92%): T=66.88% (-23.26pp)
+    TTA_Max                     : AUC=88.78% (-7.19pp) | pAUC1-5=63.67% (-25.25pp [-33.24,-14.84]) | GZ= 47.7% | ExactM60(F=4.92%): T=69.37% (-20.77pp)
+    Patch_Top2                  : AUC=97.12% (+1.16pp) | pAUC1-5=89.81% (+0.90pp [-0.96,+3.24]) | GZ= 90.7% | ExactM60(F=4.92%): T=91.41% (+1.27pp)
+    Z_Raw_plus_0.25_ProbeMahal  : AUC=97.06% (+1.10pp) | pAUC1-5=92.01% (+3.09pp [+0.63,+6.62]) | GZ=100.0% | ExactM60(F=4.92%): T=93.02% (+2.88pp)
+    Z_Raw_minus_0.25_ProbeMahal : AUC=91.98% (-3.98pp) | pAUC1-5=72.90% (-16.02pp [-22.29,-9.80]) | GZ= 66.4% | ExactM60(F=4.92%): T=76.33% (-13.81pp)
+    Z_Raw_plus_0.25_CropStd     : AUC=96.82% (+0.86pp) | pAUC1-5=89.97% (+1.05pp [-0.71,+3.36]) | GZ= 93.5% | ExactM60(F=4.92%): T=91.42% (+1.28pp)
+    Z_Raw_plus_0.25_CropHot     : AUC=96.75% (+0.78pp) | pAUC1-5=90.51% (+1.59pp [-0.39,+3.23]) | GZ= 90.7% | ExactM60(F=4.92%): T=91.42% (+1.28pp)
+    Raw_plus_0.5_ds_jpeg50      : AUC=92.77% (-3.19pp) | pAUC1-5=80.62% (-8.30pp [-11.65,-4.29]) | GZ= 76.6% | ExactM60(F=4.92%): T=82.85% (-7.29pp)
+    Raw_minus_0.5_ds_jpeg50     : AUC=97.42% (+1.46pp) | pAUC1-5=91.70% (+2.78pp [+0.63,+5.32]) | GZ=100.0% | ExactM60(F=4.92%): T=92.58% (+2.44pp)
+    Raw_plus_1.0_ds_jpeg50      : AUC=84.90% (-11.06pp) | pAUC1-5=63.61% (-25.31pp [-32.28,-18.38]) | GZ= 44.9% | ExactM60(F=4.92%): T=66.88% (-23.26pp)
+    Raw_minus_1.0_ds_jpeg50     : AUC=98.24% (+2.28pp) | pAUC1-5=92.47% (+3.55pp [+0.68,+7.38]) | GZ=100.0% | ExactM60(F=4.92%): T=93.25% (+3.11pp)
+    Raw_plus_0.5_ds_webp50      : AUC=92.87% (-3.10pp) | pAUC1-5=78.73% (-10.19pp [-14.98,-5.23]) | GZ= 72.0% | ExactM60(F=4.92%): T=81.73% (-8.41pp)
+    Raw_minus_0.5_ds_webp50     : AUC=97.07% (+1.11pp) | pAUC1-5=91.79% (+2.87pp [+0.74,+5.54]) | GZ=100.0% | ExactM60(F=4.92%): T=92.54% (+2.40pp)
+    Raw_plus_1.0_ds_webp50      : AUC=83.92% (-12.04pp) | pAUC1-5=51.30% (-37.62pp [-49.12,-24.90]) | GZ= 18.7% | ExactM60(F=4.92%): T=58.55% (-31.59pp)
+    Raw_minus_1.0_ds_webp50     : AUC=97.65% (+1.69pp) | pAUC1-5=93.55% (+4.63pp [+1.96,+7.95]) | GZ=100.0% | ExactM60(F=4.92%): T=94.44% (+4.30pp)
+    Raw_plus_0.5_ds_rescale50   : AUC=95.52% (-0.44pp) | pAUC1-5=85.48% (-3.44pp [-5.99,-0.62]) | GZ= 96.3% | ExactM60(F=4.92%): T=87.31% (-2.83pp)
+    Raw_minus_0.5_ds_rescale50  : AUC=96.16% (+0.20pp) | pAUC1-5=88.89% (-0.03pp [-1.48,+1.91]) | GZ= 97.2% | ExactM60(F=4.92%): T=90.04% (-0.10pp)
+    Raw_plus_1.0_ds_rescale50   : AUC=94.23% (-1.73pp) | pAUC1-5=80.82% (-8.10pp [-12.27,-3.18]) | GZ= 97.2% | ExactM60(F=4.92%): T=81.74% (-8.40pp)
+    Raw_minus_1.0_ds_rescale50  : AUC=96.16% (+0.20pp) | pAUC1-5=88.02% (-0.90pp [-3.26,+1.78]) | GZ= 93.5% | ExactM60(F=4.92%): T=89.00% (-1.14pp)
+    Raw_plus_0.5_ds_blur08      : AUC=95.64% (-0.32pp) | pAUC1-5=87.64% (-1.28pp [-3.29,+0.85]) | GZ= 97.2% | ExactM60(F=4.92%): T=89.12% (-1.02pp)
+    Raw_minus_0.5_ds_blur08     : AUC=96.04% (+0.08pp) | pAUC1-5=88.86% (-0.06pp [-1.95,+1.79]) | GZ= 97.2% | ExactM60(F=4.92%): T=90.10% (-0.04pp)
+    Raw_plus_1.0_ds_blur08      : AUC=94.92% (-1.04pp) | pAUC1-5=85.26% (-3.66pp [-7.26,+0.41]) | GZ= 91.6% | ExactM60(F=4.92%): T=87.04% (-3.10pp)
+    Raw_minus_1.0_ds_blur08     : AUC=95.69% (-0.27pp) | pAUC1-5=87.39% (-1.53pp [-4.32,+1.44]) | GZ= 94.4% | ExactM60(F=4.92%): T=89.02% (-1.12pp)
+
+### BACKBONE: PE-Core-bigG-14-448 (probes=['orig', 'jpeg50', 'rescale50'])
+
+--- Dataset: wx_post (R=99, F=100 | GrayZone n=60 [R=26, F=34]) ---
+  [A] Physical Response Mean +/- Std by Source (ds_m = s(T(x)) - s(x)):
+    [1] FLUX.2/Texture Images            (n= 25): s0=+0.1227±0.0129 | ds_jpeg50=-0.0004±0.0078 | ds_rescale50=+0.0111±0.0106 | c_std=0.0139
+    [1] GPT Image 2/Texture Images       (n= 25): s0=+0.0549±0.0465 | ds_jpeg50=-0.0138±0.0102 | ds_rescale50=+0.0116±0.0198 | c_std=0.0175
+    [1] Nano Banana 2/Texture Images     (n= 25): s0=+0.0323±0.0232 | ds_jpeg50=-0.0093±0.0103 | ds_rescale50=+0.0047±0.0155 | c_std=0.0166
+    [1] Qwen Image 2.1/Texture Images    (n= 25): s0=+0.0902±0.0216 | ds_jpeg50=-0.0215±0.0088 | ds_rescale50=+0.0068±0.0206 | c_std=0.0193
+    [0] docci                            (n= 50): s0=+0.0180±0.0200 | ds_jpeg50=-0.0066±0.0087 | ds_rescale50=+0.0204±0.0145 | c_std=0.0124
+    [0] reddit                           (n= 49): s0=+0.0493±0.0253 | ds_jpeg50=-0.0053±0.0112 | ds_rescale50=+0.0118±0.0160 | c_std=0.0159
+
+  [B] Standalone Signal Separability (AUROC Full / GrayZone | DOCCI / Reddit if WeChat):
+    s0_raw                  : AUC= 77.0% | GZ-AUC= 59.4% | pAUC+= 46.7% pAUC-=  2.7% | DOCCI= 85.1% Reddit= 68.7%
+    crop_std                : AUC= 60.4% | GZ-AUC= 58.1% | pAUC+=  3.9% pAUC-=  1.7% | DOCCI= 66.0% Reddit= 54.7%
+    crop_range              : AUC= 60.4% | GZ-AUC= 57.8% | pAUC+=  3.7% pAUC-=  0.2% | DOCCI= 66.8% Reddit= 54.0%
+    crop_max_minus_med      : AUC= 55.2% | GZ-AUC= 57.8% | pAUC+= 13.2% pAUC-=  1.9% | DOCCI= 60.9% Reddit= 49.4%
+    crop_top2_mean          : AUC= 78.1% | GZ-AUC= 62.2% | pAUC+= 50.2% pAUC-=  2.2% | DOCCI= 86.4% Reddit= 69.7%
+    crop_embed_disp         : AUC= 33.3% | GZ-AUC= 39.9% | pAUC+=  1.5% pAUC-=  7.9% | DOCCI= 34.6% Reddit= 32.0%
+    probe_mahal_real_only   : AUC= 35.9% | GZ-AUC= 35.6% | pAUC+=  0.0% pAUC-=  4.5% | DOCCI= 28.9% Reddit= 43.1%
+    tta_std                 : AUC= 46.7% | GZ-AUC= 59.3% | pAUC+=  5.0% pAUC-=  5.2% | DOCCI= 42.0% Reddit= 51.5%
+    ds_jpeg50               : AUC= 38.1% | GZ-AUC= 27.6% | pAUC+=  0.0% pAUC-=  9.9% | DOCCI= 38.9% Reddit= 37.2%
+    abs_ds_jpeg50           : AUC= 61.0% | GZ-AUC= 70.5% | pAUC+=  9.9% pAUC-=  4.0% | DOCCI= 63.9% Reddit= 58.0%
+    l2_dz_jpeg50            : AUC= 54.7% | GZ-AUC= 51.1% | pAUC+=  0.0% pAUC-=  0.0% | DOCCI= 67.8% Reddit= 41.4%
+    l2_dz_perp_jpeg50       : AUC= 54.7% | GZ-AUC= 51.0% | pAUC+=  0.0% pAUC-=  0.0% | DOCCI= 67.7% Reddit= 41.3%
+    ds_rescale50            : AUC= 35.8% | GZ-AUC= 46.7% | pAUC+=  3.0% pAUC-=  6.9% | DOCCI= 27.9% Reddit= 43.8%
+    abs_ds_rescale50        : AUC= 39.2% | GZ-AUC= 42.6% | pAUC+=  3.0% pAUC-=  4.7% | DOCCI= 31.5% Reddit= 47.1%
+    l2_dz_rescale50         : AUC= 33.0% | GZ-AUC= 32.2% | pAUC+=  1.5% pAUC-= 16.6% | DOCCI= 36.4% Reddit= 29.4%
+    l2_dz_perp_rescale50    : AUC= 33.0% | GZ-AUC= 32.0% | pAUC+=  1.5% pAUC-= 16.4% | DOCCI= 36.6% Reddit= 29.3%
+
+  [C] Zero-Fake Candidate Scores vs Raw (Paired Bootstrap 95% CI & Exact Conformal TPR):
+    Raw                         : AUC=76.98% (+0.00pp) | pAUC1-5=46.70% (+0.00pp [+0.00,+0.00]) | GZ= 59.4% | ExactWx40(F=4.88%): T=48.93% (+0.00pp) | DOCCI/Red pAUC=68.0/42.6%
+    TTA_Mean                    : AUC=74.59% (-2.39pp) | pAUC1-5=45.46% (-1.24pp [-6.06,+2.51]) | GZ= 52.0% | ExactWx40(F=4.88%): T=47.36% (-1.56pp) | DOCCI/Red pAUC=62.5/41.9%
+    TTA_Min                     : AUC=72.93% (-4.05pp) | pAUC1-5=40.72% (-5.99pp [-11.69,-0.68]) | GZ= 44.3% | ExactWx40(F=4.88%): T=42.86% (-6.07pp) | DOCCI/Red pAUC=60.0/37.6%
+    TTA_Max                     : AUC=73.93% (-3.05pp) | pAUC1-5=48.68% (+1.97pp [-5.33,+8.50]) | GZ= 53.8% | ExactWx40(F=4.88%): T=50.44% (+1.51pp) | DOCCI/Red pAUC=60.0/43.7%
+    Patch_Top2                  : AUC=78.11% (+1.13pp) | pAUC1-5=50.18% (+3.48pp [-1.53,+8.01]) | GZ= 62.2% | ExactWx40(F=4.88%): T=52.08% (+3.15pp) | DOCCI/Red pAUC=65.5/44.0%
+    Z_Raw_plus_0.25_ProbeMahal  : AUC=74.46% (-2.52pp) | pAUC1-5=42.71% (-4.00pp [-12.52,+1.70]) | GZ= 47.6% | ExactWx40(F=4.88%): T=44.22% (-4.71pp) | DOCCI/Red pAUC=50.5/38.3%
+    Z_Raw_minus_0.25_ProbeMahal : AUC=76.84% (-0.14pp) | pAUC1-5=41.12% (-5.59pp [-13.56,+2.75]) | GZ= 62.8% | ExactWx40(F=4.88%): T=44.80% (-4.12pp) | DOCCI/Red pAUC=68.0/34.4%
+    Z_Raw_plus_0.25_CropStd     : AUC=77.68% (+0.70pp) | pAUC1-5=50.16% (+3.45pp [-2.72,+8.33]) | GZ= 60.7% | ExactWx40(F=4.88%): T=51.91% (+2.98pp) | DOCCI/Red pAUC=65.5/42.8%
+    Z_Raw_plus_0.25_CropHot     : AUC=78.51% (+1.53pp) | pAUC1-5=52.91% (+6.20pp [-4.98,+11.44]) | GZ= 64.1% | ExactWx40(F=4.88%): T=54.24% (+5.32pp) | DOCCI/Red pAUC=67.8/44.5%
+    Raw_plus_0.5_ds_jpeg50      : AUC=75.08% (-1.90pp) | pAUC1-5=43.94% (-2.77pp [-7.00,+0.54]) | GZ= 50.3% | ExactWx40(F=4.88%): T=45.97% (-2.96pp) | DOCCI/Red pAUC=61.7/40.9%
+    Raw_minus_0.5_ds_jpeg50     : AUC=77.93% (+0.95pp) | pAUC1-5=47.91% (+1.21pp [-3.51,+5.17]) | GZ= 64.7% | ExactWx40(F=4.88%): T=50.21% (+1.29pp) | DOCCI/Red pAUC=68.8/41.6%
+    Raw_plus_1.0_ds_jpeg50      : AUC=72.72% (-4.26pp) | pAUC1-5=39.96% (-6.74pp [-13.58,-0.01]) | GZ= 40.8% | ExactWx40(F=4.88%): T=41.79% (-7.14pp) | DOCCI/Red pAUC=55.2/37.1%
+    Raw_minus_1.0_ds_jpeg50     : AUC=78.86% (+1.88pp) | pAUC1-5=45.87% (-0.83pp [-10.97,+7.28]) | GZ= 69.1% | ExactWx40(F=4.88%): T=49.19% (+0.27pp) | DOCCI/Red pAUC=66.5/36.6%
+    Raw_plus_0.5_ds_rescale50   : AUC=75.05% (-1.93pp) | pAUC1-5=47.92% (+1.21pp [-5.58,+6.23]) | GZ= 56.9% | ExactWx40(F=4.88%): T=49.77% (+0.85pp) | DOCCI/Red pAUC=61.3/40.8%
+    Raw_minus_0.5_ds_rescale50  : AUC=78.05% (+1.07pp) | pAUC1-5=42.43% (-4.27pp [-8.96,-0.00]) | GZ= 56.8% | ExactWx40(F=4.88%): T=45.09% (-3.84pp) | DOCCI/Red pAUC=68.7/38.2%
+    Raw_plus_1.0_ds_rescale50   : AUC=72.47% (-4.51pp) | pAUC1-5=44.19% (-2.51pp [-10.16,+5.75]) | GZ= 54.3% | ExactWx40(F=4.88%): T=46.00% (-2.92pp) | DOCCI/Red pAUC=57.2/41.2%
+    Raw_minus_1.0_ds_rescale50  : AUC=77.86% (+0.88pp) | pAUC1-5=35.16% (-11.54pp [-18.76,-1.79]) | GZ= 55.0% | ExactWx40(F=4.88%): T=38.65% (-10.27pp) | DOCCI/Red pAUC=67.3/31.9%

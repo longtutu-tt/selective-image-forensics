@@ -41,3 +41,16 @@
    - 严格保护其他智能体资产：未改动 `codex/` 相关克隆（含 `antigravity2/` 本地未提交文件与 30 分钟自动监测目标）、未删除已归档的 12-19 旧 `sif` 克隆，且原始 730 个基线文件零修改。
 2. 按 `AGENTS.md` 建立本轮日期隔离目录 `antigravity/experiments/selective-image-forensics/2026-12-25/session-audit-and-alignment/`，写入 `README.md`、`INTERACTION_LOG.md`、`DECISION_LOG.md`，更新 `antigravity/README.md`，通过 `codex/tools/check_agent_scope.py --agent antigravity` 校验后推送 `origin/main`。
 3. 确立后续每轮固定动作：每轮结束后追加交互与决策记录、通过隔离检查并推送到 `antigravity/`；同时坚持每轮只给 1 个最优建议（延续“受控再退化主动探针最小证伪实验”）。
+
+---
+
+## Round 4（2026-12-25 17:01 +08:00）
+
+### 用户原话
+> 开始,每轮完成实验后用大白话汇报
+
+### 助手执行与答复摘要
+1. 在独立目录 `antigravity/experiments/selective-image-forensics/2026-12-25/active-redeg-probe-falsification/` 编写并运行 `run_active_probe_falsification.py`（RTX 5060 FP16；初次切至 `PE-Core-bigG` 时因 `batch_imgs=2` 占满 8GB 显存中断，已即时修复为 `batch_imgs=1` 断点续跑并完整通过；两个模型与历史缓存特征余弦一致性均精确达到 `1.000000`）。
+2. 全程采用修复后的标准第 $k$ 顺位保形分位数、微信 40/59 与 MLLM-Tex 60/120 全组合精确均值及 1,000 次配对 Bootstrap 95% 置信区间，并追加 4 项混杂排查（微信 `Q_DC` 分桶、文件体积相关性、同体积子集、源头原始格式核查）。
+3. 用大白话向用户汇报实验真相：既明确证伪了 `TTA_Mean` / `ProbeMahal` / `crop_embed_disp`，又指出两项意外强线索（① `PE-Core-L` 上 `JPEG Q50` 二次压缩探针在微信上单信号达 `85.6%`、`Raw - ds_jpeg50` 提 `+6.45 pp` 且不受微信 `Q_DC` 和文件大小混杂；② `PE-Core-bigG` 上零额外算力的五裁剪热点差 `CropHot` 在微信上把同误报检出率从 `48.93%` 拉到 `54.24%`），同时也绝不吹牛，直接捅破必须立刻排查的最后一道致命暗礁——**源头历史格式（原图 JPEG vs 原图 PNG）混杂**以及 `PE-Core-bigG` 上 `ds_jpeg50` 的全量失效问题。
+4. 给出本轮唯一最优下一步建议：在 `antigravity/` 下用 5 分钟跑“同源历史格式杀手对照”（原生 PNG 真图 vs 原生 PNG 假图、原生 JPEG 真图 vs 原生 JPEG 假图，全经同等微信级压缩后再测 `JPEG Q50` 探针与 `CropHot`），彻底一锤定音区分“真物理规律”还是“历史压缩次数假象”。

@@ -1,0 +1,77 @@
+{
+  "within_q_dc_buckets_wx_post": [
+    {
+      "q_dc": 9,
+      "n_real": 15,
+      "n_fake": 22,
+      "pe_l_raw_auc": 0.861,
+      "pe_l_neg_ds_jpeg50_auc": 0.752,
+      "pe_bigg_neg_ds_jpeg50_auc": 0.515
+    },
+    {
+      "q_dc": 10,
+      "n_real": 37,
+      "n_fake": 39,
+      "pe_l_raw_auc": 0.644,
+      "pe_l_neg_ds_jpeg50_auc": 0.876,
+      "pe_bigg_neg_ds_jpeg50_auc": 0.711
+    },
+    {
+      "q_dc": 12,
+      "n_real": 25,
+      "n_fake": 32,
+      "pe_l_raw_auc": 0.7,
+      "pe_l_neg_ds_jpeg50_auc": 0.861,
+      "pe_bigg_neg_ds_jpeg50_auc": 0.674
+    },
+    {
+      "q_dc": 13,
+      "n_real": 22,
+      "n_fake": 7,
+      "pe_l_raw_auc": 0.74,
+      "pe_l_neg_ds_jpeg50_auc": 0.974,
+      "pe_bigg_neg_ds_jpeg50_auc": 0.331
+    }
+  ],
+  "spearman_corr_within_class": {
+    "pe_l_neg_ds_jpeg50_real": {
+      "wx_bytes": 0.069,
+      "pre_bytes": 0.122,
+      "s0": 0.252
+    },
+    "pe_l_neg_ds_jpeg50_fake": {
+      "wx_bytes": -0.089,
+      "pre_bytes": -0.087,
+      "s0": 0.431
+    },
+    "pe_bigg_neg_ds_jpeg50_real": {
+      "wx_bytes": 0.021,
+      "pre_bytes": 0.11,
+      "s0": 0.181
+    },
+    "pe_bigg_neg_ds_jpeg50_fake": {
+      "wx_bytes": 0.013,
+      "pre_bytes": -0.039,
+      "s0": -0.162
+    }
+  },
+  "size_matched_60_110_kib": {
+    "n": 97,
+    "n_real": 46,
+    "n_fake": 51,
+    "wx_bytes_auc": 0.612,
+    "pe_l_raw_auc": 0.741,
+    "pe_l_neg_ds_jpeg50_auc": 0.855
+  },
+  "raw_source_format_before_normalization": {
+    "mllmgenset_large_texture_real": {
+      "JPEG": 181
+    },
+    "mllmgenset_large_texture_fake": {
+      "PNG": 349
+    },
+    "wx_post_real_orig": "JPEG (DOCCI + Reddit)",
+    "wx_post_fake_orig": "PNG (4 MLLM Texture generators)",
+    "uncontrolled_confound_warning": "Pre-history source format (JPEG vs PNG before WeChat/Q75 normalization) is NOT yet controlled; must run PNG-vs-PNG and JPEG-vs-JPEG kill-test next."
+  }
+}
