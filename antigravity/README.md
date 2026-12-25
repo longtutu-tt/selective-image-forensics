@@ -9,6 +9,7 @@
 - [增量多图块扫描消融与无标签在线预算闭环级联实测（2026-12-25）](experiments/selective-image-forensics/2026-12-25/dense-patch-and-online-budget-cascade/)
 - [全 11 套件 + 4 反事实 + 真实微信 + 2026 竞品同台主基准（2026-12-25）](experiments/selective-image-forensics/2026-12-25/full-benchmark-and-2026-baselines/)
 - [假图全流行率频谱、保形工作点 $\alpha$ 扫描与突发假图潮级联压力审计（2026-12-25）](experiments/selective-image-forensics/2026-12-25/prevalence-and-operating-point-audit/)
+- [8 宿主鉴伪器通用插件实测（接入前 vs 接入后，Mode A 零算力内嵌与 Mode B 20% 灰区外挂，2026-12-25）](experiments/selective-image-forensics/2026-12-25/multi-host-plugin-benchmark/)
 - [理论与方法](experiments/selective-image-forensics/2026-12-21/vfm-risk-forensics/docs/theory_and_method.md)
 - [主文 LaTeX](experiments/selective-image-forensics/2026-12-21/vfm-risk-forensics/paper/main.tex)
 - [跨智能体规则](../AGENTS.md)
