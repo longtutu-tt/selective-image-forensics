@@ -1,0 +1,63 @@
+============================================================================================================================
+ZERO-COST 5-CROP HETEROGENEOUS PATCH POOLING AUDIT (PE-Core-L + SigLIP2-L, 7 CORE SUITES + 4 COUNTERFACTUALS)
+============================================================================================================================
+
+### PE-Core-L-14-336
+  [1] Non-Edited Counterfactual FPRs @ Identical Fold-B Split Conformal (alpha=5%):
+    Method                 | CF-Orig  | CF-Resc  | CF-Repo  | CF-W50   | CF-Max
+    Raw_5Mean              |    2.50% |    6.25% |   14.50% |   17.75% |   17.75%
+    Patch_LSE20            |    2.75% |    6.25% |   14.75% |   18.25% |   18.25%
+    Patch_LSE50            |    2.75% |    6.50% |   14.25% |   18.25% |   18.25%
+    Patch_Top2             |    2.50% |    6.25% |   14.50% |   16.25% |   16.25%
+    Patch_Max              |    2.00% |    5.00% |   10.50% |   14.50% |   14.50%
+    Mean_plus_0.25_Hot     |    2.00% |    6.00% |   11.25% |   14.50% |   14.50%
+    Mean_plus_0.25_Std     |    2.00% |    5.50% |   10.75% |   15.25% |   15.25%
+
+  [2] 7-Core Binary Suites Summary (Mean across 7 suites + Per-suite Delta pAUC 1%-5% vs Raw_5Mean):
+    Method                 | Mean AUC     | Mean pAUC1-5   | Mean F/T      | Sig+ / Sig- (pAUC)
+    Raw_5Mean              | 85.88%(+0.00) | 50.47%(+0.00pp) |  4.1%/ 53.4% | 0 / 0 of 7
+    Patch_LSE20            | 86.29%(+0.41) | 51.61%(+1.14pp) |  4.2%/ 54.8% | 5 / 0 of 7
+    Patch_LSE50            | 86.84%(+0.96) | 53.76%(+3.30pp) |  4.1%/ 57.0% | 5 / 0 of 7
+    Patch_Top2             | 87.99%(+2.12) | 57.66%(+7.20pp) |  4.0%/ 61.6% | 4 / 0 of 7
+    Patch_Max              | 88.77%(+2.89) | 60.95%(+10.48pp) |  3.9%/ 63.2% | 5 / 0 of 7
+    Mean_plus_0.25_Hot     | 88.39%(+2.52) | 59.21%(+8.75pp) |  3.9%/ 62.5% | 4 / 0 of 7
+    Mean_plus_0.25_Std     | 88.40%(+2.52) | 58.89%(+8.42pp) |  3.6%/ 61.6% | 4 / 0 of 7
+
+  [3] Per-Suite Breakdown for Raw_5Mean vs Patch_LSE50 vs Patch_Top2 vs Mean_plus_0.25_Hot:
+    wildfake_clean    : Raw= 93.5%(A= 98.9%) | Patch_LSE50= +0.0pp[+0.0,+0.0]  | Patch_Top2= +0.0pp[+0.0,+0.0]  | +0.25Hot= +0.0pp[+0.0,+0.0]
+    wildfake_chain    : Raw= 86.5%(A= 97.2%) | Patch_LSE50= +0.0pp[+0.0,+0.0]  | Patch_Top2= +0.0pp[+0.0,+0.0]  | +0.25Hot= +0.0pp[+0.0,+0.0]
+    ai_vs_real        : Raw= 33.2%(A= 81.6%) | Patch_LSE50= +3.1pp[+1.9,+4.6]* | Patch_Top2= +9.3pp[+5.5,+13.2]* | +0.25Hot=+11.2pp[+6.9,+15.0]*
+    openfake_core     : Raw= 47.9%(A= 90.6%) | Patch_LSE50= +4.5pp[+3.1,+5.8]* | Patch_Top2=+14.6pp[+11.9,+17.5]* | +0.25Hot=+17.5pp[+14.0,+20.8]*
+    openfake_reddit   : Raw= 24.2%(A= 64.2%) | Patch_LSE50= +1.8pp[+0.3,+3.5]* | Patch_Top2= +2.5pp[-0.3,+5.1]  | +0.25Hot= +3.9pp[-0.5,+7.8]
+    mllmgenset_clean  : Raw= 47.3%(A= 92.9%) | Patch_LSE50= +7.6pp[+4.0,+10.9]* | Patch_Top2=+14.4pp[+7.8,+20.0]* | +0.25Hot=+15.5pp[+6.1,+23.3]*
+    mllmgenset_chain  : Raw= 20.7%(A= 75.8%) | Patch_LSE50= +6.1pp[+2.9,+9.7]* | Patch_Top2= +9.6pp[+4.7,+15.2]* | +0.25Hot=+13.1pp[+7.1,+20.1]*
+
+### SigLIP2-L-384 (ZS)
+  [1] Non-Edited Counterfactual FPRs @ Identical Fold-B Split Conformal (alpha=5%):
+    Method                 | CF-Orig  | CF-Resc  | CF-Repo  | CF-W50   | CF-Max
+    Raw_5Mean              |   11.50% |    9.75% |    6.00% |   25.75% |   25.75%
+    Patch_LSE20            |   11.50% |    9.75% |    6.00% |   25.50% |   25.50%
+    Patch_LSE50            |   10.50% |    8.25% |    5.00% |   23.75% |   23.75%
+    Patch_Top2             |    8.00% |    6.25% |    3.25% |   19.75% |   19.75%
+    Patch_Max              |    7.00% |    5.50% |    3.00% |   19.00% |   19.00%
+    Mean_plus_0.25_Hot     |    7.75% |    5.75% |    3.00% |   19.75% |   19.75%
+    Mean_plus_0.25_Std     |    6.75% |    5.75% |    2.75% |   18.25% |   18.25%
+
+  [2] 7-Core Binary Suites Summary (Mean across 7 suites + Per-suite Delta pAUC 1%-5% vs Raw_5Mean):
+    Method                 | Mean AUC     | Mean pAUC1-5   | Mean F/T      | Sig+ / Sig- (pAUC)
+    Raw_5Mean              | 77.73%(+0.00) | 30.17%(+0.00pp) |  8.1%/ 44.9% | 0 / 0 of 7
+    Patch_LSE20            | 77.98%(+0.25) | 30.62%(+0.44pp) |  8.0%/ 45.9% | 2 / 0 of 7
+    Patch_LSE50            | 78.35%(+0.62) | 31.19%(+1.02pp) |  7.4%/ 45.5% | 2 / 0 of 7
+    Patch_Top2             | 79.65%(+1.92) | 34.06%(+3.89pp) |  5.7%/ 44.3% | 3 / 0 of 7
+    Patch_Max              | 80.53%(+2.80) | 35.91%(+5.74pp) |  5.0%/ 43.8% | 3 / 1 of 7
+    Mean_plus_0.25_Hot     | 79.78%(+2.06) | 33.84%(+3.66pp) |  5.4%/ 44.3% | 3 / 0 of 7
+    Mean_plus_0.25_Std     | 80.08%(+2.35) | 34.37%(+4.20pp) |  5.1%/ 43.3% | 2 / 1 of 7
+
+  [3] Per-Suite Breakdown for Raw_5Mean vs Patch_LSE50 vs Patch_Top2 vs Mean_plus_0.25_Hot:
+    wildfake_clean    : Raw= 62.3%(A= 91.9%) | Patch_LSE50= +0.0pp[+0.0,+0.0]  | Patch_Top2= +0.0pp[+0.0,+0.0]  | +0.25Hot= +0.0pp[+0.0,+0.0]
+    wildfake_chain    : Raw= 57.5%(A= 91.7%) | Patch_LSE50= +0.0pp[+0.0,+0.0]  | Patch_Top2= +0.0pp[+0.0,+0.0]  | +0.25Hot= +0.0pp[+0.0,+0.0]
+    ai_vs_real        : Raw= 10.2%(A= 61.1%) | Patch_LSE50= +0.2pp[-0.4,+1.4]  | Patch_Top2= +1.5pp[-1.0,+5.8]  | +0.25Hot= +1.4pp[-1.8,+5.8]
+    openfake_core     : Raw= 37.4%(A= 73.3%) | Patch_LSE50= +2.6pp[+1.1,+4.1]* | Patch_Top2= +5.4pp[+1.0,+9.1]* | +0.25Hot= +5.7pp[+0.8,+10.3]*
+    openfake_reddit   : Raw= 14.8%(A= 59.1%) | Patch_LSE50= -0.7pp[-1.9,+0.6]  | Patch_Top2= -1.6pp[-3.9,+0.6]  | +0.25Hot= -2.6pp[-5.3,+0.5]
+    mllmgenset_clean  : Raw= 21.7%(A= 92.8%) | Patch_LSE50= +2.4pp[-0.2,+5.2]  | Patch_Top2=+11.5pp[+2.2,+18.3]* | +0.25Hot=+11.4pp[+3.9,+18.9]*
+    mllmgenset_chain  : Raw=  7.3%(A= 74.2%) | Patch_LSE50= +2.5pp[+0.6,+6.1]* | Patch_Top2=+10.4pp[+5.5,+15.1]* | +0.25Hot= +9.7pp[+4.9,+14.5]*
