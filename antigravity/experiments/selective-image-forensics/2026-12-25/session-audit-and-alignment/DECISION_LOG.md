@@ -1,0 +1,25 @@
+# 2026-12-25 决策台账与来源核验（antigravity/）
+
+本文件记录本轮在 `antigravity/` 下作出的每项科研与工程决策，以及所参考的跨智能体只读材料元数据。
+
+## 一、决策台账
+
+| 编号 | 证据与问题 | 考虑过的备选方案 | 本轮选择与理由 | 验证结果与限制 |
+|---|---|---|---|---|
+| A-D01 | 12-21 `main.pdf` 仅差 2 行溢页未修，但 12-22 独立审计已发现分位数偏移、PPV 混用配置、缺同口径 `Raw+Grp` 对照与证明缺口 | 方案 1：原地微调 2 行并按旧稿推送；方案 2：不改旧基线，先透明暴露硬伤并对齐科研路线 | **选方案 2**。避免把已知有统计与实现漏洞的版本包装为可投稿终稿，同时保护已做 SHA-256 封存的 730 个基线文件 | 原始 730 文件零改动；旧 PDF 保留作历史对照 |
+| A-D02 | 外脑插件 `ask_gemini_web` 在后台标签页 `waiting_response` 阶段超时（`vis=hidden, responses=0`） | 方案 1：反复重试阻塞当前轮次；方案 2：按零阻塞规则记录状态并立即切回本地推演 | **选方案 2**。遵守外脑回退规范，不阻塞用户，并如实汇报排查方法 | 已在本轮记录外脑超时实况；后续需将 Chrome 中 Gemini Web 标签置于前台确认 |
+| A-D03 | 原始想法与全部实证结果交叉定位出“真假图对同一压缩算子响应不对称”，且 `antigravity2/` 依赖的 `DDA` 在真实微信上崩盘（`45.1%`） | 方案 1：继续微调静态偏移公式；方案 2：立即采集 2,200 张新微信图；方案 3：先在现有零格式/零分辨率捷径的 199 对真微信图 + `Matched-768` 灰区做受控再退化主动探针 $\Delta s(x)$ 最小证伪实验 | **选方案 3**。投入最小、信息增益最大，正结果可立真正原创主方法，负结果可立刻止损收缩为风险审计 + 在线预算闭环级联，避免在未过关的方法上盲目采大图 | 等待用户确认启动实验；尚未执行 GPU 推理 |
+| A-D04 | 本机存在 3 份 `selective-image-forensics` 克隆（`592 MB` / `777 MB` / `134 MB`）及过时临时预览缓存 | 方案 1：删除所有其他克隆；方案 2：仅重建属于 `antigravity/` 的克隆为稀疏按需克隆并清理自身过时临时预览，严格保留其他智能体克隆不动 | **选方案 2**。严格遵守 `AGENTS.md`（另一克隆内含 `antigravity2/` 本地未提交文件且被 Codex 自动任务引用，12-19 旧克隆位于 Codex 目录） | `antigravity/` 克隆由 `592.13 MB` 精简至 `10.76 MB`（工作区 `6.24 MB`），临时缓存再释放约 `30.02 MB`；已安装 `pre-commit` 隔离钩子 |
+| A-D05 | 用户要求每轮对话后自动按仓库规则提交到 `antigravity/` | 方案 1：零散提交文件；方案 2：建立 2026-12-25 隔离目录，固定维护 `README.md` / `INTERACTION_LOG.md` / `DECISION_LOG.md` 并更新 `antigravity/README.md`，每次提交前运行 `check_agent_scope.py --agent antigravity` | **选方案 2**。保证结构清晰、来源可追溯、绝不触碰公共根文件或其他智能体目录 | 由本地 `pre-commit` 钩子与显式范围检查双重核验 |
+
+## 二、跨智能体只读引用来源元数据（未复制修改，仅只读参考）
+
+| 源智能体 | 仓库相对路径 | 来源提交 | 读取日期 | 源文件 SHA-256 | 引用目的 |
+|---|---|---|---|---|---|
+| `codex` | `codex/experiments/selective-image-forensics/2026-12-22/vfm-risk-forensics-revision/README.md` | `419ba5fe0e0c` (`origin/main`) | 2026-12-25 | `932aa2f907c351c5818b048a39591af2e4cf09e2e0b33a8fd6a76871098d9c4e` | 核对修正后的同口径 PPV、微信精确均值、外层 $R^2$、真假漂移与实测延迟 |
+| `codex` | `codex/experiments/selective-image-forensics/2026-12-22/vfm-risk-forensics-revision/docs/论文评估与修改优先级.md` | `419ba5fe0e0c` (`origin/main`) | 2026-12-25 | `d2f47ac41dca52959ffd4fb85abed3979c2b7db0c06beb06709a6c902e8e85b0` | 核对 12-21 原稿统计/实现/理论缺陷清单与局部 ROC 诊断 |
+| `codex` | `codex/experiments/selective-image-forensics/2026-12-22/vfm-risk-forensics-revision/paper/修订主张.md` | `419ba5fe0e0c` (`origin/main`) | 2026-12-25 | `205055eb6d3daa3957fe6eee546f56c6766cd2f0ed5522c0cc97d51446967a76` | 核对收缩后的主张边界 |
+| `codex` | `codex/experiments/selective-image-forensics/2026-12-22/vfm-risk-forensics-revision/paper/修订理论.tex` | `419ba5fe0e0c` (`origin/main`) | 2026-12-25 | `31cb4fa6e84e04d95f18da4871a997da5252fcbf6cdd083dbbcf81e7c8adcdbd` | 核对撤下精确抵消命题后的理论边界 |
+| `antigravity2` | `antigravity2/2026-12-25/p0-p1-baselines-and-sensitivity/NOVELTY_AND_RELATED_WORK_2026_V2.md` | `419ba5fe0e0c` (`origin/main`) | 2026-12-25 | `3f63bc7772bf081fe89d723bfd3d93057759779ad0929c5c77a810103d11baff` | 核对 2026 年底竞品格局（`SaySee`/`ReSIDe`/`RACE`/`CARE`/`RealStats`） |
+| `antigravity2` | `antigravity2/2026-12-24/adadz-v4-plugin-final/README.md` | `81573ae771c7`（仅本机只读克隆，尚未推送远端） | 2026-12-25 | `feccc50d1d607b11dd5434edd9d183fae9822de90a740316f4fafb09cb24efe7` | 核对 `AdaDZ-v4` 在 5 宿主与 `LAION-5B` 上的门控行为及 Route 2 级联表现 |
+| `antigravity2` | `antigravity2/2026-12-24/stage2-grayzone-patch-ablation/README.md` | `81573ae771c7`（仅本机只读克隆，尚未推送远端） | 2026-12-25 | `c31d6352400c8399b09f2145f8ea4365d342a4f49ac949a20d7c646007b62d9c` | 核对灰区多裁剪缓存诊断结果与 GPU 脚本中断状态 |

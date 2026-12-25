@@ -2,7 +2,8 @@
 
 本目录保存用户确认归属 Antigravity 的 2026 年 12 月 21 日工作。迁移时 109 个已跟踪文件内容全部保持不变。
 
-- [VFM 差分校准与级联实验](experiments/selective-image-forensics/2026-12-21/vfm-risk-forensics/)
+- [VFM 差分校准与级联实验（2026-12-21）](experiments/selective-image-forensics/2026-12-21/vfm-risk-forensics/)
+- [会话续接、原始创新可行性审计与本地仓库精简（2026-12-25）](experiments/selective-image-forensics/2026-12-25/session-audit-and-alignment/)
 - [理论与方法](experiments/selective-image-forensics/2026-12-21/vfm-risk-forensics/docs/theory_and_method.md)
 - [主文 LaTeX](experiments/selective-image-forensics/2026-12-21/vfm-risk-forensics/paper/main.tex)
 - [跨智能体规则](../AGENTS.md)
