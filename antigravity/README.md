@@ -6,6 +6,7 @@
 - [会话续接、原始创新可行性审计与本地仓库精简（2026-12-25）](experiments/selective-image-forensics/2026-12-25/session-audit-and-alignment/)
 - [受控再退化主动探针与逐图块一致性最小证伪实验（2026-12-25）](experiments/selective-image-forensics/2026-12-25/active-redeg-probe-falsification/)
 - [同出生格式因果杀手对照与 768×768 零捷径异质图块汇聚验证（2026-12-25）](experiments/selective-image-forensics/2026-12-25/prehistory-format-killtest/)
+- [增量多图块扫描消融与无标签在线预算闭环级联实测（2026-12-25）](experiments/selective-image-forensics/2026-12-25/dense-patch-and-online-budget-cascade/)
 - [理论与方法](experiments/selective-image-forensics/2026-12-21/vfm-risk-forensics/docs/theory_and_method.md)
 - [主文 LaTeX](experiments/selective-image-forensics/2026-12-21/vfm-risk-forensics/paper/main.tex)
 - [跨智能体规则](../AGENTS.md)
