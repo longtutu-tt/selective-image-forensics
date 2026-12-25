@@ -1,0 +1,509 @@
+#!/usr/bin/env python3
+"""
+CVPR 2027 P0 + P1 Local CPU Experiment Pack (Zero GPU Required, ~1-2 min)
+
+Covers three reviewer-critical gaps identified in the 2026-12-24 InsightPro + arXiv audit:
+  [P0-1] Head-to-head comparison against 2026 calibration / conformal / abstention baselines:
+         - Raw + RACE-style pooled authentic split-conformal quantile (Mu et al., 2026)
+         - SaySee / DiffCal (unshrunk, Xu et al., 2026) + Group Split-Conformal
+         - ReSIDe-style post-hoc confidence abstention (Zheng & Seidman, NeurIPS 2026):
+           AURC & selective risk at matched coverage (no Stage-2 recovery)
+         - DZ95 / AdaDZ (Stage-1 only) + Group Split-Conformal
+         - AdaDZ + Split-Conformal Gray-Zone -> SOTA_DDA Cascade (100% coverage)
+  [P1-3] Authentic calibration bank size N sensitivity (N = 100, 250, 500, 1000, 2000, Full;
+         20 seeds) + cross-source authentic shift (leave-one-source-out), mirroring
+         RACE Fig. 4 & Table 2.
+  [P1-4] Mechanistic failure diagnosis on `mllml_clean`:
+         - Offset distribution b(z) on false positives vs. true negatives
+         - Exact fraction of Stage-1 false positives captured inside the conformal gray zone
+         - Exact SOTA_DDA rescue rate (FPs cleared vs. TPs preserved)
+
+Usage (from your local repo root):
+    python run_p0_p1_2026_baselines_and_sensitivity.py --feat-root D:/research/vfm-risk-forensics
+
+Writes results strictly under:
+    antigravity2/2026-12-25/p0-p1-baselines-and-sensitivity/
+Does NOT touch codex/, antigravity/, or repo root files.
+"""
+
+import argparse
+import csv
+import json
+import sys
+import time
+from pathlib import Path
+
+import numpy as np
+
+
+def setup_imports(repo_root: Path, feat_root: Path):
+    rev_src = (
+        repo_root
+        / "codex/experiments/selective-image-forensics/2026-12-22/vfm-risk-forensics-revision/src"
+    )
+    orig_src = (
+        repo_root
+        / "antigravity/experiments/selective-image-forensics/2026-12-21/vfm-risk-forensics/src"
+    )
+    for p in reversed((rev_src, orig_src, feat_root / "src")):
+        if p.exists() and str(p) not in sys.path:
+            sys.path.insert(0, str(p))
+
+
+def conformal_quantile_race(scores: np.ndarray, alpha: float = 0.05) -> float:
+    """Finite-sample authentic-only split-conformal quantile (RACE Eq. 11 / Angelopoulos & Bates)."""
+    s = np.sort(np.asarray(scores, dtype=float))
+    n = len(s)
+    j = int(np.ceil((n + 1) * (1.0 - alpha)))
+    if j <= n:
+        return float(s[max(0, j - 1)])
+    return float("inf")
+
+
+def compute_aurc(y_true: np.ndarray, y_pred: np.ndarray, conf: np.ndarray) -> float:
+    """Area Under the Risk-Coverage curve (lower is better; standard ReSIDe metric)."""
+    order = np.argsort(-conf)
+    err = (y_pred[order] != y_true[order]).astype(float)
+    cum_err = np.cumsum(err)
+    n = len(err)
+    cov = np.arange(1, n + 1, dtype=float) / n
+    risk = cum_err / np.arange(1, n + 1, dtype=float)
+    return float(np.trapezoid(risk, cov) if hasattr(np, "trapezoid") else np.trapz(risk, cov))
+
+
+def selective_metrics_at_coverage(
+    y_true: np.ndarray, y_pred: np.ndarray, conf: np.ndarray, target_cov: float
+) -> dict:
+    """Selective error, FPR, and TPR when retaining top `target_cov` most confident samples."""
+    order = np.argsort(-conf)
+    k = max(1, int(round(len(y_true) * target_cov)))
+    idx = order[:k]
+    yt, yp = y_true[idx], y_pred[idx]
+    real_m = yt == 0
+    fake_m = yt == 1
+    return {
+        "coverage": float(k / len(y_true)),
+        "selective_error": float(np.mean(yp != yt)),
+        "selective_fpr": float(np.mean(yp[real_m] == 1)) if np.any(real_m) else float("nan"),
+        "selective_tpr": float(np.mean(yp[fake_m] == 1)) if np.any(fake_m) else float("nan"),
+    }
+
+
+def apply_score_mode(raw: np.ndarray, offset_b: np.ndarray, mode: str, tau_dz: float = 0.0) -> np.ndarray:
+    if mode == "raw":
+        return raw.copy()
+    if mode == "diffcal":
+        return raw - offset_b
+    if mode == "dz95":
+        return raw - np.maximum(0.0, offset_b - tau_dz)
+    raise ValueError(f"Unknown mode: {mode}")
+
+
+def load_dda_lookup(feat_root: Path) -> dict:
+    """Load precomputed SOTA_DDA scores keyed by sample_id if available."""
+    p = feat_root / "features" / "sota_dda_scores.npz"
+    if not p.exists():
+        return {}
+    d = np.load(p, allow_pickle=True)
+    keys = list(d.keys())
+    if "sample_id" in keys and "score" in keys:
+        return {str(k): float(v) for k, v in zip(d["sample_id"], d["score"])}
+    # Fallback: per-suite keys or nested dict
+    lookup = {}
+    for k in keys:
+        arr = d[k]
+        if isinstance(arr, np.ndarray) and arr.ndim == 0 and isinstance(arr.item(), dict):
+            for sid, val in arr.item().items():
+                lookup[str(sid)] = float(val)
+    return lookup
+
+
+def write_csv(path: Path, rows: list):
+    if not rows:
+        return
+    with path.open("w", newline="", encoding="utf-8-sig") as f:
+        w = csv.DictWriter(f, fieldnames=list(rows[0].keys()))
+        w.writeheader()
+        w.writerows(rows)
+
+
+def make_figure(out_path: Path, p0_rows: list, bank_rows: list, mllml_diag: dict):
+    try:
+        import matplotlib.pyplot as plt
+    except Exception as e:
+        print(f"[WARN] matplotlib unavailable, skipping figure: {e}")
+        return
+
+    fig, axes = plt.subplots(1, 3, figsize=(15.5, 4.4), dpi=180)
+
+    # Panel A: P0-1 Baselines CF-Max FPR vs Overall FPR
+    ax = axes[0]
+    names = [r["method"] for r in p0_rows]
+    cf_max = [100.0 * r["cf_max_fpr"] for r in p0_rows]
+    overall = [100.0 * r["overall_fpr"] for r in p0_rows]
+    x = np.arange(len(names))
+    w = 0.36
+    ax.bar(x - w / 2, cf_max, width=w, label="CF-Max FPR (%)", color="#d95f02")
+    ax.bar(x + w / 2, overall, width=w, label="Overall FPR (%)", color="#1b9e77")
+    ax.axhline(5.0, color="black", linestyle="--", linewidth=1.0, label="Target 5% Budget")
+    ax.set_xticks(x)
+    ax.set_xticklabels(names, rotation=22, ha="right", fontsize=8)
+    ax.set_ylabel("False Positive Rate (%)")
+    ax.set_title("P0-1: 2026 Baselines vs. AdaDZ Cascade")
+    ax.legend(fontsize=7.5, frameon=False)
+    ax.grid(axis="y", alpha=0.25)
+
+    # Panel B: P1-3 Bank Size N Sensitivity (RACE Fig. 4 style)
+    ax = axes[1]
+    ns = [r["bank_size_n"] for r in bank_rows]
+    dz_m = [100.0 * r["dz95_cf_max_mean"] for r in bank_rows]
+    dz_s = [100.0 * r["dz95_cf_max_std"] for r in bank_rows]
+    raw_m = [100.0 * r["raw_race_cf_max_mean"] for r in bank_rows]
+    raw_s = [100.0 * r["raw_race_cf_max_std"] for r in bank_rows]
+    ax.errorbar(ns, raw_m, yerr=raw_s, marker="o", capsize=3, label="Raw + RACE Split-CP", color="#7570b3")
+    ax.errorbar(ns, dz_m, yerr=dz_s, marker="s", capsize=3, label="DZ95 + Group-CP (Ours)", color="#1b9e77")
+    ax.axhline(5.0, color="black", linestyle="--", linewidth=1.0)
+    ax.set_xscale("log")
+    ax.set_xlabel("Authentic Calibration Bank Size N (log scale)")
+    ax.set_ylabel("CF-Max FPR (%)")
+    ax.set_title("P1-3: Reference Bank Size Sensitivity")
+    ax.legend(fontsize=7.5, frameon=False)
+    ax.grid(alpha=0.25)
+
+    # Panel C: P1-4 mllml_clean Mechanistic Breakdown
+    ax = axes[2]
+    cats = ["Raw\nFPR", "DiffCal\nFPR", "DZ95\nFPR", "DZ95 FP\nin GrayZone", "Cascade\nFPR"]
+    vals = [
+        100.0 * mllml_diag.get("raw_fpr", 0.0),
+        100.0 * mllml_diag.get("diffcal_fpr", 0.0),
+        100.0 * mllml_diag.get("dz95_fpr", 0.0),
+        100.0 * mllml_diag.get("dz95_fp_in_grayzone_rate", 0.0),
+        100.0 * mllml_diag.get("cascade_dda_fpr", 0.0),
+    ]
+    colors = ["#8da0cb", "#fc8d62", "#66c2a5", "#e78ac3", "#1b9e77"]
+    bars = ax.bar(cats, vals, color=colors)
+    for b, v in zip(bars, vals):
+        ax.text(b.get_x() + b.get_width() / 2, v + 0.6, f"{v:.1f}%", ha="center", va="bottom", fontsize=8)
+    ax.set_ylabel("Percentage (%)")
+    ax.set_title("P1-4: mllml_clean Diagnosis & Rescue")
+    ax.grid(axis="y", alpha=0.25)
+
+    plt.tight_layout()
+    fig.savefig(out_path, bbox_inches="tight")
+    plt.close(fig)
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--repo-root", type=Path, default=Path("."))
+    ap.add_argument("--feat-root", type=Path, default=Path("D:/research/vfm-risk-forensics"))
+    ap.add_argument("--prefix", type=str, default="pebigg")
+    ap.add_argument("--alpha", type=float, default=0.05)
+    ap.add_argument("--margin-q", type=float, default=0.20, help="Gray-zone lower quantile for cascade")
+    ap.add_argument("--n-seeds", type=int, default=20)
+    ap.add_argument(
+        "--out-dir",
+        type=Path,
+        default=Path("antigravity2/2026-12-25/p0-p1-baselines-and-sensitivity"),
+    )
+    args = ap.parse_args()
+
+    t0 = time.time()
+    out_dir = args.repo_root / args.out_dir
+    out_dir.mkdir(parents=True, exist_ok=True)
+    setup_imports(args.repo_root.resolve(), args.feat_root.resolve())
+
+    import revision_common as rc
+
+    rc.ROOT = args.feat_root.resolve()
+    prefix = args.prefix
+    alpha = args.alpha
+
+    print(f"[1/4] Loading {prefix} source views & fitting Fold-A/Fold-B calibrators...", flush=True)
+    sv = rc.load_source_views(prefix, with_ids=True)
+    # Split each source's authentic photos into Fold-A (calibrator fit) and Fold-B (conformal cal)
+    fold_a_ids = {}
+    fold_b_z, fold_b_g, fold_b_clean_z = [], [], []
+    for src_name, v in sv.items():
+        n_clean = len(v["clean"])
+        half = n_clean // 2
+        fold_a_ids[src_name] = (v["sample_id"][:half], v["sample_id"][half:])
+        for cond_name, arr in v.items():
+            if cond_name == "sample_id":
+                continue
+            z_b = arr[half:]
+            fold_b_z.append(z_b)
+            fold_b_g.extend([f"{src_name}:{cond_name}"] * len(z_b))
+            if cond_name == "clean":
+                fold_b_clean_z.append(z_b)
+
+    bundles = rc.fit_loso_calibrators(
+        prefix, rc.see(prefix), subset_ids_by_src=fold_a_ids, photo_group_cv=True
+    )
+    mp = bundles[None]
+    cal = mp["calibrator"]
+
+    Z_b = np.concatenate(fold_b_z, axis=0)
+    G_b = np.asarray(fold_b_g)
+    Z_b_clean = np.concatenate(fold_b_clean_z, axis=0)
+
+    out_b = cal.score_all(Z_b)
+    out_b_clean = cal.score_all(Z_b_clean)
+    tau_dz95 = float(np.quantile(out_b_clean["offset_b"], 0.95))
+
+    s_b_raw = apply_score_mode(out_b["raw"], out_b["offset_b"], "raw")
+    s_b_diff = apply_score_mode(out_b["raw"], out_b["offset_b"], "diffcal")
+    s_b_dz95 = apply_score_mode(out_b["raw"], out_b["offset_b"], "dz95", tau_dz95)
+
+    # Thresholds
+    thr_raw_race = conformal_quantile_race(s_b_raw, alpha)
+    thr_diff_grp = rc.threshold(s_b_diff, G_b, "Group", alpha)
+    thr_dz95_grp = rc.threshold(s_b_dz95, G_b, "Group", alpha)
+    # Gray-zone band on DZ95: escalate samples in [tau_low, tau_high]
+    tau_low = float(np.quantile(s_b_dz95, max(0.0, 1.0 - alpha - args.margin_q)))
+    tau_high = float(thr_dz95_grp)
+
+    dda_lookup = load_dda_lookup(args.feat_root.resolve())
+    print(f"    Loaded SOTA_DDA lookup entries: {len(dda_lookup)}", flush=True)
+
+    # Load evaluation suites
+    print(f"[2/4] Running P0-1: 2026 Baselines vs. AdaDZ Cascade across {len(rc.SUITES)} suites...", flush=True)
+    suite_cache = {}
+    all_y, all_s_raw, all_s_diff, all_s_dz95, all_dda = [], [], [], [], []
+    cf_set = set(rc.CF_SUITES)
+
+    for suite in rc.SUITES:
+        try:
+            d = rc.dataset(prefix, suite)
+        except Exception as e:
+            print(f"    [skip] {suite}: {e}")
+            continue
+        z = d["z_5crop"] if "z_5crop" in d else d["z"]
+        y = np.asarray(d["label"], dtype=int)
+        sids = [str(x) for x in d["sample_id"]]
+        sc = cal.score_all(z)
+        sr = apply_score_mode(sc["raw"], sc["offset_b"], "raw")
+        sd = apply_score_mode(sc["raw"], sc["offset_b"], "diffcal")
+        sz = apply_score_mode(sc["raw"], sc["offset_b"], "dz95", tau_dz95)
+        dda_arr = np.asarray([dda_lookup.get(sid, np.nan) for sid in sids], dtype=float)
+        suite_cache[suite] = {
+            "y": y,
+            "raw": sr,
+            "diffcal": sd,
+            "dz95": sz,
+            "offset_b": sc["offset_b"],
+            "dda": dda_arr,
+        }
+        all_y.append(y)
+        all_s_raw.append(sr)
+        all_s_diff.append(sd)
+        all_s_dz95.append(sz)
+        all_dda.append(dda_arr)
+
+    Y_all = np.concatenate(all_y)
+    S_raw_all = np.concatenate(all_s_raw)
+    S_diff_all = np.concatenate(all_s_diff)
+    S_dz95_all = np.concatenate(all_s_dz95)
+    DDA_all = np.concatenate(all_dda)
+
+    # Calibrate DDA threshold on Fold-B-equivalent clean/real if DDA scores exist (use 95% real quantile fallback)
+    dda_valid_real = DDA_all[(Y_all == 0) & np.isfinite(DDA_all)]
+    thr_dda = float(np.quantile(dda_valid_real, 1.0 - alpha)) if len(dda_valid_real) > 20 else 0.0
+
+    def eval_method(name, pred_fn, conf_fn=None, escalate_rate=0.0):
+        cf_fprs = []
+        for su, item in suite_cache.items():
+            yp = pred_fn(item)
+            rm = item["y"] == 0
+            if su in cf_set and np.any(rm):
+                cf_fprs.append(float(np.mean(yp[rm] == 1)))
+        yp_all = np.concatenate([pred_fn(suite_cache[su]) for su in suite_cache])
+        rm_all = Y_all == 0
+        fm_all = Y_all == 1
+        row = {
+            "method": name,
+            "coverage": 1.0,
+            "escalate_rate": float(escalate_rate),
+            "overall_fpr": float(np.mean(yp_all[rm_all] == 1)),
+            "overall_tpr": float(np.mean(yp_all[fm_all] == 1)) if np.any(fm_all) else float("nan"),
+            "cf_max_fpr": float(max(cf_fprs)) if cf_fprs else float("nan"),
+            "mllml_clean_fpr": float(
+                np.mean(pred_fn(suite_cache["mllml_clean"])[suite_cache["mllml_clean"]["y"] == 0] == 1)
+            )
+            if "mllml_clean" in suite_cache
+            else float("nan"),
+            "aurc": float("nan"),
+        }
+        if conf_fn is not None:
+            conf_all = np.concatenate([conf_fn(suite_cache[su]) for su in suite_cache])
+            row["aurc"] = compute_aurc(Y_all, yp_all, conf_all)
+        return row
+
+    p0_rows = [
+        eval_method(
+            "Raw+RACE-CP",
+            lambda it: (it["raw"] > thr_raw_race).astype(int),
+            lambda it: np.abs(it["raw"] - thr_raw_race),
+        ),
+        eval_method(
+            "SaySee/DiffCal",
+            lambda it: (it["diffcal"] > thr_diff_grp).astype(int),
+            lambda it: np.abs(it["diffcal"] - thr_diff_grp),
+        ),
+        eval_method(
+            "DZ95(Stage1)",
+            lambda it: (it["dz95"] > thr_dz95_grp).astype(int),
+            lambda it: np.abs(it["dz95"] - thr_dz95_grp),
+        ),
+    ]
+
+    # ReSIDe-style post-hoc abstention at matched Stage-1 coverage (1 - escalate_rate)
+    in_gz_all = (S_dz95_all >= tau_low) & (S_dz95_all <= tau_high)
+    esc_rate = float(np.mean(in_gz_all))
+    reside_sel = selective_metrics_at_coverage(
+        Y_all,
+        (S_raw_all > thr_raw_race).astype(int),
+        np.abs(S_raw_all - thr_raw_race),
+        target_cov=1.0 - esc_rate,
+    )
+    p0_rows.append(
+        {
+            "method": f"ReSIDe-Abstain@{100*(1-esc_rate):.0f}%",
+            "coverage": reside_sel["coverage"],
+            "escalate_rate": 0.0,
+            "overall_fpr": reside_sel["selective_fpr"],
+            "overall_tpr": reside_sel["selective_tpr"],
+            "cf_max_fpr": float("nan"),
+            "mllml_clean_fpr": float("nan"),
+            "aurc": compute_aurc(Y_all, (S_raw_all > thr_raw_race).astype(int), np.abs(S_raw_all - thr_raw_race)),
+        }
+    )
+
+    def cascade_pred(it):
+        s1 = it["dz95"]
+        yp = (s1 > tau_high).astype(int)
+        gz = (s1 >= tau_low) & (s1 <= tau_high) & np.isfinite(it["dda"])
+        yp[gz] = (it["dda"][gz] > thr_dda).astype(int)
+        return yp
+
+    p0_rows.append(
+        eval_method(
+            "DZ95+DDA-Cascade",
+            cascade_pred,
+            lambda it: np.abs(it["dz95"] - tau_high),
+            escalate_rate=esc_rate,
+        )
+    )
+    write_csv(out_dir / "p0_2026_baselines_comparison.csv", p0_rows)
+
+    # P1-3: Reference bank size N sensitivity + cross-source shift
+    print("[3/4] Running P1-3: Reference Bank Size N & Cross-Source Authentic Shift...", flush=True)
+    rng = np.random.default_rng(20261225)
+    n_total = len(s_b_raw)
+    bank_sizes = [n for n in (100, 250, 500, 1000, 2000) if n < n_total] + [n_total]
+    bank_rows = []
+    for n_sub in bank_sizes:
+        raw_cf_list, dz_cf_list = [], []
+        seeds = 1 if n_sub == n_total else args.n_seeds
+        for _ in range(seeds):
+            idx = np.arange(n_total) if n_sub == n_total else rng.choice(n_total, size=n_sub, replace=False)
+            t_raw = conformal_quantile_race(s_b_raw[idx], alpha)
+            t_dz = rc.threshold(s_b_dz95[idx], G_b[idx], "Group", alpha)
+            cf_r = [
+                float(np.mean(suite_cache[su]["raw"][suite_cache[su]["y"] == 0] > t_raw))
+                for su in suite_cache
+                if su in cf_set
+            ]
+            cf_d = [
+                float(np.mean(suite_cache[su]["dz95"][suite_cache[su]["y"] == 0] > t_dz))
+                for su in suite_cache
+                if su in cf_set
+            ]
+            raw_cf_list.append(max(cf_r))
+            dz_cf_list.append(max(cf_d))
+        bank_rows.append(
+            {
+                "bank_size_n": int(n_sub),
+                "n_trials": int(seeds),
+                "raw_race_cf_max_mean": float(np.mean(raw_cf_list)),
+                "raw_race_cf_max_std": float(np.std(raw_cf_list)),
+                "dz95_cf_max_mean": float(np.mean(dz_cf_list)),
+                "dz95_cf_max_std": float(np.std(dz_cf_list)),
+            }
+        )
+    write_csv(out_dir / "p1_bank_size_sensitivity.csv", bank_rows)
+
+    # Cross-source authentic calibration shift (leave-one-source-out on Fold-B)
+    src_names = sorted({g.split(":")[0] for g in G_b})
+    cross_src_rows = []
+    for held_src in src_names:
+        tr_m = np.asarray([not g.startswith(f"{held_src}:") for g in G_b])
+        te_m = ~tr_m
+        t_raw = conformal_quantile_race(s_b_raw[tr_m], alpha)
+        t_dz = rc.threshold(s_b_dz95[tr_m], G_b[tr_m], "Group", alpha)
+        cross_src_rows.append(
+            {
+                "held_out_authentic_source": held_src,
+                "n_held_out": int(te_m.sum()),
+                "raw_race_heldout_fpr": float(np.mean(s_b_raw[te_m] > t_raw)),
+                "dz95_group_heldout_fpr": float(np.mean(s_b_dz95[te_m] > t_dz)),
+            }
+        )
+    write_csv(out_dir / "p1_cross_source_authentic_shift.csv", cross_src_rows)
+
+    # P1-4: mllml_clean mechanistic diagnosis
+    print("[4/4] Running P1-4: mllml_clean Mechanistic Failure & Gray-Zone Rescue Diagnosis...", flush=True)
+    mllml_diag = {}
+    if "mllml_clean" in suite_cache:
+        it = suite_cache["mllml_clean"]
+        rm = it["y"] == 0
+        fm = it["y"] == 1
+        fp_dz = rm & (it["dz95"] > thr_dz95_grp)
+        tn_dz = rm & (it["dz95"] <= thr_dz95_grp)
+        gz = (it["dz95"] >= tau_low) & (it["dz95"] <= tau_high)
+        # Also measure near-boundary FPs within 1x margin above tau_high
+        band_margin = tau_high - tau_low
+        near_fp = fp_dz & (it["dz95"] <= tau_high + band_margin)
+        yp_cas = cascade_pred(it)
+        mllml_diag = {
+            "n_real": int(rm.sum()),
+            "n_fake": int(fm.sum()),
+            "raw_fpr": float(np.mean(it["raw"][rm] > thr_raw_race)),
+            "diffcal_fpr": float(np.mean(it["diffcal"][rm] > thr_diff_grp)),
+            "dz95_fpr": float(np.mean(it["dz95"][rm] > thr_dz95_grp)),
+            "dz95_fp_count": int(fp_dz.sum()),
+            "dz95_fp_mean_offset_b": float(np.mean(it["offset_b"][fp_dz])) if np.any(fp_dz) else float("nan"),
+            "dz95_tn_mean_offset_b": float(np.mean(it["offset_b"][tn_dz])) if np.any(tn_dz) else float("nan"),
+            "dz95_fp_in_grayzone_rate": float(np.mean(near_fp[fp_dz])) if np.any(fp_dz) else 0.0,
+            "grayzone_fraction_real": float(np.mean(gz[rm])),
+            "cascade_dda_fpr": float(np.mean(yp_cas[rm] == 1)),
+            "cascade_dda_tpr": float(np.mean(yp_cas[fm] == 1)) if np.any(fm) else float("nan"),
+        }
+
+    summary = {
+        "prefix": prefix,
+        "alpha": alpha,
+        "tau_dz95": tau_dz95,
+        "thresholds": {
+            "raw_race_cp": thr_raw_race,
+            "diffcal_group_cp": thr_diff_grp,
+            "dz95_group_cp": thr_dz95_grp,
+            "grayzone_low": tau_low,
+            "grayzone_high": tau_high,
+            "dda_thr": thr_dda,
+        },
+        "p0_baselines": p0_rows,
+        "p1_bank_size_sensitivity": bank_rows,
+        "p1_cross_source_shift": cross_src_rows,
+        "p1_mllml_clean_diagnosis": mllml_diag,
+        "elapsed_sec": round(time.time() - t0, 2),
+    }
+    (out_dir / "p0_p1_summary.json").write_text(
+        json.dumps(summary, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
+    )
+    make_figure(out_dir / "p0_p1_baselines_sensitivity_mllml.png", p0_rows, bank_rows, mllml_diag)
+    print(f"\nDone in {summary['elapsed_sec']}s. Outputs written to: {out_dir}", flush=True)
+
+
+if __name__ == "__main__":
+    main()

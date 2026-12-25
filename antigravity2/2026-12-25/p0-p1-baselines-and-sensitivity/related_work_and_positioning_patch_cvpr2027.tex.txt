@@ -1,0 +1,88 @@
+% ==============================================================================
+% CVPR 2027 Drop-In Patch: Updated Section 2 (Related Work) + Taxonomy Table
+% + Verified 2025-2026 BibTeX Entries (InsightPro API + Nov-Dec 2026 arXiv)
+% ==============================================================================
+
+\section{Related Work}
+\label{sec:related}
+
+\paragraph{AI-generated image detection with frozen VFMs.}
+End-to-end detectors trained on specific generator families frequently exploit JPEG, resolution, or semantic shortcuts~\cite{grommelt2024fakeorjpeg,zheng2024semantic}. Reconstruction-alignment detectors (\texttt{DRCT}~\cite{chen2024drct}, \texttt{B-Free}~\cite{guillaro2025bfree}, \texttt{DDA}~\cite{chen2025dda}) improve cross-generator transfer via self-conditioned reconstructions and content-aware augmentation. Recent 2025--2026 studies show that frozen modern VFMs (\texttt{PE-Core}, \texttt{DINOv3}, \texttt{SigLIP2}) already encode strong forensic structure: \texttt{SimplicityPrevails}~\cite{zhou2026simplicity}, \texttt{SSAFE}~\cite{lee2026ssafe}, \texttt{TAP}~\cite{abdullah2026tap}, and \texttt{STAL}~\cite{li2026stal} probe frozen visual tokens, \texttt{PE-Mamba}~\cite{pemamba2026bmvc} applies selective layer aggregation on \texttt{PE}, and \texttt{SPC}~\cite{spc2026arxiv} performs supervised semantic prototype calibration. Unlike these supervised adaptations, our method requires zero synthetic training labels and operates purely post-hoc on arbitrary frozen hosts.
+
+\paragraph{Real-only forensic calibration and post-hoc debiasing.}
+Modeling authentic-image regularities avoids overfitting to known generators. \textsc{SaySee}~\cite{xu2026saysee} extracts a text-derived authenticity direction and subtracts real-only format/content offsets $b(z)$, while \texttt{RealStats}~\cite{zisman2026realstats} aggregates training-free real-only ECDF $p$-values and \texttt{RACE}~\cite{mu2026race} trains authentic-only global--local modules with a pooled authentic quantile threshold. In parallel, Yang~\etal~\cite{yang2026aaai} apply a post-hoc scalar logit shift to frozen detectors to counter fake-to-real recall drift under unseen generators. However, unshrunk offset subtraction (\textsc{SaySee}) induces clean-photo drift and negative transfer on strong probed hosts, whereas pooled authentic quantiles (\texttt{RACE}, \texttt{RealStats}) lose exchangeability under heavy recompression (e.g., WebP-50). Our \textsc{AdaDZ} restores authentic exchangeability via empirical-Bayes dead-zone shrinkage and an $R^2$-based \texttt{No-Op} gate with negligible CPU overhead.
+
+\paragraph{Conformal risk control, selective abstention, and cascades.}
+Split Conformal Prediction~\cite{vovk2005conformal,lei2018splitconformal} provides finite-sample error bounds under exchangeability and has been applied to bound false positives in zero-shot machine-generated text detection~\cite{zhu2025mcp}. In image forensics, \texttt{ReSIDe}~\cite{zheng2026reside} learns post-hoc multi-layer confidence aggregators on labeled validation sets to abstain under covariate shift (reducing AURC), while \texttt{CARE}~\cite{sheikh2026care} converts frozen detector scores into authentic-only split-conformal $p$-values and $e$-values for multi-image case-level human triage. Distinct from \texttt{ReSIDe} (which abstains without resolving uncertain samples) and \texttt{CARE} (case-level human review without compression debiasing), we couple zero-fake compression debiasing with single-image ternary conformal routing into an orthogonal pixel-level Stage-2 backend, achieving 100\% coverage with bounded FPR and low compute (Table~\ref{tab:related_taxonomy}).
+
+\begin{table*}[t]
+\centering
+\caption{\textbf{Positioning against 2025--2026 forensic calibration and selective-prediction methods.} Existing works address subsets of zero-fake operation, finite-sample FPR control, or abstention, but none combine do-no-harm compression debiasing with a 100\%-coverage heterogeneous cascade.}
+\label{tab:related_taxonomy}
+\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{lccccccc}
+\toprule
+Method & Venue & Zero-Fake & Training-Free & Comp.\ Debias & Do-No-Harm Gate & Finite-Sample FPR & 100\%-Cov Cascade \\
+\midrule
+\textsc{SaySee}~\cite{xu2026saysee} & arXiv '26 & \checkmark & \checkmark & Linear $b(z)$ & -- & -- & -- \\
+\texttt{Yang et al.}~\cite{yang2026aaai} & AAAI '26 & -- & Post-hoc & Scalar shift & -- & -- & -- \\
+\texttt{RealStats}~\cite{zisman2026realstats} & AISTATS '26 & \checkmark & \checkmark & -- & -- & Real ECDF & -- \\
+\texttt{ReSIDe}~\cite{zheng2026reside} & NeurIPS '26 & -- & Post-hoc & -- & -- & -- (AURC) & -- (Abstains) \\
+\texttt{CARE}~\cite{sheikh2026care} & BMVC-W '26 & \checkmark & Post-hoc & -- & -- & Case $e$-val & Human triage \\
+\texttt{RACE}~\cite{mu2026race} & arXiv '26 & \checkmark & -- & Implicit & -- & Pooled CP & -- \\
+\midrule
+\textbf{Ours (\textsc{AdaDZ} + Cascade)} & CVPR '27 & \checkmark & \checkmark & Dead-zone $\tau^*$ & \checkmark ($R^2$) & Group CP & \checkmark (Stage-2) \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+% ==============================================================================
+% VERIFIED BIBTEX ENTRIES TO APPEND TO references.bib
+% ==============================================================================
+% @article{xu2026saysee,
+%   title={Must You See Fakes to Catch Fakes? Language Says What to Look For, Real Images What to Ignore},
+%   author={Xu, Tianchi and Zhou, Yuxuan and Zhang, Yuheng and Guan, Yanan and Dai, Tao and Xia, Shu-Tao},
+%   journal={arXiv preprint arXiv:2611.22650},
+%   year={2026}
+% }
+% @inproceedings{zheng2026reside,
+%   title={Post-hoc Selective Classification for Reliable Synthetic Image Detection},
+%   author={Zheng, Kaixiang and Seidman, Jacob H.},
+%   booktitle={Advances in Neural Information Processing Systems (NeurIPS)},
+%   year={2026}
+% }
+% @article{mu2026race,
+%   title={Real-Anchored Complementary Evidence for Generalizable AI-Generated Image Detection},
+%   author={Mu, Wenpeng and Sun, Tanfeng and Shao, Zhenyu and Xu, Qiang and Jiang, Xinghao},
+%   journal={arXiv preprint arXiv:2611.27161},
+%   year={2026}
+% }
+% @inproceedings{sheikh2026care,
+%   title={Case-Level Risk Control for Synthetic-Image Triage under Unseen-Generator Shift},
+%   author={Sheikh, Md. Faisal},
+%   booktitle={BMVC Workshop on Trustworthy Visual AI for Online and Public Safety},
+%   year={2026}
+% }
+% @inproceedings{zisman2026realstats,
+%   title={RealStats: A Rigorous Real-Only Statistical Framework for Fake Image Detection},
+%   author={Zisman, Haim and Shaham, Uri},
+%   booktitle={Proceedings of the International Conference on Artificial Intelligence and Statistics (AISTATS)},
+%   year={2026}
+% }
+% @inproceedings{yang2026aaai,
+%   title={Your AI-Generated Image Detector Can Secretly Achieve SOTA Accuracy, If Calibrated},
+%   author={Yang, Muli and Goenawan, Gabriel James and Wang, Henan and Qin, Huaiyuan and Xu, Chenghao and Yang, Yanhua and Fang, Fen and Sun, Ying and Lim, Joo-Hwee and Zhu, Hongyuan},
+%   booktitle={Proceedings of the AAAI Conference on Artificial Intelligence (AAAI)},
+%   volume={40},
+%   number={14},
+%   pages={11622--11630},
+%   year={2026}
+% }
+% @inproceedings{zhu2025mcp,
+%   title={Reliably Bounding False Positives: A Zero-Shot Machine-Generated Text Detection Framework via Multiscaled Conformal Prediction},
+%   author={Zhu, Xiaowei and Ren, Yubing and Cao, Yanan and Lin, Xixun and Fang, Fang and Li, Yangxi},
+%   booktitle={Proceedings of the Association for Computational Linguistics (ACL)},
+%   note={arXiv:2505.05084},
+%   year={2025}
+% }
