@@ -1,10 +1,10 @@
 {
-  "out_root": "release/",
+  "out_root": "iccv2027_submission_ready",
   "double_blind_leaks": 0,
   "overleaf_zip": {
-    "path": "release/iccv2027_overleaf_latex.zip",
-    "bytes": 3086949,
-    "sha256": "cd896008999adc94789a803e7d7e469de10e098ad00f7fa66b3efadc9e3856cb",
+    "path": "iccv2027_overleaf_latex.zip",
+    "bytes": 3090393,
+    "sha256": "5496bcbef28446394d3a7e585da91bb22ced7f7f31497610fdee85814002631a",
     "file_count": 17,
     "files": [
       {
@@ -14,8 +14,8 @@
       },
       {
         "path": "suppl_main.tex",
-        "bytes": 43453,
-        "sha256": "7ad967de131146daf40fa9a5a4693c2949671b29746af8859dc6936ad14c9017"
+        "bytes": 51061,
+        "sha256": "06f999c85591c0278796c37024b8f8feda2edf983e6c915069bbcaf4639a4c5c"
       },
       {
         "path": "preamble.tex",
@@ -39,13 +39,13 @@
       },
       {
         "path": "sec/0_abstract.tex",
-        "bytes": 2365,
-        "sha256": "dee71c6036b221877ebb25f5a7b69a703893467f962195ae5e6d37ebd0d08666"
+        "bytes": 2422,
+        "sha256": "53f67dafad7eb2f39a6bbe41d366820f9fb15cb52d0707accb57f0152eda4311"
       },
       {
         "path": "sec/1_intro.tex",
-        "bytes": 6331,
-        "sha256": "298a904c35599ae59eefaba6d6f14aea4aee3c89f18f30e73a406029cf1c2026"
+        "bytes": 6402,
+        "sha256": "c78bcaa988b460fb8992dd1ed6f971b54da40d96ac981e0ef893a68efc430926"
       },
       {
         "path": "sec/2_related.tex",
@@ -54,18 +54,18 @@
       },
       {
         "path": "sec/3_method.tex",
-        "bytes": 12546,
-        "sha256": "083021ebf17696b01d60c47dfb56862ed57257bb0d80d3d9314bbb20ca88ac61"
+        "bytes": 12635,
+        "sha256": "211629c8d82a1e889d7642bc55bce2f11a3d04515065c9e5d65a6b79ac586f87"
       },
       {
         "path": "sec/4_experiments.tex",
-        "bytes": 25779,
-        "sha256": "62c442a7118747ab54497adc38455f196556646056e90506486468af8048fb73"
+        "bytes": 25727,
+        "sha256": "39f596399b414b997df79f0f874597d466a18fec3fd50f132d3fc4279078e592"
       },
       {
         "path": "sec/5_conclusion.tex",
-        "bytes": 889,
-        "sha256": "6f335ebcd2db314f96c18cea36fabaf99f440865a84214ddfd2d040c1f409fc6"
+        "bytes": 793,
+        "sha256": "ca75bb1008eec9d958244abe5f8ad092a3e4e11d8a0443c81d1f9910ca4f77c3"
       },
       {
         "path": "figures/fig1_pipeline.pdf",
@@ -74,18 +74,18 @@
       },
       {
         "path": "figures/fig2_prevalence_and_alpha.pdf",
-        "bytes": 54404,
-        "sha256": "20271ba19258ca41c27a4ef72cbec996f6333115d16d845bf2928e67be5e39d2"
+        "bytes": 54241,
+        "sha256": "e3ef0cf32ad7643bdc037fa0e61b8775bcccaf00490309f6eda5a8ea2895f1d1"
       },
       {
         "path": "figures/fig3_pareto_and_multihost.pdf",
-        "bytes": 54204,
-        "sha256": "65f206054daf7272cd034e6cb3d2b11b226450c5c8c8bb0c41e281b7ab930cd9"
+        "bytes": 55252,
+        "sha256": "35098a020a57ebc6911873c6ead6eb1a2268cd8daa7bf77d279542f80c390583"
       },
       {
         "path": "figures/fig4_causal_and_wechat.pdf",
         "bytes": 56608,
-        "sha256": "24ae6c905ef1c456fadd2fe59debd03e7d19956f0e13ae1cfd92399f664f6404"
+        "sha256": "a2d2b4b97cc15c8333cd03548dab7dedbdc01da1d2f3b2d565ba1dcd44604530"
       },
       {
         "path": "figures/fig_suppl_qualitative.pdf",
@@ -95,9 +95,9 @@
     ]
   },
   "code_zip": {
-    "path": "release/iccv2027_code_anonymous.zip",
+    "path": "iccv2027_code_anonymous.zip",
     "bytes": 14250,
-    "sha256": "adea175915e64aed7b06b71264282405f56874c6ed1ca009dc9087b3176a4611",
+    "sha256": "a0ea39dfe89588279836a83e23119cbdc0d9fefff85f98123191bf0f173c52b7",
     "file_count": 7,
     "files": [
       {

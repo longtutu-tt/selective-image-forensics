@@ -22,14 +22,16 @@ photo-disjoint Fold-A/Fold-B caches (ZERO test tuning, ZERO synthetic calibratio
           and all 11 non-flagship hosts (5 VFMs + 6 published 2024-2025 SOTAs).
 
   [Fix 4] Call-Rate-Matched & Config-Matched Latency Reconciliation:
-          Aligns every speedup number strictly to its realized call rate using measured RTX 5060
-          resident stage timings (T_L = 230.0 ms, T_bigG = 1,858.0 ms, CPU plugin = ~0.04 ms),
-          confirming 0.09% agreement with interleaved 80-frame WeChat measurement (578.9 vs 578.4 ms)
-          and exact 3.08x (604 ms) at 20.1% realized calls, plus 5c-PatchLSE vs 2ViewLSE parity.
+          Loads measured RTX 5060 resident stage means directly from audited CSV
+          (`latency_resident_80wechat.csv`: T_L = 191.00 ms mean / 232.02 ms p50,
+          T_bigG = 1,858.05 ms mean; CPU plugin = ~0.018 ms) alongside fresh
+          matched-config signed-dual RTX 5060 CSVs (`latency_signed_resident_80wechat.csv`
+          + per-image CSV) strictly scoped to `PE-Core-L (316M) -> PE-Core-bigG (1.88B)`.
 """
 
 from __future__ import annotations
 
+import csv
 import json
 import math
 import pickle
@@ -89,9 +91,12 @@ CAM_7 = [
 ]
 WEB_4 = [s for s in ALL_11 if s not in CAM_7]
 
-# Measured RTX 5060 Laptop GPU resident stage timings (interleaved 80-image WeChat, min_cos=0.999999)
-T_STAGE1_MS = 230.0
-T_BIGG_MS = 1858.0
+# Load measured RTX 5060 Laptop GPU resident stage means directly from audited CSV (ZERO hardcoded 230ms!)
+_LAT_CSV_PATH = EXP_ROOT / "dense-patch-and-online-budget-cascade" / "latency_resident_80wechat.csv"
+with _LAT_CSV_PATH.open("r", encoding="utf-8") as _f:
+    _LAT_CSV_ROWS = {r["strategy"]: r for r in csv.DictReader(_f)}
+T_STAGE1_MS = float(_LAT_CSV_ROWS["PE-L_LSE50"]["mean_ms"])
+T_BIGG_MS = float(_LAT_CSV_ROWS["bigG_LSE50"]["mean_ms"])
 
 
 def f1_50(tpr: float, fpr: float) -> float:
@@ -422,11 +427,11 @@ def main():
     # =========================================================================
     print("[3/5] Running fair Pareto curve, matched-FPR, 50-seed variance, eta sweep & bursts...", flush=True)
     report_lines.append("\n" + "=" * 124)
-    report_lines.append("AUDIT 3A: HEAD-TO-HEAD PARETO FRONTIER (SIGNED DUAL, CALL-RATE-MATCHED RTX 5060 LATENCY, ALL 3 THRESHOLD REGIMES)")
-    report_lines.append("=" * 124)
+    report_lines.append("AUDIT 3A: HEAD-TO-HEAD PARETO FRONTIER (SIGNED DUAL, AUDITED CSV-MEAN LATENCY FOR PE-L -> PE-bigG, ALL 3 REGIMES)")
+    report_lines.append("=" * 144)
     report_lines.append(
         f"  {'System / Regime':34s} | {'Call%':5s} | {'ms':5s} | {'Spd':5s} | {'W50-F':5s} | {'CFMax':5s} | "
-        f"{'11-F/T (F1)':15s} | {'7Cam-F/T':10s} | {'11-Ex40':7s} | {'WxEx40':6s} | {'XHSEx40':7s}"
+        f"{'11-F/T (F1)':15s} | {'7Cam-F/T':10s} | {'11-T40 F/T':11s} | {'Wx40 F/T':11s} | {'XHS40 F/T':11s}"
     )
 
     def eval_pareto_row(label: str, bank, B: float, regime: str, seeds_50: bool = False):
@@ -437,7 +442,7 @@ def main():
             idx = 1 if is_g else 0
             tau_key = "tau2_05" if is_g else "tau1_05"
             cf_f = {cf: float(np.mean(cf_sc[cf][idx] > fb_sc[None][tau_key])) for cf in CF_4}
-            f11, t11, f1_11, f7, t7, ex40_11 = [], [], [], [], [], []
+            f11, t11, f1_11, f7, t7, ex40_11_f, ex40_11_t = [], [], [], [], [], [], []
             for st in ALL_11:
                 ex, s1n, s2n, y = st_sc[st]
                 sc = s2n if is_g else s1n
@@ -446,10 +451,10 @@ def main():
                 f11.append(fv); t11.append(tv); f1_11.append(f1_50(tv, fv))
                 if st in CAM_7:
                     f7.append(fv); t7.append(tv)
-                _, et = exact_subset_avg_conformal(sc[y == 0], sc[y == 1], 40, 0.05)
-                ex40_11.append(et)
-            _, et_wx = exact_subset_avg_conformal(wx_sc[idx][wx_y == 0], wx_sc[idx][wx_y == 1], 40, 0.05)
-            _, et_xhs = exact_subset_avg_conformal(xhs_sc[idx][xhs_y == 0], xhs_sc[idx][xhs_y == 1], 40, 0.05)
+                ef, et = exact_subset_avg_conformal(sc[y == 0], sc[y == 1], 40, 0.05)
+                ex40_11_f.append(ef); ex40_11_t.append(et)
+            ef_wx, et_wx = exact_subset_avg_conformal(wx_sc[idx][wx_y == 0], wx_sc[idx][wx_y == 1], 40, 0.05)
+            ef_xhs, et_xhs = exact_subset_avg_conformal(xhs_sc[idx][xhs_y == 0], xhs_sc[idx][xhs_y == 1], 40, 0.05)
             cr = 1.0 if is_g else 0.0
             ms = T_BIGG_MS if is_g else T_STAGE1_MS
             rec = {
@@ -461,8 +466,9 @@ def main():
                 "tpr11": float(np.mean(t11)), "tpr11_std": 0.0,
                 "f1_11": float(np.mean(f1_11)),
                 "cam7_fpr": float(np.mean(f7)), "cam7_tpr": float(np.mean(t7)),
-                "ex40_11": float(np.mean(ex40_11)),
-                "wx_ex40": float(et_wx), "xhs_ex40": float(et_xhs),
+                "ex40_11_fpr": float(np.mean(ex40_11_f)), "ex40_11": float(np.mean(ex40_11_t)),
+                "wx_ex40_fpr": float(ef_wx), "wx_ex40": float(et_wx),
+                "xhs_ex40_fpr": float(ef_xhs), "xhs_ex40": float(et_xhs),
                 "wx_frz_docci": float(np.mean(wx_sc[idx][wx_srcs == "docci"] > fb_sc[None][tau_key])),
                 "wx_frz_tpr": float(np.mean(wx_sc[idx][wx_y == 1] > fb_sc[None][tau_key])),
                 "xhs_frz_docci": float(np.mean(xhs_sc[idx][xhs_srcs == "docci"] > fb_sc[None][tau_key])),
@@ -554,16 +560,16 @@ def main():
                     tprs_sp.append(float(np.mean(p_all[y_te == 1])))
                 return float(np.mean(fprs_sp)), float(np.mean(tprs_sp))
 
-            _, wx_ex40 = eval_target40_cascade(wx_sc[0], wx_sc[1], wx_y, n_splits=50)
-            _, xhs_ex40 = eval_target40_cascade(xhs_sc[0], xhs_sc[1], xhs_y, n_splits=50)
-            ex40_11 = []
+            wx_ex40_fpr, wx_ex40 = eval_target40_cascade(wx_sc[0], wx_sc[1], wx_y, n_splits=50)
+            xhs_ex40_fpr, xhs_ex40 = eval_target40_cascade(xhs_sc[0], xhs_sc[1], xhs_y, n_splits=50)
+            ex40_11_f, ex40_11_t = [], []
             for st in ALL_11:
                 _, s1n, s2n, y = st_sc[st]
-                _, et_s = eval_target40_cascade(s1n, s2n, y, n_splits=15)
-                ex40_11.append(et_s)
+                ef_s, et_s = eval_target40_cascade(s1n, s2n, y, n_splits=50)
+                ex40_11_f.append(ef_s); ex40_11_t.append(et_s)
 
             cr = float(np.mean(c11_s))
-            ms = T_STAGE1_MS + cr * T_BIGG_MS + 0.04
+            ms = T_STAGE1_MS + cr * T_BIGG_MS + 0.018
             cf_means = {cf: float(np.mean(cf_seeds[cf])) for cf in CF_4}
             rec = {
                 "label": label, "B": B, "regime": regime,
@@ -574,8 +580,9 @@ def main():
                 "tpr11": float(np.mean(t11_s)), "tpr11_std": float(np.std(t11_s)),
                 "f1_11": float(np.mean(f1_s)),
                 "cam7_fpr": float(np.mean(f7_s)), "cam7_tpr": float(np.mean(t7_s)),
-                "ex40_11": float(np.mean(ex40_11)),
-                "wx_ex40": wx_ex40, "xhs_ex40": xhs_ex40,
+                "ex40_11_fpr": float(np.mean(ex40_11_f)), "ex40_11": float(np.mean(ex40_11_t)),
+                "wx_ex40_fpr": wx_ex40_fpr, "wx_ex40": wx_ex40,
+                "xhs_ex40_fpr": xhs_ex40_fpr, "xhs_ex40": xhs_ex40,
                 "wx_frz_docci": float(np.mean(wx_docci_s)), "wx_frz_tpr": float(np.mean(wx_tpr_s)),
                 "xhs_frz_docci": float(np.mean(xhs_docci_s)), "xhs_frz_tpr": float(np.mean(xhs_tpr_s)),
             }
@@ -584,7 +591,9 @@ def main():
             f"{rec['cf_w50']*100:4.2f}% | {rec['cf_max']*100:4.2f}% | "
             f"{rec['fpr11']*100:4.1f}/{rec['tpr11']*100:4.1f} ({rec['f1_11']*100:4.1f}) | "
             f"{rec['cam7_fpr']*100:4.2f}/{rec['cam7_tpr']*100:4.1f} | "
-            f"{rec['ex40_11']*100:6.2f}% | {rec['wx_ex40']*100:5.2f}% | {rec['xhs_ex40']*100:6.2f}%"
+            f"{rec['ex40_11_fpr']*100:4.2f}/{rec['ex40_11']*100:5.2f}% | "
+            f"{rec['wx_ex40_fpr']*100:4.2f}/{rec['wx_ex40']*100:5.2f}% | "
+            f"{rec['xhs_ex40_fpr']*100:4.2f}/{rec['xhs_ex40']*100:5.2f}%"
         )
         return rec
 
@@ -1060,16 +1069,36 @@ def main():
     _, cc80_2v, _ = run_signed_stream(wx_sc[0][ix80], wx_sc[1][ix80], c_bench["c1"], w0_bench, c_bench["tau1_05"], c_bench["tau2_05"], B=0.20, eta=0.25, perm=np.arange(80))
     _, cc80_5c, _ = run_signed_stream(s1_5c_n[ix80], s2_5c_n[ix80], c_bench["c1"], w0_bench, c_bench["tau1_05"], c_bench["tau2_05"], B=0.20, eta=0.25, perm=np.arange(80))
 
+    fresh_lat_path = OUT_DIR / "latency_signed_resident_80wechat.csv"
+    fresh_lat = {}
+    if fresh_lat_path.exists():
+        with fresh_lat_path.open("r", encoding="utf-8") as _f:
+            fresh_lat = {r["strategy"]: r for r in csv.DictReader(_f)}
+
     lat_audit = {
+        "scoped_pair": "PE-Core-L-14-336 (316M) -> PE-Core-bigG-14-448 (1.88B)",
         "cpu_plugin_us_per_img": round(us_per_img, 2),
-        "rtx5060_stage1_ms": T_STAGE1_MS,
-        "rtx5060_stage2_ms": T_BIGG_MS,
-        "measured_80wx_ms_at_18_75pct": 578.9,
-        "additive_formula_at_18_75pct_ms": round(T_STAGE1_MS + 0.1875 * T_BIGG_MS + us_per_img / 1000.0, 2),
+        "audited_csv_pe_l_mean_ms": T_STAGE1_MS,
+        "audited_csv_pe_l_p50_ms": float(_LAT_CSV_ROWS["PE-L_LSE50"]["p50_ms"]),
+        "audited_csv_pe_bigg_mean_ms": T_BIGG_MS,
+        "audited_csv_pe_bigg_p50_ms": float(_LAT_CSV_ROWS["bigG_LSE50"]["p50_ms"]),
+        "audited_csv_measured_18_75pct_ms": float(_LAT_CSV_ROWS["PatchLSE-OnlineB20"]["mean_ms"]),
+        "audited_csv_measured_18_75pct_speedup": float(_LAT_CSV_ROWS["PatchLSE-OnlineB20"]["speedup_vs_bigg"]),
+        "audited_csv_measured_21_25pct_ms": float(_LAT_CSV_ROWS["Raw-OnlineB20"]["mean_ms"]),
+        "audited_csv_measured_21_25pct_speedup": float(_LAT_CSV_ROWS["Raw-OnlineB20"]["speedup_vs_bigg"]),
+        "csv_mean_additive_at_20_1pct_ms": round(T_STAGE1_MS + 0.201 * T_BIGG_MS + us_per_img / 1000.0, 2),
+        "csv_mean_additive_at_20_1pct_speedup": round(T_BIGG_MS / (T_STAGE1_MS + 0.201 * T_BIGG_MS + us_per_img / 1000.0), 2),
         "signed_80wx_2view_call_rate": float(np.mean(cc80_2v)),
         "signed_80wx_5crop_call_rate": float(np.mean(cc80_5c)),
-        "matched_20_1pct_ms": round(T_STAGE1_MS + 0.201 * T_BIGG_MS + us_per_img / 1000.0, 2),
-        "matched_20_1pct_speedup": round(T_BIGG_MS / (T_STAGE1_MS + 0.201 * T_BIGG_MS + us_per_img / 1000.0), 2),
+        "fresh_signed_2view_measured_ms": float(fresh_lat["Signed_OnlineB20_2ViewLSE"]["mean_ms"]) if fresh_lat else None,
+        "fresh_signed_2view_call_rate": float(fresh_lat["Signed_OnlineB20_2ViewLSE"]["realized_call_rate"]) if fresh_lat else None,
+        "fresh_signed_2view_speedup": float(fresh_lat["Signed_OnlineB20_2ViewLSE"]["speedup_vs_bigg"]) if fresh_lat else None,
+        "fresh_signed_5c_measured_ms": float(fresh_lat["Signed_OnlineB20_5cLSE"]["mean_ms"]) if fresh_lat else None,
+        "fresh_signed_5c_call_rate": float(fresh_lat["Signed_OnlineB20_5cLSE"]["realized_call_rate"]) if fresh_lat else None,
+        "fresh_signed_5c_speedup_vs_2v_bigg": float(fresh_lat["Signed_OnlineB20_5cLSE"]["speedup_vs_bigg"]) if fresh_lat else None,
+        "fresh_signed_5c_speedup_vs_5c_bigg": round(
+            float(fresh_lat["bigG_PosTail_5cLSE"]["mean_ms"]) / float(fresh_lat["Signed_OnlineB20_5cLSE"]["mean_ms"]), 2
+        ) if fresh_lat else None,
     }
     summary["audit5_latency_reconciliation"] = lat_audit
     report_lines.append("\n" + "=" * 124)

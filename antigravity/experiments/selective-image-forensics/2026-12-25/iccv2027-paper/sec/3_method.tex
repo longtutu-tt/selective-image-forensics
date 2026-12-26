@@ -114,9 +114,9 @@ w_{t+1} = w_t + \eta (B - c_t), \qquad w_1 = w_0 \ge 0, \quad \eta = 0.25.
 \label{eq:online_budget}
 \end{equation}
 
-\begin{theorem}[Unconditional $O(1/T)$ Budget Convergence]
+\begin{theorem}[Unconditional Upper Bound and $O(1/T)$ Convergence]
 \label{thm:budget}
-For \textbf{any} deterministic or adversarial stream $(x_1,\dots,x_T)$ with arbitrary prevalence $\pi_1,\dots,\pi_T \in [0,1]$, Eq.~\eqref{eq:online_budget} with strict $c_t = \mathbb{I}(|s^{(1)}_t - c_1| < w_t)$ satisfies unconditionally:
+For \textbf{any} deterministic or adversarial stream $(x_1,\dots,x_T)$ with arbitrary prevalence $\pi_1,\dots,\pi_T \in [0,1]$, Eq.~\eqref{eq:online_budget} with strict $c_t = \mathbb{I}(|s^{(1)}_t - c_1| < w_t)$ satisfies the unconditional upper bound and, when $|s^{(1)}_t - c_1| \le R$, the two-sided $O(1/T)$ bound:
 \begin{equation}
 \begin{aligned}
 \frac{1}{T}\sum_{t=1}^{T} c_t &\;\le\; B + \frac{w_0 + \eta(1 - B)}{\eta T}, \\

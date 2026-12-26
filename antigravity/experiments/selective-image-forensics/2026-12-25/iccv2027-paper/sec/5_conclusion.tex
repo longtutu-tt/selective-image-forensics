@@ -1,7 +1,7 @@
+\vspace{-4pt}
 \section{Conclusion}
 \label{sec:conclusion}
 
-We presented a zero-fake, plug-and-play forensic framework for social platforms facing unseen generators, lossy transcoding, and shifting prevalence.
-Guided by causal falsification of re-compression probes, it unifies sparse patch pooling (\patchlse), one-sided positive-tail calibration (\postail) with a Fold-A drift gate, exact group conformal control ($\alpha \in \{5\%,10\%,15\%\}$), and an unclipped signed online budget tracker (\onlineb) with unconditional $O(1/T)$ convergence.
-Across 12 detectors, 11 suites, 4 counterfactuals, and 399 real WeChat/Xiaohongshu pairs, our plugin cuts flagship WebP-50 FPR ($21.0\%{\to}3.0\%$), beats SaySee on $6/6$ VFMs and both platforms, and lifts all 11 non-flagship hosts at $3.08\times$ matched speedup under routing-agnostic control.
+We presented a zero-fake, plug-and-play forensic framework unifying sparse patch pooling (\patchlse), Fold-A-gated positive-tail calibration (\postail), exact group conformal control ($\alpha \in \{5\%,10\%,15\%\}$), and an unclipped signed online tracker (\onlineb) with an unconditional $O(1/T)$ budget upper bound (two-sided under bounded scores).
+Across 12 detectors, 11 suites, 4 counterfactuals, and 399 WeChat/XHS pairs, it cuts flagship W50 FPR ($21.0\%{\to}3.0\%$), beats SaySee on $6/6$ VFMs and both platforms, and lifts all 11 non-flagship hosts at $20\%$ calls under equal-FPR and routing-agnostic control ($2.9\times$--$3.2\times$ verified on PE-L$\to$bigG).
 More platforms and tighter online bounds remain future work.

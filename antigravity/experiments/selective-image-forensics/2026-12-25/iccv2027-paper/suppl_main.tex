@@ -65,7 +65,7 @@ Because $\hat\tau^{\mathrm{grp}}_\alpha = \max_{h \in \mathcal{G}} \hat\tau_{\al
 for any mixture weights $\omega \in \Delta^{|\mathcal{G}|-1}$.
 Under an uncalibrated test law $Q$, for every $g \in \mathcal{G}$ the event $E = \{s > \hat\tau^{\mathrm{grp}}_\alpha\}$ satisfies $Q_S(E) \le P_{g,S}(E) + \mathrm{TV}(Q_S, P_{g,S}) \le \alpha + \mathrm{TV}(Q_S, P_{g,S})$; taking the minimum over $g$ completes the bound. \hfill$\square$
 
-\subsection{Proof of Theorem~2 (Unconditional Online \texorpdfstring{$O(1/T)$}{O(1/T)} Budget Convergence)}
+\subsection{Proof of Theorem~2 (Unconditional Budget Upper Bound and Bounded-Score \texorpdfstring{$O(1/T)$}{O(1/T)} Convergence)}
 Consider the unclipped signed dual controller $w_1 = w_0 \ge 0$, strict escalation rule $c_t = \mathbb{I}(|s^{(1)}_t - c_1| < w_t) \in \{0,1\}$, and linear update $w_{t+1} = w_t + \eta(B - c_t)$ with $\eta > 0$ and $B \in (0,1)$.
 
 \paragraph{1. Exact telescoping identity.}
@@ -95,7 +95,7 @@ Base case $t=1$ is immediate. Assume $w_t \le w_{\max}$:
     \item If $w_t > R$: then $|s^{(1)}_t - c_1| \le R < w_t$, so $c_t = 1$ and $w_{t+1} = w_t - \eta(1-B) < w_t \le w_{\max}$.
     \item If $w_t \le R$: since $c_t \ge 0$, $w_{t+1} = w_t + \eta(B - c_t) \le R + \eta B \le w_{\max}$.
 \end{itemize}
-Substituting $w_{T+1} \le w_{\max}$ into~\eqref{eq:app_telescope} yields the lower bound $\frac{1}{T}\sum_{t=1}^T c_t \ge B - \max(0, R + \eta B - w_0)/(\eta T)$, establishing the unconditional two-sided $O(1/T)$ bound.
+Substituting $w_{T+1} \le w_{\max}$ into~\eqref{eq:app_telescope} yields the lower bound $\frac{1}{T}\sum_{t=1}^T c_t \ge B - \max(0, R + \eta B - w_0)/(\eta T)$, establishing the two-sided $O(1/T)$ bound under bounded scores $|s^{(1)}_t - c_1| \le R$.
 \emph{Adversarial boundary verification:} Unlike clipped $\max(0,\cdot)$ controllers (which suffer $100\%$ calls when $s^{(1)}_t \equiv c_1$ and $50.15\%$ when $|s^{(1)}_t - c_1| \equiv 10^{-6}$ by discarding negative budget debt), our unclipped signed controller locks all three adversarial streams ($s^{(1)}_t \equiv c_1$, $|s^{(1)}_t - c_1| \equiv 10^{-6}$, and alternating $R{=}5$) to $20.20\%$ over $T{=}2{,}000$ ($B{=}0.20, \eta{=}0.25$), strictly within $[20.00\%, 20.24\%]$ (automated regression tests in \texttt{verify\_plugin\_package.py}).
 
 \paragraph{Routing-agnostic finite-sample FPR bound under adaptive $w_t$.}
@@ -194,7 +194,7 @@ $^*$Cached center-crop embeddings on WeChat were not extracted for SigLIP2-L / D
 \label{app:prevalence}
 Table~\ref{tab:app_prevalence} reports full prevalence-spectrum PPV/F1 on the consistent WebP-50 stress cohort (\texttt{excl=laion5b}) and three-way routing (Fast-Real / Escalated / Fast-Fake) at $\pi{=}50\%$ across four streaming suites.
 Even at $\pi{=}50\%$, Raw+Grp-CP trails \postail by $-4.2\pp$ F1 and $-5.35\pp$ balanced accuracy on WebP-50.
-In streaming cascades under $\pi{=}50\%$, unclipped signed \onlineb locks Stage-2 calls to $19.7\%$--$21.4\%$ ($2.96\times$--$3.11\times$ speedup) by directly fast-intercepting $10.1\%$--$34.0\%$ obvious fakes at Stage-1.
+In streaming cascades under $\pi{=}50\%$, unclipped signed \onlineb locks Stage-2 calls to $19.7\%$--$21.4\%$ ($3.16\times$--$3.33\times$ CSV-mean speedup on PE-Core-L$\to$PE-Core-bigG) by directly fast-intercepting $10.1\%$--$34.0\%$ obvious fakes at Stage-1.
 
 \begin{table*}[t]
 \centering
@@ -213,10 +213,10 @@ DiffCal + Grp-CP & 92.90\% & 60.9 / \textbf{72.3\%} & 88.1 / \textbf{88.4\%} & 9
 \midrule
 \textbf{Streaming Suite ($\pi{=}50\%$)} & \textbf{Static Call} & \textbf{\onlineb Call} & \textbf{Fast-Real} & \textbf{Escalated} & \textbf{Fast-Fake} & \textbf{\onlineb F1 (Speedup)} \\
 \midrule
-WildFake-Chain & 15.0\% & 19.7\% & 46.2\% & 19.7\% & \textbf{34.0\%} & 93.8\% (3.11$\times$) \\
-OpenFake-Reddit & 34.9\% & 20.8\% & 69.1\% & 20.8\% & \textbf{10.1\%} & 53.7\% (3.02$\times$) \\
-MLLM-Matched768 & 44.0\% & 21.1\% & 54.7\% & 21.1\% & \textbf{24.1\%} & 69.3\% (2.99$\times$) \\
-Real Mobile WeChat & 49.3\% & 21.4\% & 61.9\% & 21.4\% & \textbf{16.8\%} & 65.3\% (2.96$\times$) \\
+WildFake-Chain & 15.0\% & 19.7\% & 46.2\% & 19.7\% & \textbf{34.0\%} & 93.8\% (3.33$\times$) \\
+OpenFake-Reddit & 34.9\% & 20.8\% & 69.1\% & 20.8\% & \textbf{10.1\%} & 53.7\% (3.22$\times$) \\
+MLLM-Matched768 & 44.0\% & 21.1\% & 54.7\% & 21.1\% & \textbf{24.1\%} & 69.3\% (3.18$\times$) \\
+Real Mobile WeChat & 49.3\% & 21.4\% & 61.9\% & 21.4\% & \textbf{16.8\%} & 65.3\% (3.16$\times$) \\
 \bottomrule
 \end{tabular}%
 }
@@ -278,15 +278,17 @@ $^*$4-crop watermark-excluded \texttt{4c-NoBR-LSE50} (zero image cropping, dropp
 \end{minipage}
 \end{table*}
 
-\paragraph{RTX~5060 resident latency protocol and call-rate reconciliation.}
-Both PE-Core-L (316M) and PE-Core-bigG (1.88B) are loaded simultaneously in FP16 on an NVIDIA GeForce RTX~5060 Laptop GPU (8\,GB VRAM; peak footprint $4{,}712.6\,\text{MB}$).
-To eliminate laptop thermal-throttling bias, standalone and cascade timings are interleaved over 80 randomized WeChat frames after GPU warmup, verifying exact numerical consistency ($\min\cos = 0.999999$) against cached embeddings.
-Measured resident stage latencies: Stage-1 PE-Core-L (5-crop) $= 230.0\,\text{ms/img}$, Stage-2 PE-Core-bigG (5-crop) $= 1{,}858.0\,\text{ms/img}$ (identical 5-crop neural pass for both 2ViewLSE and 5c-\patchlse), and full CPU plugin execution (\patchlse + \postail + signed \onlineb) $= 17.9\,\mu\text{s/img}$ ($0.018\,\text{ms}$).
-On the 80-frame WeChat stream at $18.75\%$ realized calls, the interleaved measurement ($578.9\,\text{ms/img}$, $240.0\,\text{ms}$ median, $3.21\times$) agrees with the additive model $230.0 + c \cdot 1858.0 + 0.02 = 578.4\,\text{ms}$ within $0.09\%$.
-To ensure strict call-rate parity with our 11-suite Mode~B evaluations ($20.1\%$ mean calls), Table~3 and main-text claims report the call-rate-matched latency \textbf{$603\,\text{ms/img}$} (\textbf{$3.08\times$} speedup).
+\paragraph{RTX~5060 resident latency protocol and dual-CSV verification (scoped to PE-Core-L$\to$PE-Core-bigG).}
+All latency and speedup claims apply specifically to the verified \textbf{PE-Core-L-14-336 (316M) $\to$ PE-Core-bigG-14-448 (1.88B)} pair (heterogeneous Stage-1 hosts scale according to their own Stage-1 latency $T_1$).
+Both towers are loaded simultaneously in FP16 on an NVIDIA GeForce RTX~5060 Laptop GPU (8\,GB VRAM; peak footprint $4{,}712.6\,\text{MB}$), with standalone and cascade strategies randomly interleaved per image over 80 WeChat frames (76 real / 4 fake, seed 20261222) after GPU warmup, verifying exact numerical parity ($\min\cos = 0.999999$) against cached embeddings.
+We audit two complete resident CSV records with zero magic constants:
+(1) \textbf{Uncontended-VRAM baseline (\texttt{latency\_resident\_80wechat.csv}):} Stage-1 PE-Core-L mean $= 191.00\,\text{ms/img}$ (median $232.02\,\text{ms}$, p95 $261.30\,\text{ms}$), Stage-2 PE-Core-bigG mean $= 1{,}858.05\,\text{ms/img}$ (median $2{,}196.35\,\text{ms}$), and full CPU plugin execution (\patchlse + \postail + signed \onlineb) $= 17.9\,\mu\text{s/img}$ ($0.018\,\text{ms}$).
+Directly measured interleaved cascades yield \textbf{$578.90\,\text{ms}$ ($3.21\times$)} at $18.75\%$ calls and \textbf{$602.12\,\text{ms}$ ($3.09\times$)} at $21.25\%$ calls (linearly bracketing $20.1\%$ at $591.4\,\text{ms}$ / $3.14\times$, transparently showing $+16$--$40\,\text{ms}$ interleaving/thermal overhead above the CSV-mean additive formula $191.00 + c{\cdot}1858.05 + 0.018 = 564.5\,\text{ms}$ [$3.29\times$] used uniformly across $B$ in Table~3).
+(2) \textbf{Fresh matched-config signed-dual verification (\texttt{latency\_signed\_resident\_80wechat.csv} + per-image CSV):} directly times the exact unclipped signed dual + \postailq + both \texttt{2ViewLSE} and \texttt{5c-\patchlse} on GPU, confirming \texttt{2ViewLSE}/\texttt{5c-\patchlse} forward-pass parity (PE-L median $118.2$ vs.\ $116.8\,\text{ms}$; bigG median $3{,}613.7$ vs.\ $3{,}482.6\,\text{ms}$ under concurrent desktop VRAM contention causing 6--7/80 WDDM paging spikes) and measured end-to-end speedups of \textbf{$2.87\times$} (\texttt{2ViewLSE}, $22.50\%$ calls, $1{,}230.0$ vs.\ $3{,}526.8\,\text{ms}$) and \textbf{$2.93\times$} (\texttt{5c-\patchlse}, $21.25\%$ calls, $1{,}153.1$ vs.\ $3{,}383.3\,\text{ms}$; $3.06\times$ vs.\ bigG-\texttt{2ViewLSE}).
+Together, both resident runs establish a verified \textbf{$2.9\times$--$3.2\times$} end-to-end speedup for PE-Core-L$\to$PE-Core-bigG around $B{=}20\%$.
 
 \paragraph{Anonymous Reproducible Code Package.}
-The accompanying \texttt{code/} directory provides a clean, self-contained PyTorch/NumPy implementation (\texttt{zero\_fake\_plugin}) covering \texttt{patch\_lse} / \texttt{two\_view\_lse}, \texttt{PosTailCalibrator} (with photo-grouped CV and the exact strictly Fold-A-only multi-view group-conformal drift gate), \texttt{std\_group\_conformal\_quantile}, \texttt{OnlineBudgetCascade} (unclipped signed dual update $w_{t+1} = w_t + \eta(B-c_t)$ with strict `<` escalation and selectable \texttt{strict\_union\_bound}, \texttt{separate\_alpha}, and \texttt{joint\_empirical} modes), and an automated verification suite (\texttt{verify\_plugin\_package.py}) confirming Proposition~1--2, Theorem~1, Theorem~2 burst stability, and all three adversarial boundary counterexamples ($s^{(1)}_t \equiv c_1$, $|s^{(1)}_t - c_1| \equiv 10^{-6}$, alternating $R{=}5$).
+The accompanying \texttt{code/} directory provides a clean, self-contained PyTorch/NumPy implementation (\texttt{zero\_fake\_plugin}) covering \texttt{patch\_lse} / \texttt{two\_view\_lse}, \texttt{PosTailCalibrator} (with photo-grouped CV and the exact strictly Fold-A-only multi-view group-conformal drift gate), \texttt{std\_group\_conformal\_quantile}, \texttt{OnlineBudgetCascade} (unclipped signed dual update $w_{t+1} = w_t + \eta(B-c_t)$ with strict ``$<$'' escalation and selectable \texttt{strict\_union\_bound}, \texttt{separate\_alpha}, and \texttt{joint\_empirical} modes), and an automated verification suite (\texttt{verify\_plugin\_package.py}) confirming Proposition~1--2, Theorem~1, Theorem~2 burst stability, and all three adversarial boundary counterexamples ($s^{(1)}_t \equiv c_1$, $|s^{(1)}_t - c_1| \equiv 10^{-6}$, alternating $R{=}5$).
 
 \paragraph{Broader Impact and Adaptive Threat Model.}
 Automated synthetic-image moderation carries asymmetric societal risks: excessive false positives penalize authentic photographers and journalists (especially under lossy mobile compression or non-photographic web domains), whereas missed fakes enable visual disinformation at scale.
@@ -362,8 +364,9 @@ All excess frozen FPR concentrates solely on the \textbf{4 web-graphic suites} (
 
 \paragraph{Unified strictly Fold-A-only drift gate (18/18 LOSO cells), 50-seed invariance, adversarial boundary tests, and 11-host strict Bonferroni $\alpha/2$ audit.}
 Table~\ref{tab:app_gate_online}a reports our unified strictly Fold-A-only drift gate across all 6 VFM hosts and all 3 LOSO folds ($18$ cells total; zero Fold-B data and zero held-out LOSO sources touched, and \texttt{proto\_fmt} verified 100\% COCO-only): $g_{\mathrm{cal}} = \mathbb{I}[R^2_{\mathrm{CV}} \ge 0.45 \land \widehat{\mathrm{FPR}}_{\mathcal{D}_A^{\mathrm{comp2}}}(\hat\tau_{\mathrm{FA}}^{(\mathrm{mv})}) > 0.05]$ cleanly turns ON for high-drift zero-shot PE hosts across $3/3$ LOSO folds and OFF for SigLIP2-ZS and all three supervised probes across $3/3$ LOSO folds.
-Table~\ref{tab:app_gate_online}b confirms across 50 stream permutations that unclipped signed \onlineb is order-invariant ($20.10\%{\pm}0.04\%$ calls), outperforms Random-20\% (CF-Max $9.66\%$) and Static-M20 ($28.60\%$ calls), satisfies Theorem~2 even on adversarial boundary inputs ($s^{(1)}_t \equiv c_1$ and $|s^{(1)}_t - c_1| \equiv 10^{-6}$ locked at $20.20\% \le 20.24\%$), and adds just \textbf{$17.9\,\mu\text{s/img}$} CPU overhead.
+Table~\ref{tab:app_gate_online}b confirms across 50 stream permutations that unclipped signed \onlineb exhibits low permutation variance ($20.10\%{\pm}0.04\%$ calls), outperforms Random-20\% (CF-Max $9.66\%$) and Static-M20 ($28.60\%$ calls), satisfies Theorem~2 even on adversarial boundary inputs ($s^{(1)}_t \equiv c_1$ and $|s^{(1)}_t - c_1| \equiv 10^{-6}$ locked at $20.20\% \le 20.24\%$), and adds just \textbf{$17.9\,\mu\text{s/img}$} CPU overhead.
 Table~\ref{tab:app_bonf11} completes the routing-agnostic guarantee audit across all 11 non-flagship hosts under strict Bonferroni $\alpha/2$ ($\le 5\%$ guaranteed): \textbf{11/11 hosts} achieve simultaneous 11-suite TPR/F1 gains ($+2.0$ to $+9.9\pp$ TPR, $+3.7$ to $+14.4\pp$ F1) while capping 11-suite FPR at $1.1\%$--$4.8\% \le 5\%$ on every single host.
+Finally, Table~\ref{tab:app_matchedfpr} provides complete \textbf{equal-FPR statistical verification} with zero discarded FPRs: (a) 50-split Target-40 realized $(\text{FPR}, \text{TPR})$ and paired bootstrap $95\%$ CIs across all 11 suites, WeChat, and Xiaohongshu---confirming \onlineb (Sep.-$\alpha$) achieves \emph{simultaneously lower FPR and higher TPR} than PE-Core-L on all three benchmarks ($+6.16\pp$ $[+5.72, +6.59]$ on 11 suites at $3.73\%$ vs.\ $4.77\%$ FPR; $+10.48\pp$ on WeChat; $+7.02\pp$ on Xiaohongshu; and $+7.24\pp$ $[+6.74, +7.75]$ under CalMargin at matched $4.67\%$ FPR)---and (b) exact matched-FPR (\texttt{T@5.0\%} at identical $4.92\%$ test FPR and threshold-free \texttt{pAUC 1\%--5\%}) on the continuous routed margin $M_{\mathrm{casc}}(x_t) = c_t(s^{(2)}_t{-}\hat\tau^{(2)}) + (1{-}c_t)(s^{(1)}_t{-}\hat\tau^{(1)})$ across all 11 non-flagship hosts, confirming \textbf{11/11 hosts win} with suite-level $95\%$ CIs strictly $>0$ ($+5.99$ to $+15.76\pp$ \texttt{T@5\%}; $+7.52$ to $+15.38\pp$ \texttt{pAUC}; $11/11$ win on both WeChat and Xiaohongshu).
 
 \begin{table*}[t]
 \centering
@@ -404,6 +407,49 @@ DINOv3-L (Sup.) & 0.67\% & \textbf{1.1}/36.8 (50.8) & +7.7 / +10.5 & 0.80/39.8 &
 PE-Core-L (Sup.) & 1.14\% & \textbf{1.5}/51.9 (65.1) & +7.9 / +9.2 & 1.29/58.0 & 5.7/38.6 & FatFormer (CVPR'24) & 6.32\% & \textbf{4.7}/22.8 (34.3) & +8.1 / +12.8 & 2.08/20.4 & 1.0/6.5 \\
 SigLIP2-L (Sup.) & 1.10\% & \textbf{2.3}/46.5 (59.3) & +8.7 / +13.7 & 2.51/53.1 & 0.0/17.8 & B-Free (CVPR'25) & 0.48\% & \textbf{1.7}/33.7 (48.5) & +5.4 / +6.9 & 1.62/34.7 & 0.0/18.3 \\
 \multicolumn{6}{@{}c|}{\textit{All 5 VFM hosts: 11-FPR $1.1\%$--$4.4\%$, 7Cam-FPR $0.8\%$--$3.3\%$}} & DDA (NeurIPS'25) & 0.43\% & \textbf{1.3}/37.6 (51.8) & +6.4 / +7.7 & 1.36/35.7 & 0.7/20.8 \\
+\bottomrule
+\end{tabular}%
+}
+\end{table*}
+
+\begin{table*}[t]
+\centering
+\caption{\textbf{Complete Equal-FPR Verification (Zero Discarded FPRs): (a) 50-Split Target-40 Realized $(\text{FPR},\text{TPR})$ + Paired $95\%$ CIs and (b) Exact Matched-FPR (\texttt{T@5.0\%} at Identical $4.92\%$ F, \texttt{pAUC 1\%--5\%}) Across All 11 Non-Flagship Hosts} via continuous routed margin $M_{\mathrm{casc}}(x_t)$ (25 stream permutations, 1,000-draw paired bootstrap CIs). Every single non-flagship host ($11/11$) wins at exact matched FPR with $95\%$ CI strictly $>0$.}
+\label{tab:app_matchedfpr}
+\resizebox{\textwidth}{!}{%
+\setlength{\tabcolsep}{3.4pt}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+\multicolumn{7}{@{}c}{\textbf{(a) 50-Split Target-40 Realized (FPR / TPR) \& Paired 95\% CIs vs.\ PE-Core-L + Mode A (PE-L $\to$ PE-bigG)}} \\
+\midrule
+\textbf{System / Regime (50 Splits)} & \textbf{11-T40 F / T} & \textbf{11-$\Delta$T [95\% CI]} & \textbf{Wx-T40 F / T} & \textbf{Wx-$\Delta$T [95\% CI]} & \textbf{XHS-T40 F / T} & \textbf{XHS-$\Delta$T [95\% CI]} \\
+\midrule
+PE-L + Mode A (0\% bigG) & 4.77 / 51.56\% & +0.00 [+0.00,+0.00] & 4.41 / 30.90\% & +0.00 [+0.00,+0.00] & 4.07 / 40.52\% & +0.00 [+0.00,+0.00] \\
+Online-B10 (Sep.-$\alpha$) & 3.86 / 54.94\% & +3.37 [+3.14,+3.60] & 4.10 / 37.04\% & +6.14 [+5.26,+6.96] & 3.53 / 44.18\% & +3.66 [+3.00,+4.32] \\
+SaySee-B20 (CalMargin $\sim$5\%F) & 4.98 / 56.35\% & +4.78 [+4.10,+5.45] & 6.44 / 45.06\% & +14.16 [+11.50,+16.70] & 4.70 / 34.66\% & $-$5.86 [$-$8.02,$-$3.50] \\
+Online-B20 (Strict Bonf.\ $\alpha/2$) & \textbf{2.28} / 51.17\% & $-$0.39 [$-$1.28,+0.43] & \textbf{2.51} / 35.10\% & +4.20 [+1.48,+6.58] & \textbf{2.03} / 44.80\% & +4.28 [+3.48,+5.04] \\
+\rowcolor{tblhi}\textbf{Online-B20 (Sep.-$\alpha$, $\le 2\alpha$)} & \textbf{3.73} / \textbf{57.73\%} & \textbf{+6.16 [+5.72,+6.59]} & \textbf{3.76} / \textbf{41.38\%} & \textbf{+10.48 [+8.98,+11.88]} & \textbf{3.60} / \textbf{47.54\%} & \textbf{+7.02 [+6.44,+7.60]} \\
+\rowcolor{tblhi}\textbf{Online-B20 (CalMargin $\sim$5\%F)} & \textbf{4.67} / \textbf{58.81\%} & \textbf{+7.24 [+6.74,+7.75]} & \textbf{3.69} / 41.36\% & \textbf{+10.46 [+8.96,+11.86]} & 4.33 / \textbf{48.28\%} & \textbf{+7.76 [+7.08,+8.42]} \\
+Online-B30 (CalMargin $\sim$5\%F) & 4.55 / 60.78\% & +9.21 [+8.62,+9.82] & 4.34 / 44.06\% & +13.16 [+11.22,+15.10] & 3.83 / 50.94\% & +10.42 [+9.56,+11.36] \\
+Online-B50 (CalMargin $\sim$5\%F) & 4.68 / 63.33\% & +11.77 [+10.95,+12.55] & 4.54 / 48.24\% & +17.34 [+14.68,+19.86] & 3.93 / 54.84\% & +14.32 [+13.12,+15.58] \\
+Pure bigG Raw (100\%) & 4.98 / 67.32\% & +15.76 [+14.94,+16.55] & 4.03 / 48.16\% & +17.26 [+14.58,+19.82] & 4.10 / 55.62\% & +15.10 [+13.20,+17.02] \\
+Pure bigG + Mode A (100\%) & 4.84 / 65.87\% & +14.31 [+13.36,+15.21] & 4.03 / 50.00\% & +19.10 [+16.20,+21.88] & 4.00 / 55.92\% & +15.40 [+14.08,+16.76] \\
+\midrule
+\multicolumn{7}{@{}c}{\textbf{(b) Exact Matched-FPR (\texttt{T@5.0\%} at Identical 4.92\% F \& \texttt{pAUC 1\%--5\%}) Across All 11 Non-Flagship Hosts (Mode A $\to$ Mode B)}} \\
+\midrule
+\textbf{Host Detector} & \textbf{Host T@5\%} & \textbf{B20 T@5\%} & \textbf{$\Delta$T@5\% [Suite 95\% CI]} & \textbf{pAUC: H$\to$B ($\Delta$)} & \textbf{Wx T@5\%: H$\to$B} & \textbf{XHS T@5\%: H$\to$B} \\
+\midrule
+PE-Core-L (ZS) & 54.39\% & \textbf{60.38\%} & \textbf{+5.99 [+4.41,+7.73]} & 48.66$\to$\textbf{56.18\%} (+7.52) & 35.0$\to$\textbf{42.6\%} & 43.0$\to$\textbf{55.3\%} \\
+SigLIP2-L (ZS) & 35.89\% & \textbf{45.78\%} & \textbf{+9.89 [+6.10,+14.08]} & 28.56$\to$\textbf{38.71\%} (+10.14) & 4.0$\to$\textbf{15.3\%} & 17.0$\to$\textbf{22.7\%} \\
+DINOv3-L (Sup.) & 37.15\% & \textbf{47.13\%} & \textbf{+9.97 [+7.28,+12.77]} & 31.95$\to$\textbf{44.24\%} (+12.29) & 5.0$\to$\textbf{14.9\%} & 9.0$\to$\textbf{17.8\%} \\
+PE-Core-L (Sup.) & 56.77\% & \textbf{64.66\%} & \textbf{+7.89 [+4.90,+12.03]} & 49.63$\to$\textbf{59.32\%} (+9.69) & 19.0$\to$\textbf{27.3\%} & 25.0$\to$\textbf{39.1\%} \\
+SigLIP2-L (Sup.) & 45.78\% & \textbf{54.64\%} & \textbf{+8.86 [+5.47,+11.92]} & 38.68$\to$\textbf{49.59\%} (+10.91) & 6.0$\to$\textbf{16.0\%} & 4.0$\to$\textbf{21.2\%} \\
+DRCT-ConvB (ICML'24) & 18.10\% & \textbf{29.18\%} & \textbf{+11.08 [+7.86,+14.02]} & 13.43$\to$\textbf{25.66\%} (+12.23) & 2.0$\to$\textbf{15.4\%} & 8.0$\to$\textbf{18.6\%} \\
+DRCT-CLIP (ICML'24) & 9.83\% & \textbf{25.59\%} & \textbf{+15.76 [+12.50,+19.02]} & 5.92$\to$\textbf{21.30\%} (+15.38) & 3.0$\to$\textbf{9.9\%} & 2.0$\to$\textbf{15.3\%} \\
+RINE (ECCV'24) & 17.21\% & \textbf{28.15\%} & \textbf{+10.95 [+8.46,+13.29]} & 12.43$\to$\textbf{24.55\%} (+12.12) & 2.0$\to$\textbf{5.9\%} & 5.0$\to$\textbf{7.3\%} \\
+FatFormer (CVPR'24) & 12.31\% & \textbf{24.04\%} & \textbf{+11.73 [+8.85,+14.71]} & 9.06$\to$\textbf{19.24\%} (+10.18) & 1.0$\to$\textbf{2.7\%} & 5.0$\to$\textbf{9.0\%} \\
+B-Free (CVPR'25) & 32.06\% & \textbf{43.40\%} & \textbf{+11.33 [+6.61,+15.65]} & 25.42$\to$\textbf{38.31\%} (+12.88) & 2.0$\to$\textbf{15.0\%} & 19.0$\to$\textbf{24.8\%} \\
+DDA (NeurIPS'25) & 38.57\% & \textbf{48.56\%} & \textbf{+9.99 [+5.80,+14.12]} & 32.03$\to$\textbf{43.66\%} (+11.62) & 3.0$\to$\textbf{12.2\%} & 25.0$\to$\textbf{28.3\%} \\
 \bottomrule
 \end{tabular}%
 }

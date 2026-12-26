@@ -292,6 +292,11 @@ def make_fig2_prevalence_and_alpha():
     audit_d = json.loads((EXP_ROOT / "iccv2027-gpt-audit-fixes/unified_signed_cascade_audit_summary.json").read_text(encoding="utf-8"))
     burst = prev_d["part3_cascade_pi_stress"]["burst_streams"]["real_wechat_199"]
     eta25 = [r for r in audit_d["audit3_eta_and_bursts"] if abs(r["eta"] - 0.25) < 1e-6][0]
+    t1_csv = audit_d["audit5_latency_reconciliation"]["audited_csv_pe_l_mean_ms"]
+    t2_csv = audit_d["audit5_latency_reconciliation"]["audited_csv_pe_bigg_mean_ms"]
+    def _spd(ys_pct):
+        return t2_csv / (t1_csv + (float(np.mean(ys_pct)) / 100.0) * t2_csv)
+
     phases = ["Ph1_5%", "Ph2_50%", "Ph3_30%", "Ph4_5%"]
     px = np.arange(len(phases))
     plabels = ["Phase 1\n($\\pi=5\\%$)", "Phase 2\n(Burst $\\pi=50\\%$)", "Phase 3\n($\\pi=30\\%$)", "Phase 4\n($\\pi=5\\%$)"]
@@ -299,11 +304,15 @@ def make_fig2_prevalence_and_alpha():
     ax2.axvspan(0.55, 2.45, color=C_CORAL_LT, alpha=0.45, zorder=0)
     ax2.text(1.5, 66.8, "High-Prevalence Fake Surge", ha="center", va="center", fontsize=7.6, color=C_CORAL, style="italic")
 
+    ys_diff = [burst["DiffCal-Static-M20"]["phases"][p] * 100 for p in phases]
+    ys_ptst = [v * 100 for v in eta25["wx_burst_static"]]
+    ys_raws = [burst["Raw-Static-M20"]["phases"][p] * 100 for p in phases]
+    ys_onl  = [v * 100 for v in eta25["wx_burst_on"]]
     series = [
-        ("DiffCal-Static-M20", [burst["DiffCal-Static-M20"]["phases"][p] * 100 for p in phases], "DiffCal-Static (1.39$\\times$)", C_CORAL, "s", "--"),
-        ("PosTail_Static", [v * 100 for v in eta25["wx_burst_static"]], "PosTail-Static (1.74$\\times$)", C_AMBER, "^", "--"),
-        ("Raw-Static-M20", [burst["Raw-Static-M20"]["phases"][p] * 100 for p in phases], "Raw-Static (2.48$\\times$)", C_SLATE, "d", ":"),
-        ("Signed_OnlineB20", [v * 100 for v in eta25["wx_burst_on"]], "Ours Signed OnlineB20 (3.03$\\times$)", C_TEAL, "o", "-"),
+        ("DiffCal-Static-M20", ys_diff, f"DiffCal-Static ({_spd(ys_diff):.2f}$\\times$)", C_CORAL, "s", "--"),
+        ("PosTail_Static", ys_ptst, f"PosTail-Static ({_spd(ys_ptst):.2f}$\\times$)", C_AMBER, "^", "--"),
+        ("Raw-Static-M20", ys_raws, f"Raw-Static ({_spd(ys_raws):.2f}$\\times$)", C_SLATE, "d", ":"),
+        ("Signed_OnlineB20", ys_onl, f"Ours Signed OnlineB20 ({_spd(ys_onl):.2f}$\\times$)", C_TEAL, "o", "-"),
     ]
     for key, ys, lbl, col, mk, ls in series:
         lw = 2.3 if "OnlineB20" in key else 1.55
@@ -371,14 +380,15 @@ def make_fig3_pareto_and_multihost():
 
     # Pure PE-L Raw & Pure Flagship Raw points
     bg_raw = rows["Pure bigG Raw (100% Unplugged)"]
-    ax1.scatter([230.0], [46.8], s=65, marker="s", color=C_SLATE, zorder=5, label="Unplugged PE-L Raw (46.8%, W50=10.5%)")
+    t1_ms = rows["PE-L + Mode A (0% bigG)"]["est_ms"]
+    ax1.scatter([t1_ms], [46.8], s=65, marker="s", color=C_SLATE, zorder=5, label="Unplugged PE-L Raw (46.8%, W50=10.5%)")
     ax1.scatter([bg_raw["est_ms"]], [bg_raw["tpr11"]*100], s=85, marker="X", color=C_CORAL, zorder=6,
                 label="Pure bigG Raw (61.7%, 2.6%F, W50=21%)")
 
     offsets = {
-        "0%\n(PE-L)": (-68, 2.5),
-        "B10": (-95, 1.4),
-        "B30": (-32, 1.9),
+        "0%\n(PE-L)": (-62, 2.6),
+        "B10": (-85, 1.5),
+        "B30": (12, -2.1),
         "B40": (25, -2.1),
         "B50": (-20, 1.8),
         "100%\n(bigG+ModeA)": (-380, 0.9),
@@ -391,23 +401,23 @@ def make_fig3_pareto_and_multihost():
         ax1.annotate(tag, xy=(xi, yi), xytext=(xi + dx, yi + dy), fontsize=7.3, fontweight=fw,
                      color=C_TEAL if "100%" in tag else C_INK)
 
-    ax1.annotate("B20 Sep-$\\alpha$\n(3.08$\\times$, 5.2%F)",
+    ax1.annotate(f"B20 Sep-$\\alpha$ (5.2%F)\n{b20_sep['speedup']:.2f}$\\times$ CSV (2.9–3.2$\\times$ meas.)\nEq-5%: +6.0 pp [11/11]",
                  xy=(b20_sep["est_ms"], b20_sep["tpr11"]*100),
-                 xytext=(230, 62.8), fontsize=7.4, color=C_TEAL, fontweight="bold",
+                 xytext=(130, 64.0), fontsize=6.9, color=C_TEAL, fontweight="bold",
                  arrowprops=dict(arrowstyle="->", color=C_TEAL, lw=1.0))
     ax1.annotate("B20 Bonf. $\\alpha/2$\n(53.6%, 2.7%F, W50=1.1%)",
                  xy=(b20_bonf["est_ms"], b20_bonf["tpr11"]*100),
-                 xytext=(740, 50.8), fontsize=7.1, color=C_BLUE, fontweight="bold",
+                 xytext=(720, 50.8), fontsize=7.0, color=C_BLUE, fontweight="bold",
                  arrowprops=dict(arrowstyle="->", color=C_BLUE, lw=0.95))
     ax1.annotate("Pure bigG Raw\n(61.7%, 2.6%F,\nW50=21%)", xy=(bg_raw["est_ms"], bg_raw["tpr11"]*100),
-                 xytext=(1380, 55.6), fontsize=7.3, color=C_CORAL, fontweight="bold",
+                 xytext=(1380, 55.6), fontsize=7.2, color=C_CORAL, fontweight="bold",
                  arrowprops=dict(arrowstyle="->", color=C_CORAL, lw=1.0))
 
-    ax1.set_xlabel("Call-Rate-Matched RTX 5060 Latency (ms / image)", fontsize=8.8)
+    ax1.set_xlabel("Audited CSV-Mean RTX 5060 Latency (ms / img, PE-L$\\to$bigG)", fontsize=8.5)
     ax1.set_ylabel("11-Suite Mean Detection Rate (TPR @ $\\alpha=5\\%$, %)", fontsize=8.8)
-    ax1.set_xlim(120, 2000)
-    ax1.set_ylim(44, 72.2)
-    ax1.set_title("(a) Speed–Accuracy Pareto Across Risk Regimes", fontsize=9.6, fontweight="bold", pad=8)
+    ax1.set_xlim(90, 2000)
+    ax1.set_ylim(44, 72.5)
+    ax1.set_title("(a) Speed–Accuracy Pareto (PE-Core-L $\\to$ PE-Core-bigG)", fontsize=9.3, fontweight="bold", pad=8)
     ax1.grid(True, color=C_GRID, lw=0.7)
     ax1.set_axisbelow(True)
     ax1.spines["top"].set_visible(False)
@@ -458,7 +468,7 @@ def make_fig3_pareto_and_multihost():
     ax2.set_yticklabels([e[0] for e in entries], fontsize=7.9)
     ax2.set_xlabel("11-Suite Detection Rate (TPR @ $\\alpha=5\\%$, %)", fontsize=8.8)
     ax2.set_xlim(5, 72)
-    ax2.set_title("(b) Mode-B 20% Escalation Lift (Unified Sep.-$\\alpha$, 11/11 Win)", fontsize=9.6, fontweight="bold", pad=8)
+    ax2.set_title("(b) Mode-B 20% Escalation Lift (11/11 Win Frozen & Eq-5%)", fontsize=9.3, fontweight="bold", pad=8)
     ax2.grid(axis="x", color=C_GRID, lw=0.7)
     ax2.set_axisbelow(True)
     ax2.spines["top"].set_visible(False)

@@ -1,0 +1,61 @@
+{
+  "rows": [
+    {
+      "strategy": "PE-L_PosTail_2ViewLSE",
+      "n": 80,
+      "mean_ms": 337.8,
+      "p50_ms": 118.17,
+      "p95_ms": 2497.11,
+      "realized_call_rate": 0.0,
+      "speedup_vs_bigg": 10.44
+    },
+    {
+      "strategy": "PE-L_PosTail_5cLSE",
+      "n": 80,
+      "mean_ms": 366.88,
+      "p50_ms": 116.82,
+      "p95_ms": 2600.81,
+      "realized_call_rate": 0.0,
+      "speedup_vs_bigg": 9.61
+    },
+    {
+      "strategy": "bigG_PosTail_2ViewLSE",
+      "n": 80,
+      "mean_ms": 3526.8,
+      "p50_ms": 3613.72,
+      "p95_ms": 5247.33,
+      "realized_call_rate": 1.0,
+      "speedup_vs_bigg": 1.0
+    },
+    {
+      "strategy": "bigG_PosTail_5cLSE",
+      "n": 80,
+      "mean_ms": 3383.25,
+      "p50_ms": 3482.57,
+      "p95_ms": 4546.4,
+      "realized_call_rate": 1.0,
+      "speedup_vs_bigg": 1.04
+    },
+    {
+      "strategy": "Signed_OnlineB20_2ViewLSE",
+      "n": 80,
+      "mean_ms": 1230.04,
+      "p50_ms": 137.4,
+      "p95_ms": 4338.18,
+      "realized_call_rate": 0.225,
+      "speedup_vs_bigg": 2.87
+    },
+    {
+      "strategy": "Signed_OnlineB20_5cLSE",
+      "n": 80,
+      "mean_ms": 1153.14,
+      "p50_ms": 121.09,
+      "p95_ms": 4824.21,
+      "realized_call_rate": 0.2125,
+      "speedup_vs_bigg": 3.06
+    }
+  ],
+  "peak_vram_mb": 4712.6,
+  "min_cos": 0.9999990633129497,
+  "elapsed_s": 844.9
+}

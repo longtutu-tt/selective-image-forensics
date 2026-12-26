@@ -1,5 +1,7 @@
 # 级联预算帕累托曲线 vs 纯旗舰大模型（100% 独立运行 `PE-Core-bigG-14-448`）正面对比
 
+> **[历史归档说明 / Historical Archive Note]** 本目录保留为 Round 11 早期帕累托初探记录（当时沿用旧版剪裁式 `max(0, .)` 控制器、经验联合阈值 $\hat\tau_j$ 与取整常数 `230 ms`）。**终稿论文与审计所采用的权威无截断有符号对偶控制器、全 11 宿主精确同误报（Matched-FPR）95% 置信区间及真实端到端匹配配置延迟，请以 [`../iccv2027-gpt-audit-fixes/`](../iccv2027-gpt-audit-fixes/) 与 [`../iccv2027-paper/`](../iccv2027-paper/) 为准**；本目录历史原始报表与 JSON 保持只读不动。
+
 本目录由 [run_flagship_pareto.py](run_flagship_pareto.py) 在严格统一的 100% 照片防泄漏 Fold-A/B 与标准第 $k$ 顺位分裂保形（$\alpha=5\%$）下，扫描级联大模型调用预算 $B \in \{0\%, 10\%, 20\%, 30\%, 40\%, 50\%, 100\%\}$，与**100% 独立运行的纯旗舰 18.8 亿 `PE-Core-bigG-14-448`**（包含“裸跑未加插件”和“满配加装 Mode A 插件”两种形态）进行正面速度-精度-风控对比（完整原始数据见 [flagship_pareto_report.txt](flagship_pareto_report.txt) 与 [flagship_pareto_summary.json](flagship_pareto_summary.json)）。
 
 ## 正面对比汇总表（RTX 5060 延迟基于 Round 6 实测：`PE-L 230 ms`，`PE-bigG 1,858 ms`）

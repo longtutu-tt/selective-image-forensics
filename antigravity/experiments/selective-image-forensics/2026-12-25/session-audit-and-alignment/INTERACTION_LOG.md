@@ -465,3 +465,29 @@
    - 经远端原生 **TeX Live 2025 `pdflatex` + `bibtex`** 实编验证：主论文 **`main.pdf` 严格 8.00 页正文（共 10 页，第 8 页第 528 行收尾、第 9 页顶格 `References`，0 警告）**，补充材料 **`suppl.pdf` 7 页（0 警告）**，全包双盲 **0 泄露**；
    - 同步刷新 D 盘 `D:\research\iccv2027_submission_ready\` 与仓库 `release/` 两份压缩包、诚实更新 `CCFA_REVIEW_REPORT_ICCV2027.md` 与 `ICCV2027_REBUTTAL_PLAYBOOK.md`，通过范围隔离核验并推送至 `origin/main`。
 3. 给出本轮唯一最优下一步建议：现在可以把这个已彻底修掉 4 个硬伤的新 GitHub 提交直接再丢给另一台电脑上的 GPT 复审一遍，用独立外部盲审实测是否从 `2/6` 跃升至 `4–5/6` 录用线。
+
+
+---
+
+## Round 31（2026-12-26 22:25 – 23:05 +08:00）
+
+### 用户原话
+> 你把仓库整理一下吧 / （贴出外部 GPT 对提交 `9abb4bc` 的第二轮 ICCV 复审：`3/6 Weak Reject`，技术正确性 `2→5`、表达 `3→4`，定理 2 与 Fold-A/B 隔离已修复，列出冲刺 `4/6` 剩余 P0/P1/P2 清单：补齐 Ex40 实际 FPR/TPR 与配对 CI、重新验证同误报率收益、核实 `230 ms` 来源并重测端到端延迟、限定加速比至实测模型对、收紧无条件收敛与顺序不变性表述） / 继续
+
+### 助手执行与答复摘要
+1. **彻底攻克外部 GPT 第二轮复审的全部 P0 / P1 / P2 项目**：
+   - **P0（补齐 50 次划分 Target-40 实测 `(FPR, TPR)` + 95% CI，并严格验证精确等误报率收益）**：编写并运行 `iccv2027-gpt-audit-fixes/run_matched_fpr_and_latency_audit.py` 并同步升级 `run_unified_signed_cascade_audit.py`（全部 11 套件/微信/小红书统一 50 次划分，永不丢弃实测 FPR）：
+     - **50 次划分 Target-40（同时报告实测 FPR 与 TPR）**：`Online-B20 (Sep.-α)` 在三大基准上同时实现**更低 FPR 与更高 TPR**（11 套件 `3.73/57.73%` vs `PE-L` `4.77/51.56%`，`+6.16 pp [+5.72, +6.59]`；微信 `3.76/41.38%` vs `4.41/30.90%`，`+10.48 pp [+8.98, +11.88]`；小红书 `3.60/47.54%` vs `4.07/40.52%`，`+7.02 pp [+6.44, +7.60]`；`CalMargin` 对齐 `4.67%` F 达 `+7.24 pp [+6.74, +7.75]`）；
+     - **严格等误报率验证（连续路由裕度 $M_{\mathrm{casc}}(x_t)$）**：在完全相同的测试 FPR 下，`PE-L→PE-bigG` `Online-B20` 提升 **`+6.02 pp [+4.43, +7.77]`**（`4.92%` F，`11/11` 套件全胜）、**`+7.86 pp [+5.09, +10.72]`**（`2.55%` F，`11/11` 全胜）及 `+7.49 pp` `11-pAUC`（胜 `SaySee-B20` `+2.6 pp`、小红书胜 `+18.5 pp`）；**全部 11/11 非旗舰宿主**在 `4.92%` 精确同误报率上全胜 **`+5.99` 至 `+15.76 pp`**（每项 95% CI 严格 `>0`）且 `pAUC` 全胜 **`+7.52` 至 `+15.38 pp`**（微信与小红书同样 `11/11` 全胜），完整写入主文表 3、§4.4–4.5 与新增补充表 9。
+   - **P1（彻底消除 `230 ms`/`0.09%` 矛盾、本机 RTX 5060 实测全链路匹配配置延迟、并将加速比严格限定至 `PE-Core-L → PE-Core-bigG`）**：
+     - 查明并清零旧脚本中将中位数 `232.02 ms` 取整成常数 `230.0 ms` 的历史遗留，改为直接从 `latency_resident_80wechat.csv` 读取无争用阶段均值 `191.00 ms`（`p50 232.02 ms`）与 `1,858.05 ms`（`20.1%` 叠加 `564 ms / 3.29×`，由同批直接交错实测 `3.21× @ 18.75%` 与 `3.09× @ 21.25%` 夹逼于 `591 ms / 3.14×`）；
+     - 在本机 RTX 5060 实跑全链路匹配配置基准 `run_signed_resident_latency_rtx5060.py`（双塔常驻 `4,712.6 MB`、`min_cos = 0.999999`，计时路径包含无截断有符号 `OnlineB20 + PosTailCal_0.75 + 2ViewLSE/5c-PatchLSE`，落盘汇总与逐图明细 CSV）：实证 `2ViewLSE` 与 `5c-PatchLSE` 共享完全相同的 5-crop GPU 前向（`p50 118.2 vs 116.8 ms`）、在线调用率与 CPU 仿真 100% 比特级一致（`22.50%` / `21.25%`），并在桌面并发显存争用下依然录得 **`2.87×–2.93×`** 端到端实测加速（与无争用交错 run 共同确立 **`2.9×–3.2×`** 实测加速，且全文摘要/引言/表 3/图 2–3/结论/§E 严格限定为 `PE-Core-L (316M) → PE-Core-bigG (1.88B)` 组合）。
+   - **P2（收紧数学措辞）**：将定理 2 标题、摘要、引言、结论及补充证明 §A.4 收紧为“无条件 $O(1/T)$ 调用率上界（有界分数下双边 $O(1/T)$ 收敛）”，并将补充材料 §F 的 `order-invariant` 收紧为 `low permutation variance across 50 random stream orders`。
+2. **全面整理 `antigravity/` 仓库结构（严格遵守 `AGENTS.md` 零删改历史原始日志）**：
+   - 删除 3 处未跟踪 `__pycache__/` 目录并本地执行 `git gc --prune=now`；
+   - 新增 [`2026-12-25/README.md`](../README.md) 四层权威索引地图与升级版 [`antigravity/README.md`](../../../../README.md) 首页入口；
+   - 为 `iccv2027-redteam-audit` / `flagship-pareto-comparison` / `dense-patch-and-online-budget-cascade` 历史目录补充醒目权威导向横幅（历史 `.txt/.json/.csv` 零改动），同步更新 `SYSTEM_PIPELINE_OVERVIEW.md`、`EXPERIMENT_INVENTORY.md`（33 队列）、`CCFA_REVIEW_REPORT_ICCV2027.md`（通过官方校验器）与 `ICCV2027_REBUTTAL_PLAYBOOK.md`。
+3. **重绘图表、原生 TeX Live 2025 `pdflatex` 复编、打包验证并推送 GitHub**：
+   - 重绘 `fig2` 与 `fig3`（清零 `230 ms`，标出 `PE-L→PE-bigG` 作用域与 `Eq-5% +6.0 pp [11/11]`）并逐图目视复核；
+   - 原生 TeX Live 2025 `pdflatex` 复编并通过逐页目视审查：`main.pdf` **严格 8.00 页正文（共 10 页，第 8 页第 531 行收尾，0 警告，零图文重叠）**、`suppl.pdf` **8 页（0 警告，新增 Table 9）**，全包双盲 **0 泄露**，同步刷新 `release/` 与 D 盘交付包、`verify_plugin_package.py` **5/5 PASS**、`check_agent_scope.py --agent antigravity` 通过并推送至 `origin/main`。
+4. 给出本轮唯一最优下一步建议：现在把最新 GitHub 提交直接发给另一台电脑上的 GPT 做第三轮盲审复核，实测是否顺利跨入 `4/6–5/6` 录用线。

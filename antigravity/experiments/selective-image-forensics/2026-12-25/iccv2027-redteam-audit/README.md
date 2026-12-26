@@ -1,5 +1,7 @@
 # ICCV 2027 Adversarial Red-Team Audit & Pre-Submission Patches
 
+> **[历史归档说明 / Historical Archive Note]** 本目录中的 `run_redteam_ablation_patches.py` 保留为 Round 17 红队消融原始记录（其中早期的剪裁版控制器与门控脚本已由外部审稿复核指出并替换）。**最新权威代码与复验脚本请以 [`../iccv2027-gpt-audit-fixes/`](../iccv2027-gpt-audit-fixes/) 及 [`../iccv2027-paper/code/`](../iccv2027-paper/code/) 为准**；本目录中的 `CCFA_REVIEW_REPORT_ICCV2027.md` 与 `ICCV2027_REBUTTAL_PLAYBOOK.md` 持续与终稿同步更新。
+
 本目录归档面向 ICCV 2027 投稿包的模拟 3 位领域审稿人 + Area Chair 红队毒舌预审报告，以及针对全部 P0/P1 高危攻击点的本地 CPU 实证补丁实验（100% 照片隔离 Fold-A/B 缓存，零测试集偷看）。
 
 ## 文件清单
