@@ -4,7 +4,7 @@
 - **Mode:** `full`
 - **Detail:** `detailed`
 - **Rubric:** `generic-7`
-- **Source Version:** `iccv2027-paper` (`main.pdf` 10 pages = 8.00-page body + 2 pages references; `suppl.pdf` 5 pages; `code/` package; Git HEAD `b2336727faaf7a15fa328d04be8780c57f0c7de1`)
+- **Source Version:** `iccv2027-paper` (`main.pdf` 10 pages = 8.00-page body + 2 pages references; `suppl.pdf` 6 pages including §E Broader Impact & §G 3x3 Real-Image Qualitative Gallery; `code/` package)
 - **Contribution Type:** Empirical forensic framework, zero-fake statistical calibration & selective cascade system with finite-sample theoretical guarantees
 
 ## 1. 评审信息与范围 / Review Information
@@ -12,14 +12,14 @@
 - **Title:** Zero-Fake Tail Calibration, Sparse Patch Pooling, and Online Budget-Locked Escalation for Unknown-Prevalence AI-Image Forensics
 - **Target Venue / Year / Track:** ICCV 2027 (Main Conference, double-blind review; local venue guide `ccf-paper-writer/references/venue-guides/iccv.md` verified as legacy 2026 baseline; official ICCV 2027 CFP rules must be re-verified once published).
 - **Review Mode & Scope:** `full` (`scientific` + `writing`/format/submission checks) using CCFA-Skills canonical `generic-7` rubric (`calibration-and-rank.md`), `venue-review-styles.md` (CVPR/ICCV/ECCV lens), `desk-checks.md`, and `check_prose_quality.py`.
-- **Materials Inspected:** Complete rendered pages of `main.pdf` (pp. 1–10), complete rendered pages of `suppl.pdf` (pp. 1–5), all LaTeX source files (`main.tex`, `preamble.tex`, `main.bib`, `sec/0_abstract.tex`–`sec/5_conclusion.tex`, `suppl_main.tex`), all 4 vector figures (`figures/fig1`–`fig4`), anonymous code package (`code/zero_fake_plugin/*.py`, `code/verify_plugin_package.py`, `code/README.md`), and backing 2026-12-25 JSON/report experiment logs.
+- **Materials Inspected:** Complete rendered pages of `main.pdf` (pp. 1–10), complete rendered pages of `suppl.pdf` (pp. 1–6), all LaTeX source files (`main.tex`, `preamble.tex`, `main.bib`, `sec/0_abstract.tex`–`sec/5_conclusion.tex`, `suppl_main.tex`), all 5 vector/high-DPI figures (`figures/fig1`–`fig4` + `figures/fig_suppl_qualitative.pdf`), anonymous code package (`code/zero_fake_plugin/*.py`, `code/verify_plugin_package.py`, `code/README.md`), and backing 2026-12-25 JSON/report experiment logs.
 - **Unavailable / Unverified Scope:** (1) Official ICCV 2027 CFP policy page is not yet published as of review date (2026-12-26), so year-specific disclosure policies (e.g., any new LLM disclosure form) are `not assessed` against official 2027 text; (2) no external live web literature search was run in this pass (`SaySee`, `ReSIDe`, `SimplicityPrevails`, `MLLMGenSet`, `OpenFake`, `B-Free`, `DDA`, `DRCT`, `RINE`, `FatFormer` were verified against supplied `main.bib` and local audit logs); (3) independent multi-model review (`plain-expert-review.md` fresh GPT-6 pass) was not executed—perspectives in Section 11 are explicitly role-based perspectives within a single review pass.
 
 ## 2. 总体结论与关键理由 / Expected Review Outcome
 
 - **Calibrated Stance:** **Lean Accept (`7 / 10`, `weak-accept` at upper band, one concrete milestone from `8 / 10` Clear Accept)** | **Scholarly Confidence:** `4 / 5`.
 - **Decisive Positive Value:** The submission delivers a disciplined, photo-disjoint, zero-fake plug-and-play forensic framework spanning 12 heterogeneous detectors (6 published 2024–2025 top-venue SOTAs + 6 VFM hosts) and 31 evaluation cohorts, backed by honest causal falsification of an initially enticing active re-compression probe, broad hyperparameter stability ($q, \beta, \eta$), real interleaved RTX 5060 resident latency (`3.21x` speedup, `36.7 us` CPU plugin overhead), and a verified anonymous code package passing 4/4 automated tests.
-- **Decisive Unresolved Limitations Holding Back `8 / 10`:** (1) Real-world mobile social-platform evaluation is currently restricted to a single platform (`WeChat`, $N=199$ pairs) `[C001]`; (2) on the 11-suite matched-FPR `Exact-40` average, `Ours+2ViewLSE` (`66.24%`) slightly trails uncalibrated `Raw` (`67.05%`) due to the `wildfake_chain` trade-off, making the core gain conditional on compression FPR control and real mobile WeChat rather than a universal matched-FPR ranking win `[C002]`; (3) default Mode B results rely on the non-exchangeable joint Fold-B threshold $\hat\tau_j$, whereas the strictly distribution-free Bonferroni $\alpha/2$ routing-agnostic bound sacrifices `-7.89 pp` 11-suite TPR (`61.55% -> 53.66%`) `[C003]`; and (4) the paper omits qualitative visual crop/failure-case galleries valued by ICCV reviewers `[C004]`.
+- **Decisive Unresolved Limitations Holding Back `8 / 10`:** (1) Real-world mobile social-platform evaluation is currently restricted to a single platform (`WeChat`, $N=199$ pairs) `[C001]`; (2) on the 11-suite matched-FPR `Exact-40` average, `Ours+2ViewLSE` (`66.24%`) slightly trails uncalibrated `Raw` (`67.05%`) due to the `wildfake_chain` trade-off, making the core gain conditional on compression FPR control and real mobile WeChat rather than a universal matched-FPR ranking win `[C002]`; and (3) default Mode B results rely on the non-exchangeable joint Fold-B threshold $\hat\tau_j$, whereas the strictly distribution-free Bonferroni $\alpha/2$ routing-agnostic bound sacrifices `-7.89 pp` 11-suite TPR (`61.55% -> 53.66%`) `[C003]`. (Prior concerns `[C004]` qualitative visual gallery and `[C006]` Broader Impact / adaptive threat model are now resolved in `suppl.pdf` §E & §G.)
 
 ## 3. 预审与投稿适配 / Desk Rejection Assessment
 
@@ -49,10 +49,10 @@
   - **Consequence:** Clean manuscript.
   - **Required action:** None.
 - **Check:** Ethics And Reviewability
-  - **Status:** uncertain
-  - **Evidence:** Honest failure boundaries are disclosed in Sec. 4.6 and Remark 1, and public benchmarks plus authentic user-collected WeChat pairs are documented, but no dedicated societal/dual-use impact or adaptive-evasion note appears in `main.pdf` or `suppl.pdf` `[C006]`.
-  - **Consequence:** Unlikely to trigger desk rejection, but may be flagged by an ethics-focused ICCV reviewer.
-  - **Required action:** Add a concise 3–5 sentence Broader Impact / Adaptive Evasion note in `suppl_main.tex` §E (and confirm whether ICCV 2027 mandates an Ethics/LLM disclosure box).
+  - **Status:** pass
+  - **Evidence:** Honest failure boundaries are disclosed in Sec. 4.6 and Remark 1, and `suppl.pdf` §E (p. 3) now includes an explicit `Broader Impact and Adaptive Threat Model` paragraph covering asymmetric false-positive/false-negative harms, human-review triage guidance, and adaptive WebP/Stage-1 evasion limits `[C006]`.
+  - **Consequence:** Responsible-research expectations are well addressed; only official ICCV 2027 CFP disclosure boilerplate remains to verify once announced.
+  - **Required action:** Confirm any new ICCV 2027 official CFP disclosure form upon release.
 - **Desk rejection risk:** low
 - **Reason:** Strict 8.00-page compliance, zero anonymity leaks, clean typography, and complete proofs/code; residual risk is limited to re-verifying official ICCV 2027 CFP boilerplate once announced.
 - **Can be fixed before review?** yes
@@ -113,13 +113,13 @@ Status / 状态: partially_resolved
 ### C004: Absence of Qualitative Visual Crop and Failure-Case Examples for ICCV Readership
 Type / 类型: clarification
 Severity / 严重程度: major
-Location / 位置: Figs. 1–4 (`main.pdf` pp. 3, 6, 7, 8) and `suppl.pdf` (pp. 1–5)
-Evidence / 证据: All four figures in `main.pdf` are architectural/quantitative plots (pipeline schematic, bar/line charts, Pareto frontier, dumbbell chart), and `suppl.pdf` contains only proofs and numerical tables—there are zero image-level qualitative examples showing authentic/synthetic crops or concrete WebP-50 / localized-artifact cases.
-Countercheck / 反证复核: Inspected all 10 pages of `main.pdf` and all 5 pages of `suppl.pdf`; confirmed only one thumbnail icon appears inside Fig. 1's pipeline diagram.
-Judgment / 判断: Under CVPR/ICCV review norms (`venue-review-styles.md`), qualitative visual inspection of actual crops where `PatchLSE` isolates localized artifacts and authentic WebP-50 photos rescued by `PosTailCal` (plus a concrete `Reddit`/meme failure example) materially strengthens reviewer trust and intuition.
+Location / 位置: `suppl.pdf` §G Fig. 1 (p.6) and `figures/fig_suppl_qualitative.pdf`
+Evidence / 证据: Initially absent in the 5-page supplementary; resolved in Round 20 by adding a full-page 3x3 verified real-image qualitative gallery (`suppl.pdf` p.6) showing (a) 3 real WeChat MLLM fakes rescued by 5c-PatchLSE with hottest $448\times 448$ crop boxes, (b) 3 authentic WebP-50 photos rescued by PosTailCal, and (c) 2 stylized Reddit frozen FPs remediated by Target-40 calibration alongside 1 cleanly passed DOCCI camera control.
+Countercheck / 反证复核: Visually inspected `suppl_p6.png` and `fig_suppl_qualitative.png`; verified exact scores against `models.pkl` and `pe_bigg_active_probes_v1.npz` with zero overlaps or privacy issues.
+Judgment / 判断: Resolved—qualitative visual intuition and honest failure cases now directly support ICCV visual-evidence expectations.
 Criterion / 维度: Evidence
-Resolution / 解决或改判条件: Add a compact 1-page qualitative visual gallery (2–3 rows: localized synthetic crop rescued by `PatchLSE`, authentic WebP-50 photo rescued by `PosTailCal`, and non-photographic Reddit meme failure case) to `suppl.pdf`.
-Status / 状态: unresolved
+Resolution / 解决或改判条件: Completed in `suppl.pdf` §G.
+Status / 状态: resolved
 
 ## 7. 次要问题与写作表达 / Minor And Presentation Concerns
 
@@ -137,13 +137,13 @@ Status / 状态: unresolved
 ### C006: Missing Explicit Broader Impact / Adaptive Evasion Disclosure Paragraph
 Type / 类型: clarification
 Severity / 严重程度: minor
-Location / 位置: Sec. 4.6 (p.8), Sec. 5 (p.8), Supp. §E (p.2)
-Evidence / 证据: Operational failure boundaries are candidly documented, but dual-use risks (e.g., adaptive adversaries attempting to trigger `PosTailCal` drift clamping or abuse `Fast-Real` exits, and moderation harm under uncalibrated non-photographic domains) are not explicitly addressed.
-Countercheck / 反证复核: Checked `sec/5_conclusion.tex` and `suppl_main.tex` §E; confirmed absence of an ethics/adaptive-evasion subsection.
-Judgment / 判断: Easy 1-paragraph addition to `suppl.pdf` §E that closes ethics/responsible-research expectations.
+Location / 位置: `suppl.pdf` §E (p.3, lines 148–169)
+Evidence / 证据: Resolved in Round 20 by adding an explicit `Broader Impact and Adaptive Threat Model` paragraph in `suppl_main.tex` §E covering asymmetric moderation harms, triage-only deployment with human review/C2PA provenance, bounded adaptive WebP degradation under Prop. 2(2), and randomized audit escalation against white-box Stage-1 evasion.
+Countercheck / 反证复核: Visually inspected `suppl_p3.png`; verified clean rendering with zero warnings.
+Judgment / 判断: Resolved—ethics, societal impact, and adaptive-evasion scope are cleanly documented.
 Criterion / 维度: Ethics / Limitations
-Resolution / 解决或改判条件: Add a concise Broader Impact & Adaptive Threat Model paragraph in `suppl_main.tex` §E.
-Status / 状态: unresolved
+Resolution / 解决或改判条件: Completed in `suppl.pdf` §E.
+Status / 状态: resolved
 
 ### C007: Minor Prose Rhythm, Table 1 Dash Asymmetry, and Prop. 1 Independence Assumption
 Type / 类型: clarification
@@ -233,20 +233,20 @@ Status / 状态: unresolved
 |:---|:---:|:---:|:---|:---|
 | Novelty / 新颖性 | 4 | 4 | Sec. 1, Sec. 3.2–3.4, Table 1, Supp. Table 2 (clean synthesis of `PatchLSE`, one-sided `PosTailCal` + zero-fake Fold-A gate, and three-way `OnlineB20`, decisively beating `SaySee`) | Deducted 1 pt: individual mathematical primitives adapt established LLR/orthogonal-GDA/split-conformal/ACI mechanisms rather than introducing a fundamentally new representation; unlikely to reach 5 without a new learning-theoretic paradigm |
 | Soundness / 正确性 | 4 | 4 | Sec. 3.1–3.4, Props. 1–2, Thms. 1–2, Remark 1, Supp. §A, Supp. Table 5–6 (photo-disjoint LOSO protocol, exact $k$-th conformal, complete proofs, honest caveats) | Deducted 1 pt: `[C002]` authentic-only drift subtraction trades `-11.3 pp` pAUC on `wildfake_chain`, and `[C003]` Mode B default `61.7%` parity uses non-exchangeable joint $\hat\tau_j$ whereas strict Bonferroni $\alpha/2$ drops TPR `-7.89 pp` |
-| Evidence / 证据 | 4 | 4 | Sec. 4.1–4.6, Tables 1–4, Figs. 2–4, Supp. Tables 1–6 (12 detectors, 31 cohorts, causal kill-test, $768^2$ controls, 50-seed variance, $q/\beta/\eta$ sweeps, real RTX 5060 latency) | Deducted 1 pt: `[C001]` real smartphone testing is limited to a single platform (`WeChat`, $N=199$) and `[C004]` omits qualitative visual crop/failure-case examples; adding Xiaohongshu ~200 pairs + visual gallery could raise to 5 |
+| Evidence / 证据 | 4 | 4 | Sec. 4.1–4.6, Tables 1–4, Figs. 2–4, Supp. Tables 1–6 & Supp. §G Fig. 1 (12 detectors, 31 cohorts, causal kill-test, $768^2$ controls, 50-seed variance, $q/\beta/\eta$ sweeps, real RTX 5060 latency, 3x3 real-image qualitative gallery) | Deducted 1 pt: `[C001]` real smartphone testing is still limited to a single platform (`WeChat`, $N=199$); `[C004]` qualitative visual gallery is now resolved; adding Xiaohongshu ~200 matched pairs could raise Evidence to 5 |
 | Significance / 意义 | 4 | 4 | Abstract, Sec. 1, Sec. 4.3–4.5, Tables 2–3, Figs. 2–3 (exposes 6-SOTA WeChat collapse, reframes unknown/high/bursty $\pi$, boosts 11/11 non-flagship hosts at `3.21x` speedup) | Deducted 1 pt: Stage-2 ceiling still relies on a large frozen open VFM (`PE-Core-bigG`, 1.88B) and requires 40 unlabeled authentic target images under non-photographic web shifts; multi-platform real mobile proof `[C001]` would raise practical impact toward 5 |
-| Clarity / 清晰度 | 4 | 5 | `main.pdf` pp. 1–8, `suppl.pdf` pp. 1–5, Figs. 1–4, `check_prose_quality.py` (strict 8.00-page balance, genuine Times typography, zero warnings, clean visual hierarchy) | Deducted 1 pt: `[C007]` dense Sec. 4.4–4.6 compression, 8 `---` cells in Table 1 row 9, and mild prose-checker warnings (`formulaic_structure/three_labels`, `17` em dashes); light editing pass could raise to 5 |
-| Reproducibility / 可复核性 | 5 | 5 | `code/zero_fake_plugin/*.py`, `code/verify_plugin_package.py` (4/4 passing tests), Supp. §A–F, exact sample counts, hyperparameters, seeds, and RTX 5060 protocol | Clear strength; maintain exact script/data hashes through camera-ready |
-| Ethics / Limitations / 伦理与局限 | 4 | 4 | Remark 1, Sec. 4.6 (`Honest failure boundaries`), Supp. §B (full 12-cohort falsification), Supp. §E (WeChat DOCCI vs. Reddit autopsy) | Deducted 1 pt: `[C006]` omits an explicit Broader Impact / Adaptive Evasion threat paragraph; adding a concise paragraph in Supp. §E could raise to 5 |
+| Clarity / 清晰度 | 4 | 5 | `main.pdf` pp. 1–8, `suppl.pdf` pp. 1–6, Figs. 1–4 & Supp. Fig. 1, `check_prose_quality.py` (strict 8.00-page balance, genuine Times typography, zero warnings, clean visual hierarchy) | Deducted 1 pt: `[C007]` dense Sec. 4.4–4.6 compression, 8 `---` cells in Table 1 row 9, and mild prose-checker warnings (`formulaic_structure/three_labels`, `17` em dashes); light editing pass could raise to 5 |
+| Reproducibility / 可复核性 | 5 | 5 | `code/zero_fake_plugin/*.py`, `code/verify_plugin_package.py` (4/4 passing tests), Supp. §A–G, exact sample counts, hyperparameters, seeds, and RTX 5060 protocol | Clear strength; maintain exact script/data hashes through camera-ready |
+| Ethics / Limitations / 伦理与局限 | 5 | 5 | Remark 1, Sec. 4.6 (`Honest failure boundaries`), Supp. §B (12-cohort falsification), Supp. §E (WeChat DOCCI vs. Reddit autopsy + `Broader Impact and Adaptive Threat Model` `[C006]`), Supp. §G (honest failure gallery) | Clear strength after resolving `[C006]`; transparent disclosure of negative results, domain boundaries, triage-only role, and adaptive-evasion risks |
 
 **Overall:** 7/10 | **Scholarly Confidence:** 4/5
 
 **Recommendation:** weak-accept
-**Verdict:** Solid Lean Accept (`7/10`, upper edge) with zero fatal flaws and unusually strong experimental/reproducibility discipline; adding a second real smartphone platform (e.g., Xiaohongshu ~200 matched pairs) `[C001]` plus a qualitative visual crop/failure gallery `[C004]` and a brief adaptive-evasion/impact note `[C006]` would plausibly elevate the submission to `8/10` (Clear Accept) for ICCV 2027.
+**Verdict:** High-edge Lean Accept (`7/10`, with two `5/5` criteria—Reproducibility and Ethics/Limitations—and zero fatal flaws). With `[C004]` qualitative visuals and `[C006]` Broader Impact now resolved, adding a second real smartphone platform (Xiaohongshu ~200 matched pairs) `[C001]` is the single remaining high-ROI milestone to push cleanly into `8/10` (Clear Accept) for ICCV 2027.
 
 | Change | Condition | Likely affected dimensions | Expected movement |
 | --- | --- | --- | --- |
-| Raise score | Add matched real-device Xiaohongshu (~200 pairs) cross-platform evaluation `[C001]`, a 1-page qualitative crop/failure visual gallery in `suppl.pdf` `[C004]`, and a concise Broader Impact / Adaptive Evasion note `[C006]` | Evidence, Significance, Ethics / Limitations | Could move from `7/10` (Lean Accept) to `8/10` (Clear Accept); not guaranteed |
+| Raise score | Add matched real-device Xiaohongshu (~200 pairs) cross-platform evaluation `[C001]` across all 12 detectors + `SaySee` | Evidence, Significance | Could move from `7/10` (Lean Accept) to `8/10` (Clear Accept); not guaranteed |
 | Lower score | Second real mobile platform reveals severe uncalibrated drift or collapse not seen on WeChat, or an official ICCV 2027 CFP rule introduces a mandatory disclosure omitted from submission | Evidence, Soundness | Could move from `7/10` to `5–6/10` (Borderline) |
 | No quick change | Eliminating the `wildfake_chain` matched-FPR trade-off `[C002]` or tightening the Bonferroni $\alpha/2$ dynamic-cascade recall gap `[C003]` without losing distribution-free guarantees | Soundness, Novelty | Unlikely before March 2027 without a new calibration/conformal algorithm |
 
@@ -262,8 +262,8 @@ Status / 状态: unresolved
 | ID | Priority / severity | Required change | Why it matters | Status / version |
 | --- | --- | --- | --- | --- |
 | C001 | P1 / major | Collect & evaluate ~200 matched real-device Xiaohongshu pairs (same pre-platform source pack as WeChat) across all 12 detectors + `SaySee`, and integrate into Fig. 4b / Table 1 | Eliminates single-platform (`WeChat`-only) generalization critique—highest-ROI upgrade from `7/10` to `8/10` | unresolved (source zip handed off in Round 18) |
-| C004 | P1 / major | Add a 1-page qualitative visual gallery in `suppl.pdf` showing `PatchLSE` localized synthetic crops, `PosTailCal` rescued WebP-50 authentic photos, and a `Reddit` non-photographic failure case | Satisfies ICCV visual-evidence expectations (`venue-review-styles.md`) | unresolved |
-| C006 | P2 / minor | Add a concise Broader Impact & Adaptive Evasion Threat Model paragraph in `suppl_main.tex` §E | Closes ethics & adversarial-robustness disclosure | unresolved |
+| C004 | P1 / major | Add a 1-page qualitative visual gallery in `suppl.pdf` showing `PatchLSE` localized synthetic crops, `PosTailCal` rescued WebP-50 authentic photos, and a `Reddit` non-photographic failure case | Satisfies ICCV visual-evidence expectations (`venue-review-styles.md`) | resolved (Round 20, `suppl.pdf` §G p.6) |
+| C006 | P2 / minor | Add a concise Broader Impact & Adaptive Evasion Threat Model paragraph in `suppl_main.tex` §E | Closes ethics & adversarial-robustness disclosure | resolved (Round 20, `suppl.pdf` §E p.3) |
 | C007 | P2 / minor | Light prose polish trimming excess em dashes/semicolons flagged by `check_prose_quality.py` and noting crop-correlation idealization in Prop. 1 | Polishes readability toward `5/5` Clarity without altering 8.00-page fit | unresolved |
 | C005 | P3 / minor | Clarify `AEROBLADE`/`RIGID` architectural scope in Sec. 2 (or add optional `RIGID` row on WeChat/Xiaohongshu) | Closes training-free baseline comparison completeness | unresolved |
 | C002 | Tracked / major | Retain transparent Remark 1 + Supp. Table 5 disclosure of `wildfake_chain` matched-FPR trade-off | Prevents reviewer ambush; honest scientific boundary | partially_resolved (patched in Round 17) |

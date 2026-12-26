@@ -13,7 +13,7 @@
 - [级联预算帕累托曲线 vs 纯旗舰大模型（100% 独立运行 `PE-Core-bigG`）正面对比（2026-12-25）](experiments/selective-image-forensics/2026-12-25/flagship-pareto-comparison/)
 - [6 大 2024–2025 顶会端到端强力鉴伪器插件横评（DRCT / RINE / FatFormer / B-Free / DDA，2026-12-25）](experiments/selective-image-forensics/2026-12-25/sota-6detectors-plugin-benchmark/)
 - [与 SaySee（Xu et al., 2026）全 6 宿主 + $\alpha$ 切档 + 级联正面横评（2026-12-25）](experiments/selective-image-forensics/2026-12-25/saysee-head-to-head/)
-- [ICCV 2027 完整匿名投稿包（严格 8 页主论文 `main.pdf` + 5 页补充材料 `suppl.pdf` + 4 张矢量主图 + 已验证匿名代码包 `code/`，2026-12-26）](experiments/selective-image-forensics/2026-12-25/iccv2027-paper/)
+- [ICCV 2027 完整匿名投稿包（严格 8 页主论文 `main.pdf` + 6 页补充材料 `suppl.pdf` 含 3×3 定性图与影响声明 + 4 张矢量主图 + 已验证匿名代码包 `code/`，2026-12-26）](experiments/selective-image-forensics/2026-12-25/iccv2027-paper/)
 - [ICCV 2027 红队模拟审稿与 P0/P1 补丁消融实验（超参敏感性、11 套件逐集拆分、6 宿主零假图门控与 50 种子联合界加固，2026-12-26）](experiments/selective-image-forensics/2026-12-25/iccv2027-redteam-audit/)
 - [理论与方法](experiments/selective-image-forensics/2026-12-21/vfm-risk-forensics/docs/theory_and_method.md)
 - [主文 LaTeX](experiments/selective-image-forensics/2026-12-21/vfm-risk-forensics/paper/main.tex)

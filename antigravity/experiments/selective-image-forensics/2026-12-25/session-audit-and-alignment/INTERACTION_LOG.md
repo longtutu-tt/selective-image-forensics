@@ -276,3 +276,20 @@
    - **总体评分（1–10 整数）**：**`7 / 10`（`weak-accept` / Lean Accept 上沿，距离 `8 / 10` Clear Accept 只差最后一步跨平台与可视化补齐）**，**学术置信度：`4 / 5`**，**Desk Reject 风险：`low`**。
    - **唯一最容易冲刺 `8 / 10` 的加分杠杆**：（1）小红书 200 对真实手机跨平台验证（解决 `C001`）；（2）在补充材料加 1 页真实图块/误报案例定性可视化图（解决 ICCV 视觉证据偏好的 `C004`）；（3）补一段 3–5 句的对抗逃逸/社会影响声明（解决 `C006`）。
 3. 给出本轮唯一最优下一步建议：在手机走完小红书 200 张图回传的同时（或直接先利用现有 D 盘实测图），让我一键生成补充材料的 **1 页真实案例定性可视化图（`PatchLSE` 抓局部假块 + `PosTailCal` 救回 WebP-50 真图 + Reddit 网页图失败案例）** 并补上 Broader Impact 段落，等小红书图一到直接合入，一把冲上 `8/10` Clear Accept。
+
+
+---
+
+## Round 20（2026-12-26 10:38 – 2026-12-26 10:48 +08:00）
+
+### 用户原话
+> 好
+
+### 助手执行与答复摘要
+1. 基于本机现成的真实手机微信 199 对与 `cf_webp50` 400 张实测原图，编写 [make_suppl_qualitative_figure.py](../iccv2027-paper/scripts/make_suppl_qualitative_figure.py) 生成 3×3 高清真实图片定性可视化案例图 `figures/fig_suppl_qualitative.pdf`（并经二次排版优化两行底部数值标注、过滤异常白边拼图与黑屏夜景后逐格目视验收过关）：
+   - Row (a)：`5c-PatchLSE` 精准救回的 3 张真实手机微信 2026 MLLM 假图（Qwen Image 2.1 / Nano Banana 2 / GPT Image 2），红框标出最高分 $448\times 448$ 异常图块与逐块分差；
+   - Row (b)：`PosTailCal_0.75` 从 `Raw+Grp-CP` 误杀中救回的 3 张真实 WebP-50 COCO 相机照片及精确漂移扣除量；
+   - Row (c)：2 张风格化/HDR Reddit 网页图冻结阈值误报（经 Target-40 无标签重校准即刻修复）与 1 张 DOCCI 创意桌面照零误报对照。
+2. 在 `suppl_main.tex` 中新增 §E `Broader Impact and Adaptive Threat Model`（关闭 `C006`）与 §G `Qualitative Visual Gallery and Failure Cases`（关闭 `C004`），重新编译 `suppl.pdf` 升级为完整 6 页（零报错、零警告、逐页目视过关），主论文 `main.pdf` 保持严格 8.00 页正文不动。
+3. 原位更新官方 CCFA-Skills 审稿报告 `CCFA_REVIEW_REPORT_ICCV2027.md`（`C004`/`C006` 标记 `resolved`，`Ethics/Limitations` 升至 `5/5`，`Desk Check: Ethics` 升为 `pass`，总分维持不注水的 `7/10` 高沿等待小红书跨平台实测 `C001` 一举跨入 `8/10`），再次通过 `validate_version_comparison.py --report --mode full`、双盲匿名全扫描与仓库范围检查并推送 `origin/main`。
+4. 给出本轮唯一最优下一步建议：等待用户用手机把 [real_platform_200_input.zip](D:/research/vfm-risk-forensics/export_real_platform_200/real_platform_200_input.zip) 里的 200 张图走完小红书私密发布并保存回传至 D 盘，发回路径后一键跑完小红书 12 鉴伪器跨平台实测并冲刺 CCFA `8/10` Clear Accept。

@@ -220,6 +220,11 @@ Measured end-to-end latencies: standalone PE-Core-bigG $1{,}858.0\,\text{ms/img}
 \paragraph{Anonymous Reproducible Code Package.}
 The accompanying \texttt{code/} directory provides a clean, self-contained PyTorch/NumPy implementation (\texttt{zero\_fake\_plugin}) covering \texttt{patch\_lse} / \texttt{two\_view\_lse}, \texttt{PosTailCalibrator} (with photo-grouped CV and zero-fake Fold-A drift gate), \texttt{std\_group\_conformal\_quantile}, \texttt{OnlineBudgetCascade} (including optional \texttt{strict\_union\_bound=True} Bonferroni $\alpha/2$ mode), and an automated verification suite (\texttt{verify\_plugin\_package.py}) confirming Proposition~2 invariance, Theorem~1 exact split-conformal coverage, and Theorem~2 non-stationary $O(1/T)$ budget convergence.
 
+\paragraph{Broader Impact and Adaptive Threat Model.}
+Automated synthetic-image moderation carries asymmetric societal risks: excessive false positives penalize authentic photographers and journalists (especially under lossy mobile compression or non-photographic web domains), whereas missed fakes enable visual disinformation at scale.
+Our framework is designed strictly as a \emph{triage and risk-control layer}, not a standalone punitive oracle: operators should pair Stage-2 escalations near $\hat\tau$ with human review or provenance metadata (e.g., C2PA) and run 40-image unlabeled local recalibration whenever deploying on non-photographic streams.
+Under an \emph{adaptive adversary} who intentionally applies heavy WebP-50 degradation to synthetic images to inflate $b(z) > \delta_{0.75}$ and lower their calibrated score, \postail remains bounded by Proposition~2(2) and still preserves $90\%$--$93\%$ F1 on WebP-50 stress (Table~\ref{tab:app_prevalence}), while a strong white-box attacker targeting Stage-1's \emph{Fast-Real} exit could bypass Stage-2; defending against white-box evasion remains orthogonal to black-box platform transcoding and can be mitigated in deployment via randomized audit escalation (e.g., $2\%$--$5\%$ random Stage-2 sampling alongside gray-zone routing).
+
 \section{Hyperparameter Sensitivity, Per-Suite Breakdown, Gate Audit, and Online Robustness}
 \label{app:redteam_ablations}
 
@@ -314,4 +319,20 @@ SigLIP2-L (Sup.) & 0.316 & 1.45\% & 0.3$\to$0.0\% & OFF & $\eta \in \{0.05, 0.10
 \end{tabular}%
 }
 \end{table*}
+
+\clearpage
+\onecolumn
+\section{Qualitative Visual Gallery and Failure Cases}
+\label{app:qualitative}
+Figure~\ref{fig:suppl_qual} visualizes nine representative real-image cases from our verified photo-disjoint evaluation on PE-Core-bigG ($\alpha{=}5\%$):
+\textbf{(a)} three real smartphone WeChat fakes (Qwen Image~2.1, Nano Banana~2, GPT Image~2) missed by 5-crop mean pooling because localized artifacts concentrate in a single $448{\times}448$ crop (red box), yet cleanly caught by zero-compute 5c-\patchlse;
+\textbf{(b)} three authentic WebP-50 photos falsely flagged by uncalibrated Raw+Grp-CP and rescued by one-sided \postailq subtracting excess positive drift $[b(z)-\delta_{0.75}]_+$; and
+\textbf{(c)} two authentic stylized/HDR Reddit WeChat images exposing frozen camera-threshold domain shift (fixed immediately by 40-image unlabeled target recalibration) alongside a DOCCI camera control cleanly passed under both thresholds.
+
+\begin{figure}[h!]
+\centering
+\includegraphics[width=0.94\textwidth]{figures/fig_suppl_qualitative.pdf}
+\caption{\textbf{Qualitative visual gallery on Real Mobile WeChat~199 and authentic WebP-50 stress (PE-Core-bigG, $\alpha{=}5\%$).} \textbf{(a)} 5c-\patchlse rescues localized synthetic artifacts missed by 5-crop averaging (red box: highest-scoring $448{\times}448$ crop; white dashed box: lowest-scoring crop). \textbf{(b)} \postailq rescues authentic WebP-50 photos falsely banned by Raw+Grp-CP. \textbf{(c)} Honest domain-boundary autopsy contrasting stylized Reddit frozen false positives (remediated by Target-40 calibration) with a cleanly passed DOCCI camera control.}
+\label{fig:suppl_qual}
+\end{figure}
 \end{document}
