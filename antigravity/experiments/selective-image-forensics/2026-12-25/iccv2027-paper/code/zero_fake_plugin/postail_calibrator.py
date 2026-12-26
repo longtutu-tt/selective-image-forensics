@@ -1,0 +1,179 @@
+"""
+One-Sided Positive-Tail Calibration (PosTailCal) + Zero-Fake Fold-A Drift Gate.
+
+Strictly uses authentic images only (ZERO fake images, ZERO test tuning):
+  1. Orthogonal projection (Omega_perp w = 0) to guarantee exact axis invariance b(z + gamma*w) = b(z).
+  2. Photo-grouped cross-validated Ridge regression of paired authentic score shifts Delta(p(z))^T o ~= Delta(z)^T w.
+  3. Clean authentic Fold-A quantile delta_q (default q=0.75) clamping clean/sharp photos to 0 modification:
+         s_PosTail(x) = s_base(x) - max(0, b(z(x)) - delta_q).
+  4. Zero-fake Fold-A safety gate disabling subtraction when Val-R^2 < 0.45 or no upward degraded drift exists.
+"""
+
+from __future__ import annotations
+
+import numpy as np
+from scipy.special import softmax
+from sklearn.covariance import LedoitWolf
+from sklearn.model_selection import GroupKFold
+
+from .patch_pooling import l2_normalize
+
+
+class PosTailCalibrator:
+    def __init__(
+        self,
+        q_clean: float = 0.75,
+        n_nuis_dims: int = 12,
+        r2_gate_min: float = 0.45,
+        deg_fpr_gate_min: float = 0.075,
+        ridge_grid: tuple[float, ...] = (1e-3, 1e-2, 1e-1, 1.0, 10.0, 100.0),
+    ):
+        self.q_clean = float(q_clean)
+        self.n_nuis_dims = int(n_nuis_dims)
+        self.r2_gate_min = float(r2_gate_min)
+        self.deg_fpr_gate_min = float(deg_fpr_gate_min)
+        self.ridge_grid = ridge_grid
+
+        self.w_unit: np.ndarray | None = None
+        self.u_perp: np.ndarray | None = None
+        self.gda_A: np.ndarray | None = None
+        self.gda_c: np.ndarray | None = None
+        self.gda_lam: float = 1.0
+        self.o_hat: np.ndarray | None = None
+        self.delta_q: float = 0.0
+        self.val_r2: float = 0.0
+        self.fa_deg_fpr: float = 0.0
+        self.gate_active: bool = False
+
+    def _project_perp(self, z: np.ndarray) -> np.ndarray:
+        assert self.w_unit is not None and self.u_perp is not None
+        z_perp = z - np.outer(z @ self.w_unit, self.w_unit)
+        return z_perp @ self.u_perp.T
+
+    def posterior(self, z: np.ndarray) -> np.ndarray:
+        zn = l2_normalize(z)
+        zp = self._project_perp(zn)
+        logits = self.gda_lam * (zp @ self.gda_A.T + self.gda_c[None, :])
+        return softmax(logits, axis=-1)
+
+    def estimate_drift(self, z: np.ndarray) -> np.ndarray:
+        assert self.o_hat is not None
+        return self.posterior(z) @ self.o_hat
+
+    def fit_from_paired_authentic(
+        self,
+        z_grid: np.ndarray,
+        ref_idx: int,
+        w_dir: np.ndarray,
+        z_fa_clean: np.ndarray,
+        z_fa_views: list[np.ndarray],
+        photo_ids: np.ndarray,
+    ) -> "PosTailCalibrator":
+        """
+        Args:
+            z_grid: [N_proto, K_cond, D] paired authentic format-prototype embeddings.
+            ref_idx: Index of clean reference format condition in z_grid.
+            w_dir: Scoring axis [D] (will be unit-normalized).
+            z_fa_clean: [N_fa, D] clean Fold-A authentic embeddings.
+            z_fa_views: List of [N_fa, D] degraded Fold-A views paired 1-to-1 with z_fa_clean.
+            photo_ids: [N_fa] unique photo IDs enforcing strictly photo-grouped CV.
+        """
+        w = np.asarray(w_dir, dtype=np.float64)
+        self.w_unit = w / max(float(np.linalg.norm(w)), 1e-12)
+
+        zg = l2_normalize(z_grid)
+        n_proto, k_cond, _ = zg.shape
+
+        # Build orthonormal nuisance subspace strictly orthogonal to w_unit (Omega_perp w = 0)
+        mu = zg.mean(axis=0)  # [K, D]
+        mu_c = mu - mu.mean(axis=0, keepdims=True)
+        mu_perp = mu_c - np.outer(mu_c @ self.w_unit, self.w_unit)
+        _, _, vt = np.linalg.svd(mu_perp, full_matrices=False)
+        r = min(self.n_nuis_dims, vt.shape[0])
+        self.u_perp = vt[:r]  # [r, D]
+        assert float(np.max(np.abs(self.u_perp @ self.w_unit))) < 1e-8
+
+        # Fit orthogonalized GDA over K format prototypes with Ledoit-Wolf shrinkage
+        zg_p = self._project_perp(zg.reshape(-1, zg.shape[-1])).reshape(n_proto, k_cond, r)
+        mu_p = zg_p.mean(axis=0)  # [K, r]
+        res = (zg_p - mu_p[None, :, :]).reshape(-1, r)
+        prec = np.linalg.pinv(LedoitWolf().fit(res).covariance_, rcond=1e-6)
+        self.gda_A = mu_p @ prec
+        self.gda_c = -0.5 * np.sum(self.gda_A * mu_p, axis=1)
+
+        # Cross-validate temperature lambda on held-out tail of prototype photos
+        n_val = max(4, n_proto // 4)
+        val_p = zg_p[-n_val:]
+        logits_v = np.einsum("nkr,jr->nkj", val_p, self.gda_A) + self.gda_c[None, None, :]
+        best_lam, best_nll = 1.0, 1e18
+        for lam in (0.01, 0.05, 0.1, 0.2, 0.5, 1.0, 2.0):
+            lp = lam * logits_v
+            lp = lp - lp.max(axis=-1, keepdims=True)
+            logp = lp - np.log(np.exp(lp).sum(axis=-1, keepdims=True))
+            nll = -float(np.mean([logp[:, k, k].mean() for k in range(k_cond)]))
+            if nll < best_nll:
+                best_nll, best_lam = nll, lam
+        self.gda_lam = best_lam
+
+        # Paired Fold-A authentic differences for Ridge drift solver (Eq. 2)
+        zc = l2_normalize(z_fa_clean)
+        pc = self.posterior(zc)
+        sc = zc @ self.w_unit
+
+        X_rows, y_rows, g_rows = [], [], []
+        deg_scores_all = []
+        pids = np.asarray(photo_ids)
+        for zv_raw in z_fa_views:
+            zv = l2_normalize(zv_raw)
+            pv = self.posterior(zv)
+            sv = zv @ self.w_unit
+            X_rows.append(pv - pc)
+            y_rows.append(sv - sc)
+            g_rows.append(pids)
+            deg_scores_all.append(sv)
+
+        X = np.vstack(X_rows)
+        y = np.concatenate(y_rows)
+        groups = np.concatenate(g_rows)
+
+        # Strictly photo-grouped 5-fold CV for Ridge regularization & Val-R^2
+        n_splits = min(5, len(np.unique(groups)))
+        gkf = GroupKFold(n_splits=n_splits)
+        best_r2, best_reg = -1e9, 1.0
+        eye = np.eye(k_cond, dtype=np.float64)
+        for reg in self.ridge_grid:
+            preds = np.empty_like(y)
+            for tr, va in gkf.split(X, y, groups):
+                o_cv = np.linalg.solve(X[tr].T @ X[tr] + reg * eye, X[tr].T @ y[tr])
+                preds[va] = X[va] @ o_cv
+            ss_res = float(np.sum((y - preds) ** 2))
+            ss_tot = float(np.sum((y - y.mean()) ** 2)) + 1e-12
+            r2 = 1.0 - ss_res / ss_tot
+            if r2 > best_r2:
+                best_r2, best_reg = r2, reg
+
+        self.val_r2 = float(best_r2)
+        self.o_hat = np.linalg.solve(X.T @ X + best_reg * eye, X.T @ y)
+        # Anchor reference condition offset to 0 (constant shift invariant under conformal thresholding)
+        self.o_hat = self.o_hat - self.o_hat[ref_idx]
+
+        # Compute clean Fold-A quantile delta_q and zero-fake Fold-A upward drift diagnostic
+        b_clean = self.estimate_drift(zc)
+        self.delta_q = float(np.quantile(b_clean, self.q_clean))
+
+        k_clean = int(np.ceil((len(sc) + 1) * 0.95))
+        tau_clean = float(np.sort(sc)[min(len(sc) - 1, max(0, k_clean - 1))])
+        deg_cat = np.concatenate(deg_scores_all)
+        self.fa_deg_fpr = float(np.mean(deg_cat > tau_clean))
+        self.gate_active = (self.val_r2 >= self.r2_gate_min) and (self.fa_deg_fpr > self.deg_fpr_gate_min)
+        return self
+
+    def score(self, z: np.ndarray, s_base: np.ndarray | None = None, respect_gate: bool = True) -> np.ndarray:
+        """Apply One-Sided Positive-Tail Calibration (Eq. 3): s_base - max(0, b(z) - delta_q)."""
+        assert self.w_unit is not None
+        zn = l2_normalize(z)
+        base = (zn @ self.w_unit) if s_base is None else np.asarray(s_base, dtype=np.float64)
+        if respect_gate and not self.gate_active:
+            return base.copy()
+        b = self.estimate_drift(zn)
+        return base - np.maximum(0.0, b - self.delta_q)

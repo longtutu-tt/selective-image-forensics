@@ -1,0 +1,130 @@
+\section{Method}
+\label{sec:method}
+
+\subsection{Problem Setup and Photo-Disjoint Protocol}
+\label{sec:setup}
+Given an image $x$ from an operational stream with unknown, possibly time-varying fake prevalence $\pi_t \in [0, 1]$, a frozen host detector $f_{\mathrm{host}}$ extracts unit-normalized global embedding $z(x) \in \mathbb{S}^{d-1}$ and $M$ local crop scores $s_1(x), \dots, s_M(x) \in \R$ in a single forward pass (e.g., standard 5-crop or 2-view global+center inference; for scalar black-box hosts, only $s(x)$ is exposed).
+Our goal is a \textbf{zero-fake plug-in layer} that uses \emph{zero synthetic images} and \emph{zero host weight updates} to: (i) amplify sparse local forgery signals without extra forward passes, (ii) suppress compression-induced false-alarm drift without hurting clean photos, (iii) support instant zero-retraining threshold switching across risk levels $\alpha \in \{5\%, 10\%, 15\%\}$, and (iv) optionally wrap any lightweight or legacy host with a budget-locked flagship escalation cascade.
+
+To eliminate photo-identity leakage across degraded views of the same source photo, our offline authentic bank is strictly partitioned \emph{by unique photo ID} into two disjoint subsets: $\mathcal{D}_A$ (for fitting drift parameters and gate checks) and $\mathcal{D}_B$ (for single-view conformal calibration, assigning exactly one view per photo in $\mathcal{D}_B$).
+Whenever evaluating a benchmark sharing a real image source (e.g., WildFake/LAION-5B or AI-vs-Real), we additionally enforce leave-one-source-out (LOSO) exclusion of that entire source from both $\mathcal{D}_A$ and $\mathcal{D}_B$.
+
+\subsection{Sparse-Artifact Patch Pooling (\patchlse)}
+\label{sec:patchlse}
+Standard VFM forensic pipelines average embeddings or scores across $M$ spatial crops: $\bar{s}(x) = \frac{1}{M}\sum_{j=1}^M s_j(x)$.
+However, modern diffusion and MLLM generators frequently synthesize locally photorealistic regions while leaking subtle texture, shading, or semantic anomalies in only a small subset of crops.
+Averaging dilutes sparse artifacts by $1/M$.
+
+\begin{proposition}[Sparse-Evidence Likelihood Ratio Motivation]
+\label{prop:lse}
+Suppose under $H_0$ (authentic) each patch score satisfies $s_j \sim \mathcal{N}(\mu_0, \sigma^2)$ independently, while under $H_1$ (synthetic) a uniformly random single patch exhibits an elevated artifact shift $\mu_0 + \Delta$ ($\Delta > 0$) and the remaining $M{-}1$ patches follow $H_0$.
+Then the exact log-likelihood ratio $\log \frac{p(s_1,\dots,s_M \mid H_1)}{p(s_1,\dots,s_M \mid H_0)}$ is strictly increasing in
+\begin{equation}
+s_{\mathrm{LSE}}(x; \beta) = \frac{1}{\beta} \log\!\left(\frac{1}{M}\sum_{j=1}^{M} \exp(\beta s_j(x))\right),
+\label{eq:lse}
+\end{equation}
+with inverse temperature $\beta = \Delta / \sigma^2 > 0$.
+\end{proposition}
+
+Eq.~\eqref{eq:lse} smoothly interpolates between mean pooling ($\beta \to 0$) and hard maximum ($\beta \to \infty$), amplifying high-evidence patches while suppressing single-crop outliers relative to hard max.
+We fix $\beta{=}50$ globally on unit-norm VFM cosine scores (and scale-normalized $\beta{=}2/\mathrm{std}(s)$ for arbitrary black-box logits) without per-dataset tuning.
+Because multi-crop hosts already evaluate all $M$ crops in one batch, \patchlse (full 5-crop or 2-view global+center 2ViewLSE when only cached pooled and center embeddings are available) adds \textbf{zero extra neural forward cost}.
+
+\subsection{One-Sided Positive-Tail Calibration (\postail)}
+\label{sec:postail}
+Lossy platform transcoding (especially WebP-50 and multi-hop JPEG) pushes authentic VFM scores upward toward the synthetic side of the decision boundary.
+Following orthogonalized processing projection~\cite{xu2026saysee}, we first build a $K{=}35$-condition authentic format bank on $\mathcal{D}_A$ with Ledoit-Wolf shrinkage covariance~\cite{ledoit2004shrinkage}, projecting condition prototypes strictly orthogonal to the unit scoring axis $w$ to obtain axis-invariant simplex weights $p(z) \in \Delta^{K-1}$ ($\Omega_\perp w = 0$).
+Using paired authentic views $(z_{\mathrm{src}}, z_{\mathrm{dst}})$ of the same Fold-A photos under clean, random format, and compound social chains, we fit ridge offset weights $\hat{o} \in \R^K$ via photo-grouped cross-validation:
+\begin{equation}
+\begin{aligned}
+\hat{o} = \arg\min_{o \in \R^K} &\sum_{(i, \mathrm{src}, \mathrm{dst}) \in \mathcal{D}_A} \!\Bigl(\bigl(p(z_{i,\mathrm{dst}})-p(z_{i,\mathrm{src}})\bigr)^\top o \\
+&\quad - (z_{i,\mathrm{dst}}-z_{i,\mathrm{src}})^\top w\Bigr)^2 + \lambda\|o\|_2^2,
+\end{aligned}
+\label{eq:ridge}
+\end{equation}
+yielding estimated drift $b(z) = p(z)^\top \hat{o}$.
+
+\paragraph{Why bidirectional subtraction fails.}
+Prior calibration subtracts $b(z)$ symmetrically ($s - b(z)$).
+On clean, sharp, or rescaled authentic photos where $b(z)$ is small or noisy, subtracting $b(z)$ injects variance that degrades cross-domain ranking (e.g., SaySee drops PE-bigG 11-suite AUROC from $89.41\%$ to $86.29\%$, and full DiffCal drops it to $88.33\%$) and pushes non-compressed counterfactual FPRs above $\alpha$.
+Conversely, we only need to neutralize the \emph{positive upper tail} of compression drift.
+
+\paragraph{One-sided positive-tail clamping and zero-fake gate.}
+Let $\delta_q = \mathrm{Quantile}_q\bigl(\{b(z) : z \in \mathcal{D}_A^{\mathrm{clean}}\}\bigr)$ be the $q$-th quantile of $b(z)$ computed \emph{exclusively on clean Fold-A authentic photos} (default $q{=}0.75$; zero fake labels, zero test tuning).
+We define:
+\begin{equation}
+s_{\mathrm{PosTail}}(x) = s_{\mathrm{LSE}}(x) - \max\!\bigl(0,\; b(z(x)) - \delta_{0.75}\bigr).
+\label{eq:postail}
+\end{equation}
+Clean and sharp images with $b(z) \le \delta_{0.75}$ experience \textbf{zero modification}, while heavily compressed images with large positive drift $b(z) > \delta_{0.75}$ are pulled back cleanly.
+Furthermore, supervised probes trained with strong compression augmentation often already resist WebP drift.
+We therefore attach a \textbf{zero-fake Fold-A drift gate}: \postail is enabled only when Fold-A photo-grouped validation satisfies $R^2 \ge 0.45$ and degraded authentic photos exhibit substantial upward FPR drift; otherwise \postail cleanly turns off while preserving \patchlse and conformal control.
+
+\begin{proposition}[Axis Invariance, Clean Preservation, and Boundedness]
+\label{prop:postail}
+Let $p(z)$ satisfy $\Omega_\perp w = 0$ and $b(z) = p(z)^\top \hat{o}$.
+Then for any scalar shift $\gamma \in \R$:
+(1) $b(z + \gamma w) = b(z)$ (invariance along the forensic decision axis);
+(2) $0 \le [b(z) - \delta_q]_+ \le \max(0, \max_k \hat{o}_k - \delta_q)$ (strictly non-negative, bounded correction); and
+(3) on the fraction $q$ of clean authentic photos with $b(z) \le \delta_q$, $s_{\mathrm{PosTail}}(x) \equiv s_{\mathrm{LSE}}(x)$.
+\end{proposition}
+\begin{remark}[Honest statistical scope]
+\label{rem:scope}
+Eq.~\eqref{eq:ridge} is a statistical processing-drift regression whose residual may retain content- or generator-dependent interactions.
+We explicitly do \emph{not} claim exact cancellation of arbitrary unknown image histories (which would require equality of conditional clean-score expectations across unseen source and destination histories).
+\end{remark}
+
+\subsection{Group Conformal Risk Control and Three-Way Online Budget-Locked Escalation}
+\label{sec:conformal_cascade}
+
+\paragraph{Exact finite-sample group conformal thresholding.}
+Given photo-disjoint authentic calibration groups $\{g \in \mathcal{G}\}$ in $\mathcal{D}_B$ with single-view scores $\{s_{g,1}, \dots, s_{g,n_g}\}$ and any operator-specified false-positive tolerance $\alpha \in (0, 1)$, we compute the exact standard split-conformal order statistic~\cite{vovk2005conformal,lei2018splitconformal}:
+\begin{equation}
+\begin{aligned}
+k_g &= \lceil (n_g + 1)(1 - \alpha) \rceil, \qquad \hat\tau^{\mathrm{grp}}_\alpha = \max_{g \in \mathcal{G}} \hat\tau_{\alpha,g}, \\
+\hat\tau_{\alpha,g} &=
+\begin{cases}
+s_{g,(k_g)}, & k_g \le n_g,\\
++\infty, & k_g > n_g.
+\end{cases}
+\end{aligned}
+\label{eq:conformal}
+\end{equation}
+An image is flagged synthetic iff $S(x) > \hat\tau^{\mathrm{grp}}_\alpha$.
+Crucially, when operational fake prevalence $\pi$ is high ($30\%$--$50\%+$), operators can relax $\alpha$ from $5\%$ to $10\%$ or $15\%$ instantaneously with \textbf{zero retraining}.
+
+\begin{theorem}[Group-Conditional Finite-Sample FPR Control]
+\label{thm:conformal}
+Conditional on $\mathcal{D}_A$, suppose the calibration scores in each group $g \in \mathcal{G}$ and a new authentic test image from group $g$ are exchangeable, and the test authentic distribution is any mixture $\sum_{g \in \mathcal{G}} \omega_g P_g$ with arbitrary weights $\omega \in \Delta^{|\mathcal{G}|-1}$.
+Then for any $\alpha \in (0,1)$, $\mathbb{P}\bigl(S(X_{\mathrm{real}}) > \hat\tau^{\mathrm{grp}}_\alpha\bigr) \le \alpha$.
+Under an uncalibrated domain shift $Q$ (e.g., non-photographic web graphics), the marginal FPR is bounded by $\alpha + \min_{g \in \mathcal{G}} \mathrm{TV}(Q_S, P_{g,S})$, motivating optional $40$-image authentic target calibration.
+\end{theorem}
+
+\paragraph{Mode B: Three-way online budget-locked escalation (\onlineb).}
+Given a fast Stage-1 host score $s^{(1)}(x)$ and a flagship Stage-2 score $s^{(2)}(x)$ (standardized via $\mathcal{D}_B$ mean/std), let $c_1$ be Stage-1's $\mathcal{D}_B$ conformal boundary and $w_0$ the initial gray-zone half-width capturing fraction $B$ (default $B{=}0.20$) of $\mathcal{D}_B$.
+At stream step $t$, our gate performs \textbf{three-way routing}:
+\begin{itemize}[leftmargin=1.4em,itemsep=1pt,topsep=2pt]
+    \item \textbf{Fast-Real} ($s^{(1)}_t < c_1 - w_t$): exit immediately as authentic ($c_t{=}0$);
+    \item \textbf{Fast-Fake} ($s^{(1)}_t > c_1 + w_t$): fast-intercept immediately as synthetic ($c_t{=}0$), saving flagship compute on obvious fakes under high $\pi_t$;
+    \item \textbf{Gray-Zone Escalation} ($|s^{(1)}_t - c_1| \le w_t$): invoke flagship Stage-2 ($c_t{=}1$) and decide via $s^{(2)}_t$ (optionally deferring samples within a narrow band around $\hat\tau_2$ to human review).
+\end{itemize}
+After each frame, using \emph{only the observed binary call indicator} $c_t \in \{0,1\}$ (zero ground-truth labels), we update the gray-zone width:
+\begin{equation}
+w_{t+1} = \max\!\bigl(0,\; w_t + \eta (B - c_t)\bigr), \qquad \eta = 0.25.
+\label{eq:online_budget}
+\end{equation}
+
+\begin{theorem}[Distribution-Free $O(1/T)$ Budget Convergence]
+\label{thm:budget}
+Suppose Stage-1 scores are bounded so that $w_t \le w_{\max}$ for all $t \ge 1$ (guaranteed if $|s^{(1)}_t - c_1| \le R$, giving $w_{\max} \le \max(w_0, R + \eta B)$).
+Then for \textbf{any} deterministic or adversarial sequence $(x_1,\dots,x_T)$ with arbitrary unknown, non-stationary fake prevalence $\pi_1,\dots,\pi_T \in [0,1]$, Eq.~\eqref{eq:online_budget} guarantees:
+\begin{equation}
+\begin{aligned}
+\frac{1}{T}\sum_{t=1}^{T} c_t &\;\le\; B + \frac{w_0}{\eta T}, \\
+\left|\frac{1}{T}\sum_{t=1}^{T} c_t - B\right| &\;\le\; \frac{w_{\max} + \eta}{\eta T} = O\!\left(\frac{1}{T}\right)
+\end{aligned}
+\label{eq:budget_bound}
+\end{equation}
+whenever $w_t$ remains strictly positive (and strictly $\le B + \frac{w_0}{\eta T}$ unconditionally).
+\end{theorem}
+\noindent\emph{Proof sketch.} By Eq.~\eqref{eq:online_budget}, $w_{t+1} \ge w_t + \eta(B - c_t)$; telescoping from $t{=}1$ to $T$ yields $\sum_{t=1}^T (c_t - B) \le (w_0 - w_{T+1})/\eta \le w_0/\eta$, proving the unconditional upper bound. Full proof including the two-sided bound is in Supp.~\S A. \hfill$\square$

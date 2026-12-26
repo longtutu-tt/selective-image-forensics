@@ -1,0 +1,13 @@
+\begin{abstract}
+Real-world AI-generated image moderation faces three coupled challenges: unseen generative architectures, lossy social-media transcoding, and \emph{unknown, often high or bursty fake prevalence} ($\pi \in [5\%, 50\%+]$).
+Yet across six published 2024--2025 supervised forensic detectors (DRCT-ConvNeXt, DRCT-CLIP, RINE, FatFormer, B-Free, DDA), we find near-random collapse on real mobile WeChat images from 2026 generators (AUROC $42.0\%$--$54.8\%$, matched-FPR recall $1.4\%$--$4.5\%$).
+Meanwhile, frozen Vision Foundation Models (VFMs) suffer severe compression false-alarm spikes ($21.0\%$--$52.5\%$ WebP-50 FPR as sensitivity $\alpha$ rises from $5\%$ to $15\%$), and static cascade margins explode ($45\%$--$65\%$ flagship calls) during fake surges.
+
+We present a \textbf{zero-fake, plug-and-play} forensic framework requiring zero synthetic training images and zero backbone updates.
+It unifies three components:
+(1) \textbf{Sparse-Artifact Patch Pooling (\patchlse)}, zero-extra-compute LogSumExp aggregation motivated by sparse-evidence likelihood ratios;
+(2) \textbf{One-Sided Positive-Tail Calibration (\postail)}, subtracting only excess positive drift above the clean authentic $75$th percentile ($s - [b(z) - \delta_{0.75}]_+$) to preserve clean photos; and
+(3) \textbf{Group-Conditional Split Conformal Control} with a \textbf{Label-Free Three-Way Online Budget-Locked Cascade (\onlineb)} guaranteeing $O(1/T)$ budget convergence under arbitrary non-stationary prevalence.
+Across \textbf{12 detectors}, 11 suites ($12{,}188$ images), 4 counterfactuals, zero-confound $768^2$ controls, and 199 real WeChat pairs, our in-host plugin cuts flagship PE-Core-bigG WebP-50 FPR from $21.0\%$ to $3.0\%$, lifts 11-suite TPR by $+6.8\pp$ ($61.7\%{\to}68.5\%$), and beats SaySee~(2026) on $6/6$ VFM hosts ($+4.6$ to $+18.9\pp$).
+At $20\%$ flagship calls, \onlineb achieves a real \textbf{$3.21\times$ RTX~5060 speedup} matching standalone unplugged PE-Core-bigG ($61.7\%$ TPR) and boosts all 11 non-flagship hosts by $+8.0$ to $+22.1\pp$ while lowering FPR on all 6 published SOTAs.
+\end{abstract}

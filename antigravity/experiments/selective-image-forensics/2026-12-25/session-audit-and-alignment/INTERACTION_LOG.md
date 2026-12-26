@@ -211,3 +211,20 @@
 1. 已按官方 `iccv.sty` 模板在 `antigravity/experiments/selective-image-forensics/2026-12-25/iccv2027-paper/` 初始化 ICCV 2027 论文目录，并生成、目视核验并二次微调了全部 4 张高清矢量主图（`fig1_pipeline.pdf`、`fig2_prevalence_and_alpha.pdf`、`fig3_pareto_and_multihost.pdf`、`fig4_causal_and_wechat.pdf`，待整篇论文撰写编译完成后随论文包一并提交）。
 2. 针对用户的盘点提问，逐项核对原始特征与实验摘要，整理并归档了完整的实验总清单 [EXPERIMENT_INVENTORY.md](EXPERIMENT_INVENTORY.md)：列出全部 **12 个异构鉴伪器**（6 个 2024–2025 顶会端到端 SOTA + 3 个零样本 VLM + 3 个监督 VFM 探针）与 **7 类校准/风控/级联对照方法**、**4 大类 31 个数据集/评测队列**（含精确样本数：`12,188` 张 11 套件图 + `1,600` 张 4 组压缩反事实 + 真实微信 199 对 + 15 组因果与零捷径验证队列），以及 **5 大维度全部评估指标**。
 3. 给出本轮唯一最优下一步建议：清单已完全透明对齐且 4 张新版矢量图已生成就绪，直接接着完成 **ICCV 2027 严格 8 页正文 + 独立补充材料的 LaTeX 撰写、Tectonic 编译与逐页目视检查**。
+
+
+---
+
+## Round 16（2026-12-26 00:02 – 2026-12-26 10:00 +08:00）
+
+### 用户原话
+> 继续完成吧，把代码包附上 / 继续
+
+### 助手执行与答复摘要
+1. 全面完成 ICCV 2027 匿名投稿包的撰写、排版精调、逐页视觉终审与代码包封存（位于 `antigravity/experiments/selective-image-forensics/2026-12-25/iccv2027-paper/`）：
+   - **主论文 `main.pdf`**：严格 **8.00 页正文**（`5. Conclusion` 精准收尾于第 8 页页底第 508 行，左右栏齐平；`References` 26 篇顶格从第 9 页开始），通过 `\ifXeTeX` + `TeX Gyre Termes` 恢复纯正 ICCV Times 加粗/斜体/小型大写字形且兼容 `pdflatex`/Overleaf；零编译报错、零 Overfull `\hbox`、零字体/超链接/引用警告。
+   - **独立补充材料 `suppl.pdf`（3 页）**：包含 Proposition 1–2 与 Theorem 1–2 完整数学证明、12 组预压缩历史因果杀手证伪全表、全 6 宿主 `SaySee` 正面横评全表、全流行率 $\pi \in [5\%,70\%]$ 与三路路由分解表，以及微信冻结阈值剖析、RTX 5060 实测协议与代码包说明。
+   - **4 张高清数据驱动矢量图**：全部直接读取 `2026-12-25/` 实验 JSON 生成，并完成最后一轮图 4a 标签间距微调与逐页目视复核。
+   - **100% 双盲匿名参考代码包 `code/`**：包含 `zero_fake_plugin`（`patch_pooling.py`、`postail_calibrator.py`、`conformal_and_cascade.py`）与 `verify_plugin_package.py`，4/4 定理与数值验证全部通过（Prop. 1 稀疏汇聚、Prop. 2 正交不变性 `1.11e-16` + 干净图 100% 无损 + Fold-A `Val-R2=0.952`、Thm. 1 精确保形覆盖 `4.96% <= 5%`、Thm. 2 非平稳突发假图潮调用率 `20.00% <= 20.20%`）。
+2. 完成全包双盲匿名扫描（无个人姓名、本机路径、服务器 IP/凭据或内部仓库路径泄露）、换行符与尾部空格规范化、仓库范围检查并提交推送至 `origin/main`。
+3. 给出本轮唯一最优下一步建议：对当前 8 页 ICCV 2027 投稿包执行一轮**严苛审稿人（ICCV AC / Red-Team）逐句挑刺审稿与返修准备**（或按需在 2027 年 1–2 月补齐小红书/X 跨平台手机实测图后更新图 4b 与表 1）。

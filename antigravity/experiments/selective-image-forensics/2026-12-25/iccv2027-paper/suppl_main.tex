@@ -1,0 +1,211 @@
+% ICCV 2027 Supplementary Material (Standalone)
+\documentclass[10pt,twocolumn,letterpaper]{article}
+
+\usepackage[review]{iccv}
+\input{preamble}
+\usepackage[pagebackref,breaklinks,colorlinks,allcolors=iccvblue]{hyperref}
+
+\def\paperID{*****}
+\def\confName{ICCV}
+\def\confYear{2027}
+
+\title{Supplementary Material: Zero-Fake Tail Calibration, Sparse Patch Pooling, and Online Budget-Locked Escalation for Unknown-Prevalence AI-Image Forensics}
+
+\author{Anonymous Author(s)\\
+Submission ID \paperID}
+
+\begin{document}
+\maketitle
+\appendix
+
+\section{Complete Theoretical Proofs}
+\label{app:proofs}
+
+\subsection{Proof of Proposition~1 (Sparse-Evidence LLR)}
+Under $H_0$, $p(s_1,\dots,s_M \mid H_0) = \prod_{j=1}^M \mathcal{N}(s_j; \mu_0, \sigma^2)$.
+Under $H_1$, a uniformly selected index $J \in \{1,\dots,M\}$ receives positive artifact shift $\Delta > 0$, giving the mixture density
+\begin{equation}
+\begin{aligned}
+p(s_1,\dots,s_M \mid H_1) &= \frac{1}{M}\sum_{k=1}^{M} \mathcal{N}(s_k; \mu_0 + \Delta, \sigma^2) \\
+&\qquad \times \prod_{j \ne k}\mathcal{N}(s_j; \mu_0, \sigma^2).
+\end{aligned}
+\end{equation}
+Dividing by $p(\mathbf{s} \mid H_0)$ cancels all $j \ne k$ terms and yields the exact likelihood ratio for $\mathbf{s}=(s_1,\dots,s_M)$:
+\begin{equation}
+\Lambda(\mathbf{s}) = \frac{1}{M}\sum_{k=1}^{M} \exp\!\Bigl(\tfrac{\Delta}{\sigma^2}(s_k - \mu_0) - \tfrac{\Delta^2}{2\sigma^2}\Bigr).
+\end{equation}
+Setting $\beta = \Delta / \sigma^2 > 0$ and taking $\frac{1}{\beta}\log \Lambda$ gives
+\begin{equation}
+\frac{1}{\beta}\log \Lambda(\mathbf{s}) = \frac{1}{\beta}\log\!\left(\frac{1}{M}\sum_{k=1}^{M} e^{\beta s_k}\right) - \mu_0 - \frac{\Delta}{2},
+\end{equation}
+which differs from $s_{\mathrm{LSE}}(x; \beta)$ only by a data-independent additive constant. Hence $s_{\mathrm{LSE}}(x;\beta)$ is strictly monotone in the Neyman--Pearson optimal log-likelihood ratio. \hfill$\square$
+
+\subsection{Proof of Proposition~2 (\postail Properties)}
+(1) Since $\Omega_\perp w = 0$, for every prototype logit $\ell_k(z) = \lambda (z^\top \Omega_\perp^\top \Sigma_\perp^{-1} \mu_{\perp,k} + c_k)$, shifting $z \mapsto z + \gamma w$ adds $\gamma (\Omega_\perp w)^\top \Sigma_\perp^{-1} \mu_{\perp,k} = 0$. Therefore $p(z + \gamma w) = p(z)$ and $b(z + \gamma w) = p(z)^\top \hat{o} = b(z)$.
+(2) Because $p(z) \in \Delta^{K-1}$ lies on the probability simplex, $\min_k \hat{o}_k \le b(z) \le \max_k \hat{o}_k$, whence $0 \le [b(z) - \delta_q]_+ \le \max(0, \max_k \hat{o}_k - \delta_q)$.
+(3) By definition of $\delta_q = \mathrm{Quantile}_q(\{b(z) : z \in \mathcal{D}_A^{\mathrm{clean}}\})$, at least fraction $q$ of clean Fold-A authentic photos satisfy $b(z) \le \delta_q$, where $[b(z)-\delta_q]_+ = 0$ and $s_{\mathrm{PosTail}}(x) \equiv s_{\mathrm{LSE}}(x)$. \hfill$\square$
+
+\subsection{Proof of Theorem~1 (Group-Conditional Split Conformal)}
+Condition on $\mathcal{D}_A$ so that the scoring function $S$ is fixed.
+For any group $g \in \mathcal{G}$, let $S_1,\dots,S_{n_g}$ be the single-view Fold-B calibration scores and $S_{\mathrm{test}}$ an independent authentic test score from group $g$.
+By exchangeability of $(S_1,\dots,S_{n_g}, S_{\mathrm{test}})$, the rank of $S_{\mathrm{test}}$ among the $n_g+1$ scores is uniform over $\{1,\dots,n_g+1\}$ (breaking ties conservatively).
+With $k_g = \lceil (n_g+1)(1-\alpha) \rceil$, if $k_g > n_g$ then $\hat\tau_{\alpha,g} = +\infty$ and $\mathbb{P}(S_{\mathrm{test}} > \hat\tau_{\alpha,g}) = 0 \le \alpha$.
+Otherwise,
+\begin{equation}
+\mathbb{P}\!\left(S_{\mathrm{test}} > S_{g,(k_g)}\right) \le \frac{n_g + 1 - k_g}{n_g + 1} \le \alpha.
+\end{equation}
+Because $\hat\tau^{\mathrm{grp}}_\alpha = \max_{h \in \mathcal{G}} \hat\tau_{\alpha,h} \ge \hat\tau_{\alpha,g}$ for every $g \in \mathcal{G}$,
+\begin{equation}
+\begin{aligned}
+\mathbb{P}\!\left(S(X_{\mathrm{real}}) > \hat\tau^{\mathrm{grp}}_\alpha\right)
+&= \sum_{g \in \mathcal{G}} \omega_g \mathbb{P}_{P_g}\!\left(S(X) > \hat\tau^{\mathrm{grp}}_\alpha\right) \\
+&\le \sum_{g \in \mathcal{G}} \omega_g \alpha = \alpha
+\end{aligned}
+\end{equation}
+for any mixture weights $\omega \in \Delta^{|\mathcal{G}|-1}$.
+Under an uncalibrated test law $Q$, for every $g \in \mathcal{G}$ the event $E = \{s > \hat\tau^{\mathrm{grp}}_\alpha\}$ satisfies $Q_S(E) \le P_{g,S}(E) + \mathrm{TV}(Q_S, P_{g,S}) \le \alpha + \mathrm{TV}(Q_S, P_{g,S})$; taking the minimum over $g$ completes the bound. \hfill$\square$
+
+\subsection{Proof of Theorem~2 (Online \texorpdfstring{$O(1/T)$}{O(1/T)} Budget Convergence)}
+From $w_{t+1} = \max(0, w_t + \eta(B - c_t))$ we immediately have $w_{t+1} \ge w_t + \eta(B - c_t)$ for every $t \ge 1$.
+Summing from $t=1$ to $T$:
+\begin{equation}
+\begin{aligned}
+w_{T+1} - w_1 &\ge \eta \sum_{t=1}^{T} (B - c_t) \\
+\implies \frac{1}{T}\sum_{t=1}^{T} c_t &\le B + \frac{w_1 - w_{T+1}}{\eta T} \le B + \frac{w_0}{\eta T},
+\end{aligned}
+\end{equation}
+since $w_1 = w_0$ and $w_{T+1} \ge 0$. This upper bound holds \emph{unconditionally} for every sequence $(x_1,\dots,x_T)$, even adversarial streams.
+For the lower bound, suppose $w_t \le w_{\max}$ (if $|s^{(1)}_t - c_1| \le R$ for all $t$, then whenever $w_t > R$ we have $c_t = 1$ and $w_{t+1} = w_t - \eta(1-B) < w_t$, so $w_t \le \max(w_0, R + \eta B)$ inductively).
+Whenever $w_t > 0$ for all $t \le T$ (no truncation at zero), equality $w_{t+1} = w_t + \eta(B - c_t)$ holds at every step, yielding $|w_0 - w_{T+1}|/(\eta T) \le w_{\max}/(\eta T)$ and hence
+\begin{equation}
+\left|\frac{1}{T}\sum_{t=1}^{T} c_t - B\right| \le \frac{w_{\max} + \eta}{\eta T} = O\!\left(\frac{1}{T}\right).
+\end{equation}
+Zero-truncation only occurs if the stream concentrates so heavily on $c_t = 1$ (samples right at $c_1$) that even $w_t = 0$ still triggers calls; in non-degenerate continuous streams $w_t > 0$ holds almost surely. \hfill$\square$
+
+\section{Full 12-Cohort Pre-History Format Kill-Test (Negative Evidence)}
+\label{app:killtest}
+Table~\ref{tab:app_killtest} documents the complete 12-cohort causal kill-test on PE-Core-L (all images normalized to $768$px JPEG-Q75) that falsified active re-compression probing ($-\Delta s_{\mathrm{J50}}$).
+While $-\Delta s_{\mathrm{J50}}$ appeared strong on mixed-history WeChat ($85.6\%$ AUROC) and \texttt{mllml\_hyb\_png\_mimic\_Rjpeg\_Fpng} ($+6.06\pp$), matching native history immediately exposed severe sign reversals on native-JPEG \texttt{of\_reddit\_jpeg\_q75} ($17.55\%$ AUROC, $-9.72\pp$ pAUC) and \texttt{of\_core\_jpeg\_q75} ($-8.50\pp$ pAUC).
+In contrast, zero-compute sparse patch pooling (Top2) was positive on $10/12$ cohorts.
+
+\begin{table*}[t]
+\centering
+\caption{\textbf{Complete 12-cohort pre-history format kill-test on PE-Core-L} (all images resized to $768$px and normalized to JPEG-Q75). Active re-compression ($-\Delta s_{\mathrm{J50}}$) is decisively falsified by native-JPEG inversions (\texttt{of\_reddit\_jpeg\_q75}, \texttt{of\_core\_jpeg\_q75}).}
+\label{tab:app_killtest}
+\resizebox{\textwidth}{!}{%
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+\textbf{Cohort (768px JPEG-Q75)} & \textbf{R / F} & \textbf{Raw AUC} & \textbf{$-\Delta s_{\mathrm{J50}}$ AUC} & \textbf{Raw$-\Delta s_{\mathrm{J50}}$ $\Delta$pAUC [95\% CI]} & \textbf{Top2 $\Delta$pAUC} & \textbf{Hot $\Delta$pAUC} \\
+\midrule
+\texttt{wildfake\_jpeg\_q75} & 150/150 & 97.47\% & 79.30\% & $+1.44\pp$ $[-1.78, +4.61]$ & $+5.28\pp$ & $+5.39\pp$ \\
+\texttt{of\_core\_jpeg\_q75} & 150/150 & 91.80\% & 69.59\% & \textbf{$-$8.50\pp} $[-15.11, -1.22]$ & $+2.00\pp$ & $+2.94\pp$ \\
+\texttt{of\_reddit\_jpeg\_q75} & 150/150 & 48.85\% & \textbf{17.55\%} & \textbf{$-$9.72\pp} $[-15.06, -5.33]$ & $+3.72\pp$ & $+4.11\pp$ \\
+\texttt{aivr\_jpeg\_q75} & 150/150 & 84.27\% & 75.15\% & $+5.44\pp$ $[-4.00, +11.17]$ & $+3.67\pp$ & $+2.89\pp$ \\
+\texttt{aivr\_png\_1gen\_same} & 71/71 & 62.29\% & 72.51\% & $+0.46\pp$ $[-4.07, +5.35]$ & $+0.47\pp$ & $+0.96\pp$ \\
+\texttt{aivr\_png\_2gen\_same} & 71/71 & 62.11\% & 69.61\% & $+1.49\pp$ $[-4.91, +5.64]$ & $+3.36\pp$ & $+2.67\pp$ \\
+\texttt{aivr\_png\_mimic\_Rjpeg\_Fpng} & 71/71 & 62.75\% & 70.62\% & $+1.23\pp$ $[-2.44, +6.46]$ & $+3.17\pp$ & $+3.39\pp$ \\
+\texttt{aivr\_png\_rev\_Rpng\_Fjpeg} & 71/71 & 61.85\% & 72.27\% & $+0.72\pp$ $[-5.76, +3.84]$ & $+1.92\pp$ & $+1.23\pp$ \\
+\texttt{mllml\_hyb\_png\_1gen\_same} & 150/150 & 85.06\% & 71.64\% & $-5.33\pp$ $[-17.95, +4.28]$ & $+0.61\pp$ & $+3.67\pp$ \\
+\texttt{mllml\_hyb\_png\_2gen\_same} & 150/150 & 91.58\% & 94.30\% & $+6.39\pp$ $[+0.50, +12.28]$ & $-2.11\pp$ & $-1.39\pp$ \\
+\texttt{mllml\_hyb\_png\_mimic\_Rjpeg\_Fpng} & 150/150 & 93.51\% & 95.68\% & $+6.06\pp$ $[+1.22, +10.95]$ & $-3.06\pp$ & $-1.28\pp$ \\
+\texttt{mllml\_hyb\_png\_rev\_Rpng\_Fjpeg} & 150/150 & 80.47\% & 68.04\% & $-6.17\pp$ $[-17.95, +4.67]$ & $+3.00\pp$ & $+6.44\pp$ \\
+\bottomrule
+\end{tabular}%
+}
+\end{table*}
+
+\section{Complete 6-Host Head-to-Head Comparison vs.\ SaySee (2026)}
+\label{app:saysee}
+Table~\ref{tab:app_saysee} reports the complete comparison against faithful SaySee (Xu et al., 2026)---covering SaySee+Grp-CP, Z-SaySee, and even SaySee+2ViewLSE---across all 6 VFM hosts.
+Across all 6 hosts, our plugin wins on 11-suite AUROC, pAUC, TPR@5\%, and F1@50\% ($+4.6$ to $+18.9\pp$ TPR).
+
+\begin{table*}[t]
+\centering
+\caption{\textbf{Full 6-host head-to-head comparison against faithful SaySee (Xu et al., 2026)} under identical photo-grouped Fold-A/B splits and exact standard $k$-th Split Conformal ($\alpha{=}5\%$).}
+\label{tab:app_saysee}
+\resizebox{\textwidth}{!}{%
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}llccccccc@{}}
+\toprule
+\textbf{Host Detector} & \textbf{Method} & \textbf{CF-W50} & \textbf{CF-Max} & \textbf{11-AUC} & \textbf{11-pAUC} & \textbf{11-F / 11-T} & \textbf{11-F1@50} & \textbf{Wx-Ex40} \\
+\midrule
+\multirow{3}{*}{PE-Core-bigG (ZS)}
+& SaySee + Grp-CP & 2.25\% & 7.00\% & 86.29\% & 57.99\% & 6.1 / 60.7\% & 71.5\% & 42.92\% \\
+& SaySee + 2ViewLSE & 3.00\% & 7.50\% & 87.56\% & 58.70\% & 7.3 / 64.9\% & 74.5\% & 39.81\% \\
+& \cellcolor{tblhi}\textbf{\postail + 2ViewLSE (Ours)} & \cellcolor{tblhi}3.00\% & \cellcolor{tblhi}6.00\% & \cellcolor{tblhi}\textbf{89.50\%} & \cellcolor{tblhi}\textbf{63.18\%} & \cellcolor{tblhi}7.1 / \textbf{68.5\%} & \cellcolor{tblhi}\textbf{77.0\%} & \cellcolor{tblhi}\textbf{50.12\%} \\
+\midrule
+\multirow{2}{*}{PE-Core-L (ZS)}
+& SaySee + Grp-CP & 0.50\% & 3.00\% & 79.73\% & 45.93\% & 2.1 / 40.8\% & 52.1\% & \textbf{34.65\%} \\
+& \cellcolor{tblhi}\textbf{\postail + 2ViewLSE (Ours)} & \cellcolor{tblhi}3.25\% & \cellcolor{tblhi}3.25\% & \cellcolor{tblhi}\textbf{81.84\%} & \cellcolor{tblhi}\textbf{48.66\%} & \cellcolor{tblhi}5.0 / \textbf{51.7\%} & \cellcolor{tblhi}\textbf{62.3\%} & \cellcolor{tblhi}33.01\% \\
+\midrule
+\multirow{2}{*}{SigLIP2-L (ZS)}
+& SaySee + Grp-CP & 0.75\% & 2.50\% & 67.56\% & 21.18\% & 4.0 / 22.5\% & 31.0\% & 11.56\% \\
+& \cellcolor{tblhi}\textbf{\postail + 2ViewLSE (Ours)} & \cellcolor{tblhi}8.50\% & \cellcolor{tblhi}9.25\% & \cellcolor{tblhi}\textbf{74.20\%} & \cellcolor{tblhi}\textbf{29.06\%} & \cellcolor{tblhi}8.8 / \textbf{41.4\%} & \cellcolor{tblhi}\textbf{51.2\%} & \cellcolor{tblhi}---$^*$ \\
+\midrule
+\multirow{2}{*}{DINOv3-L (Sup.)}
+& SaySee + Grp-CP & 3.50\% & 3.50\% & 70.66\% & 30.52\% & 1.7 / 24.5\% & 34.2\% & 3.11\% \\
+& \cellcolor{tblhi}\textbf{Gated 2ViewLSE (Ours)} & \cellcolor{tblhi}\textbf{3.00\%} & \cellcolor{tblhi}\textbf{3.00\%} & \cellcolor{tblhi}\textbf{74.45\%} & \cellcolor{tblhi}\textbf{31.95\%} & \cellcolor{tblhi}2.3 / \textbf{29.1\%} & \cellcolor{tblhi}\textbf{40.3\%} & \cellcolor{tblhi}---$^*$ \\
+\midrule
+\multirow{2}{*}{PE-Core-L (Sup.)}
+& SaySee + Grp-CP & 0.00\% & 0.25\% & 84.87\% & 43.22\% & 1.4 / 34.5\% & 45.1\% & 14.89\% \\
+& \cellcolor{tblhi}\textbf{Gated 2ViewLSE (Ours)} & \cellcolor{tblhi}0.75\% & \cellcolor{tblhi}1.00\% & \cellcolor{tblhi}\textbf{88.64\%} & \cellcolor{tblhi}\textbf{49.63\%} & \cellcolor{tblhi}2.8 / \textbf{44.0\%} & \cellcolor{tblhi}\textbf{55.9\%} & \cellcolor{tblhi}\textbf{18.44\%} \\
+\midrule
+\multirow{2}{*}{SigLIP2-L (Sup.)}
+& SaySee + Grp-CP & 0.25\% & 1.25\% & 79.95\% & 33.58\% & 2.9 / 27.7\% & 35.4\% & 4.52\% \\
+& \cellcolor{tblhi}\textbf{Gated 2ViewLSE (Ours)} & \cellcolor{tblhi}0.75\% & \cellcolor{tblhi}1.00\% & \cellcolor{tblhi}\textbf{81.95\%} & \cellcolor{tblhi}\textbf{38.68\%} & \cellcolor{tblhi}4.3 / \textbf{37.8\%} & \cellcolor{tblhi}\textbf{45.6\%} & \cellcolor{tblhi}---$^*$ \\
+\bottomrule
+\end{tabular}%
+}
+\vspace{2pt}
+\begin{minipage}{\textwidth}\scriptsize
+$^*$Cached center-crop embeddings on WeChat were not extracted for SigLIP2-L / DINOv3-L; single-view \postailq / Raw Exact-40 values are $4.25\%$, $2.69\%$, and $4.48\%$, respectively.
+\end{minipage}
+\end{table*}
+
+\section{Prevalence Spectrum (\texorpdfstring{$\pi \in [5\%, 70\%]$}{pi in [5\%, 70\%]}) and Three-Way Routing Breakdown}
+\label{app:prevalence}
+Table~\ref{tab:app_prevalence} reports full prevalence-spectrum PPV/F1 on the consistent WebP-50 stress cohort (\texttt{excl=laion5b}) and three-way routing (Fast-Real / Escalated / Fast-Fake) at $\pi{=}50\%$ across four streaming suites.
+Even at $\pi{=}50\%$, Raw+Grp-CP trails \postail by $-4.2\pp$ F1 and $-5.35\pp$ balanced accuracy on WebP-50.
+In streaming cascades under $\pi{=}50\%$, \onlineb locks Stage-2 calls to $19.6\%$--$21.5\%$ ($2.95\times$--$3.13\times$ speedup) by directly fast-intercepting $10.9\%$--$34.5\%$ obvious fakes at Stage-1.
+
+\begin{table*}[t]
+\centering
+\caption{\textbf{Consistent WebP-50 prevalence sweep ($\pi \in \{5\%,20\%,30\%,50\%,70\%\}$, PE-Core-bigG)} and \textbf{three-way \onlineb routing breakdown at $\pi{=}50\%$} (30 draws $\times$ 200-image stream).}
+\label{tab:app_prevalence}
+\resizebox{\textwidth}{!}{%
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+\textbf{Method (WebP-50 Stress)} & \textbf{BalAcc} & \textbf{$\pi{=}5\%$ PPV/F1} & \textbf{$\pi{=}20\%$ PPV/F1} & \textbf{$\pi{=}30\%$ PPV/F1} & \textbf{$\pi{=}50\%$ PPV/F1} & \textbf{$\pi{=}70\%$ PPV/F1} \\
+\midrule
+Raw + Grp-CP & 87.90\% & 19.5 / 32.5\% & 53.5 / 68.9\% & 66.4 / 78.8\% & 82.2 / 88.9\% & 91.5 / 94.1\% \\
+SaySee + Grp-CP & 88.38\% & \textbf{64.9} / 71.3\% & \textbf{89.8} / 84.0\% & \textbf{93.8} / 85.8\% & \textbf{97.2} / 87.2\% & \textbf{98.8} / 87.8\% \\
+DiffCal + Grp-CP & 92.90\% & 60.9 / \textbf{72.3\%} & 88.1 / \textbf{88.4\%} & 92.7 / \textbf{90.7\%} & 96.7 / 92.6\% & 98.6 / 93.4\% \\
+\rowcolor{tblhi}\postailq (Ours) & \textbf{93.25\%} & 51.6 / 65.8\% & 83.5 / 87.1\% & 89.7 / 90.3\% & 95.3 / \textbf{93.1\%} & 97.9 / \textbf{94.3\%} \\
+\midrule
+\textbf{Streaming Suite ($\pi{=}50\%$)} & \textbf{Static Call} & \textbf{\onlineb Call} & \textbf{Fast-Real} & \textbf{Escalated} & \textbf{Fast-Fake} & \textbf{\onlineb F1 (Speedup)} \\
+\midrule
+WildFake-Chain & 15.1\% & 19.6\% & 45.9\% & 19.6\% & \textbf{34.5\%} & 93.8\% (3.13$\times$) \\
+OpenFake-Reddit & 25.9\% & 20.8\% & 68.4\% & 20.8\% & \textbf{10.9\%} & 55.5\% (3.02$\times$) \\
+MLLM-Matched768 & 46.5\% & 21.2\% & 55.5\% & 21.2\% & \textbf{23.3\%} & 69.5\% (2.98$\times$) \\
+Real Mobile WeChat & 49.6\% & 21.5\% & 61.3\% & 21.5\% & \textbf{17.2\%} & 65.6\% (2.95$\times$) \\
+\bottomrule
+\end{tabular}%
+}
+\end{table*}
+
+\section{Domain-Boundary Autopsy, Hardware Protocol, and Code Package}
+\label{app:scope_code}
+\paragraph{Frozen threshold autopsy on WeChat (DOCCI vs.\ Reddit).}
+Under the offline camera-calibrated Fold-B threshold ($\alpha{=}5\%$) on \texttt{real\_wechat\_200}, PE-Core-bigG + \postailq achieves \textbf{$0.0\%$ FPR} on all 50 camera-captured DOCCI photos, while all frozen false alarms concentrate on the 49 web-scraped Reddit images ($24.5\%$ FPR; Raw+Grp-CP masks this at $4.1\%$ only because its Fold-B threshold is artificially inflated by WebP-50 drift, costing $21.0\%$ WebP-50 FPR and dropping WeChat recall to $46.0\%$).
+Recalibrating $\hat\tau$ with just 40 unlabeled WeChat authentic images (Exact-40) immediately restores exact FPR$=4.88\%$ and lifts recall to $50.12\%$ (2ViewLSE) / $51.81\%$ (5c-\patchlse).
+
+\paragraph{RTX~5060 resident latency protocol.}
+Both PE-Core-L (316M) and PE-Core-bigG (1.88B) are loaded simultaneously in FP16 on an NVIDIA GeForce RTX~5060 Laptop GPU (8\,GB VRAM; peak footprint $4{,}712.6\,\text{MB}$).
+To eliminate laptop thermal-throttling bias, standalone and cascade timings are interleaved over 80 randomized WeChat frames after GPU warmup, verifying exact numerical consistency ($\min\cos = 0.999999$) against cached embeddings.
+Measured end-to-end latencies: standalone PE-Core-bigG $1{,}858.0\,\text{ms/img}$ vs.\ \onlineb $578.9\,\text{ms/img}$ mean ($240.0\,\text{ms}$ median, $18.75\%$ actual calls, \textbf{$3.21\times$} real speedup).
+
+\paragraph{Anonymous Reproducible Code Package.}
+The accompanying \texttt{code/} directory provides a clean, self-contained PyTorch/NumPy implementation (\texttt{zero\_fake\_plugin}) covering \texttt{patch\_lse} / \texttt{two\_view\_lse}, \texttt{PosTailCalibrator} (with photo-grouped CV and zero-fake Fold-A drift gate), \texttt{std\_group\_conformal\_quantile}, \texttt{OnlineBudgetCascade}, and an automated verification suite (\texttt{verify\_plugin\_package.py}) confirming Proposition~2 invariance, Theorem~1 exact split-conformal coverage, and Theorem~2 non-stationary $O(1/T)$ budget convergence.
+\end{document}

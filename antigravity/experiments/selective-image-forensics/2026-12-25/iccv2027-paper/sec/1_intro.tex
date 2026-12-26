@@ -1,0 +1,30 @@
+\section{Introduction}
+\label{sec:intro}
+
+Deploying AI-generated image detectors on social platforms exposes a stark gap between benchmark AUROC and operational reliability.
+Although top-venue supervised detectors~\cite{chen2024drct,koutlis2024rine,liu2024fatformer,guillaro2025bfree,chen2025dda} excel in-distribution, two realities break them simultaneously.
+First, \textbf{abundance of fakes does not imply stationarity of fakes}: even when moderation queues face high or surging synthetic prevalence ($\pi = 20\%$--$50\%+$), training on past generators fails to anticipate new architectures and platform transcoding.
+Across six 2024--2025 supervised detectors evaluated on real mobile WeChat images from 2026 multimodal generators (GPT Image~2, FLUX.2, Qwen Image~2.1, Nano Banana~2)~\cite{zhang2026mllmgenset}, every detector collapses near chance (AUROC $42.0\%$--$54.8\%$; matched-$4.88\%$ FPR recall $1.36\%$--$4.51\%$), while native thresholds trigger up to $69.75\%$ false alarms on authentic WebP-50 photos.
+
+Second, frozen Vision Foundation Models (VFMs) with zero-fake text prompts~\cite{bolya2025perception,xu2026saysee} generalize far better across unseen generators (PE-Core-bigG attains $89.4\%$ 11-suite and $77.0\%$ WeChat AUROC without any fake training images), yet remain fragile in three operational ways:
+\begin{enumerate}[leftmargin=1.3em,itemsep=1pt,topsep=2pt]
+    \item \textbf{Multi-crop averaging dilutes sparse artifacts.} Synthetic images often match authentic statistics globally while leaking localized anomalies in one or two crops; mean pooling washes out this sparse evidence.
+    \item \textbf{Uncalibrated VFMs collapse under compression---especially at higher sensitivity.} At $\alpha{=}5\%$, raw PE-Core-bigG still falsely flags $21.0\%$ of authentic WebP-50 photos; relaxing $\alpha$ to $10\%$ or $15\%$ under high $\pi$ explodes WebP-50 FPR to $35.8\%$ and $52.5\%$ (Fig.~\ref{fig:prevalence_alpha}a). Conversely, bidirectional drift subtraction (SaySee~\cite{xu2026saysee}, DiffCal) over-corrects clean/rescaled photos, violating $\alpha$ on rescaled counterfactuals ($7.0\%$--$17.8\%$) and dropping AUROC by $2.0$--$4.5\pp$.
+    \item \textbf{Static cascades fail under shifting prevalence.} Running a 1.88B flagship VFM per image takes $1.86\,\text{s}$ on a laptop GPU, while static gray-zone margins explode to $45\%$--$65\%$ flagship calls during fake surges (Fig.~\ref{fig:prevalence_alpha}b).
+\end{enumerate}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.89\textwidth]{figures/fig1_pipeline.pdf}
+\caption{\textbf{End-to-end zero-fake forensic plugin architecture.} \emph{Bottom:} Offline preparation uses strictly authentic, photo-disjoint splits ($\mathcal{D}_A$ for paired processing drift $b(z)$, clean $75$th percentile $\delta_{0.75}$, and zero-fake gate; $\mathcal{D}_B$ for single-view group-conditional split conformal thresholds $\hat\tau^{\mathrm{grp}}_\alpha$ at any $\alpha \in \{5\%,10\%,15\%\}$). \emph{Top:} Online inference applies zero-compute sparse patch pooling (\patchlse), one-sided positive-tail calibration (\postail), and either direct Mode~A decisions or Mode~B three-way escalation (\emph{Fast-Real}, \emph{Fast-Fake}, \emph{Gray-Zone}) regulated by a label-free online budget tracker (\onlineb) locking Stage-2 calls to $B{\approx}20\%$ under arbitrary unknown prevalence $\pi_t$.}
+\label{fig:pipeline}
+\end{figure*}
+
+We solve all three bottlenecks with one modular, \textbf{zero-fake plug-and-play framework} (Fig.~\ref{fig:pipeline}) using zero synthetic training images and zero host weight updates.
+Before finalizing our design, we also ran a strict 12-cohort $2{\times}2$ pre-history format kill-test that \emph{falsified} active re-compression probing ($-\Delta s_{\mathrm{J50}}$): its apparent gains stem from JPEG-vs-PNG archive shortcuts and invert to $-9.72\pp$ pAUC harm on native-JPEG OpenFake-Reddit.
+In contrast, our three surviving components pass every zero-confound, photo-disjoint stress test:
+\begin{itemize}[leftmargin=1.3em,itemsep=1pt,topsep=2pt]
+    \item \textbf{Zero-Compute Sparse Patch Pooling (\patchlse):} LogSumExp aggregation ($\beta{=}50$) grounded in sparse-evidence likelihood ratios (Prop.~\ref{prop:lse}) delivers $+3.0$ to $+6.7\pp$ TPR on geometry/format-matched $768^2$ crops and lifts $6/6$ VFM hosts at zero extra forward cost.
+    \item \textbf{One-Sided Positive-Tail Calibration (\postail):} Subtracts only excess positive drift $[b(z)-\delta_{0.75}]_+$ above the clean Fold-A $75$th percentile with a zero-fake drift gate. It preserves clean photos, holds calibration across $\alpha \in \{5\%, 10\%, 15\%\}$ (reaching $82.2\%$ TPR / $81.8\%$ F1@50\% at $\alpha{=}15\%$), and beats SaySee~\cite{xu2026saysee} on $6/6$ VFM hosts ($+4.6$ to $+18.9\pp$).
+    \item \textbf{Three-Way Online Budget-Locked Escalation (\onlineb):} A label-free controller $w_{t+1}=\max(0, w_t+\eta(B-c_t))$ (Thm.~\ref{thm:budget}) fast-exits both confident reals and confident fakes (intercepting $17\%$--$35\%$ obvious fakes at Stage-1 under $\pi{=}50\%$). Across 11 non-flagship hosts---including all 6 published 2024--2025 SOTAs---\onlineb locks Stage-2 calls to $20.0\%$--$20.8\%$, lifts 11-suite TPR by $+8.0$ to $+22.1\pp$ (while \emph{lowering} FPR on all 6 published SOTAs), matches standalone unplugged PE-Core-bigG ($61.7\%$) at a real $3.21\times$ RTX~5060 speedup, and stays locked under $\pi{:}5\%{\to}50\%{\to}30\%{\to}5\%$ bursts.
+\end{itemize}

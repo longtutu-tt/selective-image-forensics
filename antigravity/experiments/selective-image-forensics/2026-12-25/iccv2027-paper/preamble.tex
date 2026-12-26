@@ -1,0 +1,58 @@
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{makecell}
+\usepackage{amsthm}
+\usepackage{colortbl}
+\usepackage{microtype}
+\usepackage{tabularx}
+\usepackage{enumitem}
+\usepackage{xspace}
+\usepackage{iftex}
+
+% Restore genuine Times/Helvetica/Courier (Bold/Italic/SmallCaps) under XeTeX/Tectonic
+% while remaining 100% compatible with standard pdflatex (Overleaf / ICCV servers).
+\ifXeTeX
+  \usepackage{fontspec}
+  \setmainfont{texgyretermes-regular.otf}[
+    BoldFont = texgyretermes-bold.otf,
+    ItalicFont = texgyretermes-italic.otf,
+    BoldItalicFont = texgyretermes-bolditalic.otf,
+  ]
+  \setsansfont{texgyreheros-regular.otf}[
+    Scale = 0.92,
+    BoldFont = texgyreheros-bold.otf,
+    ItalicFont = texgyreheros-italic.otf,
+    BoldItalicFont = texgyreheros-bolditalic.otf,
+  ]
+  \setmonofont{texgyrecursor-regular.otf}[
+    Scale = 0.86,
+    BoldFont = texgyrecursor-bold.otf,
+  ]
+\fi
+
+\newtheorem{proposition}{Proposition}
+\newtheorem{theorem}{Theorem}
+\newtheorem{remark}{Remark}
+
+\definecolor{tblhi}{RGB}{231,244,242}
+\definecolor{tblsub}{RGB}{245,247,250}
+\definecolor{iccvblue}{rgb}{0.21,0.49,0.74}
+
+\newcommand{\postail}{\textsc{PosTailCal}\xspace}
+\newcommand{\postailq}{\textsc{PosTailCal}\textsubscript{0.75}\xspace}
+\newcommand{\patchlse}{\textsc{PatchLSE}\xspace}
+\newcommand{\onlineb}{\textsc{OnlineB20}\xspace}
+\newcommand{\pp}{\,\text{pp}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\E}{\mathbb{E}}
+
+\setlength{\abovecaptionskip}{3pt}
+\setlength{\belowcaptionskip}{-2pt}
+\setlength{\textfloatsep}{7pt plus 2pt minus 2pt}
+\setlength{\dbltextfloatsep}{7pt plus 2pt minus 2pt}
+\setlength{\floatsep}{5pt plus 2pt minus 2pt}
+\setlength{\dblfloatsep}{5pt plus 2pt minus 2pt}
+\AtBeginDocument{%
+  \setlength{\abovedisplayskip}{5pt plus 1pt minus 2pt}%
+  \setlength{\belowdisplayskip}{5pt plus 1pt minus 2pt}%
+}

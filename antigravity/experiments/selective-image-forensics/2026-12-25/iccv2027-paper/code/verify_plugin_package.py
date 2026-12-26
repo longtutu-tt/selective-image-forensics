@@ -1,0 +1,142 @@
+"""
+Self-Contained Unit & Theorem Verification Suite for `zero_fake_plugin` (ICCV 2027 Anonymous Package).
+
+Verifies:
+  1. Proposition 1 (PatchLSE recovers sparse single-crop artifact signal vs mean pooling).
+  2. Proposition 2 (Exact axis invariance b(z + gamma*w) = b(z) to <1e-10, clean preservation, boundedness).
+  3. Theorem 1     (Exact standard k-th Split Conformal finite-sample FPR <= alpha + edge k>n -> +inf).
+  4. Theorem 2     (Distribution-free O(1/T) budget convergence under non-stationary adversarial burst pi_t).
+"""
+
+from __future__ import annotations
+
+import numpy as np
+
+from zero_fake_plugin import (
+    OnlineBudgetCascade,
+    PosTailCalibrator,
+    l2_normalize,
+    patch_lse,
+    std_conformal_quantile,
+    std_group_conformal_quantile,
+)
+
+
+def test_prop1_sparse_patch_lse():
+    rng = np.random.default_rng(42)
+    n, m = 4000, 5
+    real_crops = rng.normal(0.0, 0.02, size=(n, m))
+    fake_crops = rng.normal(0.0, 0.02, size=(n, m))
+    # Only 1 of 5 crops carries localized synthetic artifact (+0.07)
+    idx = rng.integers(0, m, size=n)
+    fake_crops[np.arange(n), idx] += 0.07
+
+    r_mean, f_mean = real_crops.mean(axis=1), fake_crops.mean(axis=1)
+    r_lse, f_lse = patch_lse(real_crops, beta=50.0), patch_lse(fake_crops, beta=50.0)
+    tau_m = std_conformal_quantile(r_mean, 0.05)
+    tau_l = std_conformal_quantile(r_lse, 0.05)
+    tpr_m, tpr_l = float(np.mean(f_mean > tau_m)), float(np.mean(f_lse > tau_l))
+    assert tpr_l > tpr_m + 0.15, f"Expected strong PatchLSE gain, got LSE={tpr_l:.3f} vs Mean={tpr_m:.3f}"
+    print(f"[PASS] Prop. 1 Sparse PatchLSE: TPR@5% Mean={tpr_m*100:.1f}% -> PatchLSE={tpr_l*100:.1f}%")
+
+
+def test_prop2_postail_invariance_and_clean_preservation():
+    rng = np.random.default_rng(7)
+    d, k_cond, n_proto, n_fa = 64, 10, 40, 200
+    w = rng.normal(size=d)
+    w /= np.linalg.norm(w)
+
+    # Create orthogonal format shifts + positive upward score drift on compressed formats
+    u_fmt = rng.normal(size=(k_cond, d))
+    u_fmt -= np.outer(u_fmt @ w, w)
+    u_fmt = l2_normalize(u_fmt) * 0.90
+    true_drift = np.linspace(0.0, 0.14, k_cond)
+
+    def make_base(m):
+        b = rng.normal(size=(m, d))
+        b -= np.outer(b @ w, w)
+        return l2_normalize(b) + rng.normal(0.0, 0.015, size=(m, 1)) * w[None, :]
+
+    base_proto = make_base(n_proto)
+    z_grid = np.stack([l2_normalize(base_proto + u_fmt[k] + true_drift[k] * w) for k in range(k_cond)], axis=1)
+
+    base_fa = make_base(n_fa)
+    z_fa_clean = l2_normalize(base_fa + u_fmt[0])
+    z_fa_views = [
+        l2_normalize(base_fa + u_fmt[k] + true_drift[k] * w + rng.normal(0, 0.005, size=(n_fa, d)))
+        for k in (3, 6, 9)
+    ]
+    pids = np.array([f"p_{i:04d}" for i in range(n_fa)])
+
+    cal = PosTailCalibrator(q_clean=0.75, n_nuis_dims=9).fit_from_paired_authentic(
+        z_grid=z_grid, ref_idx=0, w_dir=w, z_fa_clean=z_fa_clean, z_fa_views=z_fa_views, photo_ids=pids
+    )
+    # 1. Exact axis invariance: b(z + gamma * w) == b(z) BEFORE renormalization in projection space
+    z_test = l2_normalize(rng.normal(size=(100, d)))
+    p0 = cal._project_perp(z_test)
+    p1 = cal._project_perp(z_test + 0.5 * w[None, :])
+    max_axis_err = float(np.max(np.abs(p1 - p0)))
+    assert max_axis_err < 1e-10, f"Axis invariance violated: {max_axis_err}"
+
+    # 2. Clean preservation: >= 75% of clean Fold-A photos receive ZERO modification
+    s_raw = z_fa_clean @ cal.w_unit
+    s_pt = cal.score(z_fa_clean, s_raw, respect_gate=False)
+    frac_unchanged = float(np.mean(np.isclose(s_pt, s_raw, atol=1e-12)))
+    assert frac_unchanged >= 0.74, f"Clean preservation failed: {frac_unchanged:.3f}"
+    assert cal.gate_active and cal.val_r2 > 0.7, f"Expected active gate & high R2, got R2={cal.val_r2:.3f}"
+    print(f"[PASS] Prop. 2 PosTailCal: axis_err={max_axis_err:.2e}, clean_unchanged={frac_unchanged*100:.1f}%, Val-R2={cal.val_r2:.3f}")
+
+
+def test_thm1_exact_group_conformal():
+    # Edge case: k > n -> +inf
+    assert std_conformal_quantile(np.array([0.1, 0.2, 0.3]), alpha=0.05) == float("inf")
+    rng = np.random.default_rng(123)
+    fprs = []
+    for _ in range(300):
+        s_g1 = rng.normal(0.0, 1.0, size=100)
+        s_g2 = rng.normal(0.4, 1.0, size=100)
+        tau = std_group_conformal_quantile(
+            np.concatenate([s_g1, s_g2]),
+            np.array(["g1"] * 100 + ["g2"] * 100),
+            alpha=0.05,
+        )
+        # Adversarial mixture: 100% from the harder group g2
+        fprs.append(float(np.mean(rng.normal(0.4, 1.0, size=200) > tau)))
+    mean_fpr = float(np.mean(fprs))
+    assert mean_fpr <= 0.055, f"Group conformal FPR exceeded bound: {mean_fpr:.4f}"
+    print(f"[PASS] Thm. 1 Exact Group-CP: edge k>n=+inf OK, empirical worst-group FPR={mean_fpr*100:.2f}% (target <=5%)")
+
+
+def test_thm2_online_budget_burst():
+    rng = np.random.default_rng(2026)
+    s1_fb = rng.normal(0.0, 1.0, size=500)
+    s2_fb = rng.normal(0.0, 1.0, size=500)
+    tags = np.array(["coco"] * 250 + ["laion"] * 250)
+    casc = OnlineBudgetCascade(target_budget=0.20, eta=0.25, alpha=0.05).calibrate_fold_b(s1_fb, s2_fb, tags, paired=True)
+
+    # Non-stationary 4-phase fake-surge burst (5% -> 50% -> 30% -> 5%, T=2000)
+    phases = [0.05, 0.50, 0.30, 0.05]
+    calls, routes = [], []
+    for pi in phases:
+        for _ in range(500):
+            is_f = rng.random() < pi
+            s1 = rng.normal(2.2 if is_f else 0.0, 1.0)
+            s2 = rng.normal(3.0 if is_f else 0.0, 1.0)
+            _, called, rt = casc.step(s1, stage2_fn=lambda v=s2: v)
+            calls.append(called)
+            routes.append(rt)
+
+    cr = float(np.mean(calls))
+    upper_bound = casc.B + casc.w0 / (casc.eta * len(calls))
+    assert cr <= upper_bound + 1e-9, f"Unconditional Theorem 2 upper bound violated: {cr} > {upper_bound}"
+    assert abs(cr - 0.20) < 0.015, f"Expected tight convergence near 20%, got {cr*100:.2f}%"
+    n_ff = sum(r == "fast_fake" for r in routes)
+    print(f"[PASS] Thm. 2 OnlineB20 Burst: call_rate={cr*100:.2f}% (bound<={upper_bound*100:.2f}%), fast_fake={n_ff}/{len(routes)}")
+
+
+if __name__ == "__main__":
+    test_prop1_sparse_patch_lse()
+    test_prop2_postail_invariance_and_clean_preservation()
+    test_thm1_exact_group_conformal()
+    test_thm2_online_budget_burst()
+    print("ALL 4 PLUGIN & THEOREM VERIFICATION CHECKS PASSED!")
