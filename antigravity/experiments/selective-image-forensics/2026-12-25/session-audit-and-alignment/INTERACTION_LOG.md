@@ -416,3 +416,19 @@
 2. 逐词目视核验生成图确认 0 拼写错误、0 乱码、0 重叠箭头，自动紧裁多余白边（`1344×756 -> 1313×564`, `2.33:1`）后以无元数据 300 DPI PDF 封装入 `figures/fig1_pipeline.pdf`，并在 `make_iccv2027_figures.py` 中保护避免误覆盖。
 3. 经原生 TeX Live 2025 `pdflatex` 复编与第 3 页/第 8 页目视核验：主论文仍**严格卡死 8.00 页正文**（第 8 页第 518 行收尾、第 9 页顶格 `References`、0 字体/溢出警告、0 双盲泄露），同步刷新 D 盘 `D:\research\iccv2027_submission_ready\`（`main.pdf` + `iccv2027_overleaf_latex.zip`）与仓库 `iccv2027-paper/` 并推送 `origin/main`。
 4. 给出本轮唯一最优下一步建议：现在从文字、公式、AI 主图到三张定量实验图和双真实平台数据都已达到终稿水准，接下来只剩按需生成一页 **「ICCV Rebuttal 防弹问答手册」** 存进仓库即可正式封箱待投。
+
+
+---
+
+## Round 28（2026-12-26 15:40 – 15:46 +08:00）
+
+### 用户原话
+> 把tex包,源码包打包提交到github上
+
+### 助手执行与答复摘要
+1. 将最新验编过关的两份 100% 双盲匿名交付压缩包归档至仓库目录 `antigravity/experiments/selective-image-forensics/2026-12-25/iccv2027-paper/release/`：
+   - `iccv2027_overleaf_latex.zip`（`3.0 MB`，17 个干净的 `.tex/.bib/.sty/.bst` 与 5 张图，含最新 7 句摘要/凝练引言/加固方法论与 AI 架构主图，原生 TeX Live 2025 `pdflatex` 实测严格 8.00 页正文 + 7 页补充材料）；
+   - `iccv2027_code_anonymous.zip`（`11.8 KiB`，7 个干净匿名插件源码文件，4/4 单测通过）；
+   - 脱敏版 `PACKAGE_MANIFEST.json`（含全量文件 SHA-256 清单，已剔除所有本机路径）。
+2. 完成双盲 0 泄露复扫、`check_agent_scope.py --agent antigravity` 隔离范围核验并成功推送至 GitHub `origin/main`。
+3. 给出本轮唯一最优下一步建议：TeX 打包件与匿名源码包均已上云存档，最后只剩按需生成一页 **「ICCV Rebuttal 防弹问答手册」** 入库即可安心待投。
