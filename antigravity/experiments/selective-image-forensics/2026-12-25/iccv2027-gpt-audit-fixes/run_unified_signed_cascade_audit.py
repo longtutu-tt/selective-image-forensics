@@ -12,8 +12,9 @@ photo-disjoint Fold-A/Fold-B caches (ZERO test tuning, ZERO synthetic calibratio
           bursts, and exact single-image CPU overhead.
 
   [Fix 2] Unified Strict Fold-A-Only Per-LOSO Drift Gate (6 VFM hosts x 3 LOSO folds):
-          g_cal = I[Val-R^2_FA >= 0.45 AND P_FA(s_raw(x_comp2) > tau_FA^{(mv)}) > alpha]
-          ZERO Fold-B leakage, ZERO held-out LOSO source leakage, matching `postail_calibrator.py`.
+          g_cal = I[Val-R^2_FA >= 0.45 AND P_FA(s_raw(x_comp2) > tau_FA^{(-c2)}) > alpha]
+          (leave-comp2-out reference quantile avoids self-inflation from comp2 itself;
+          ZERO Fold-B leakage, ZERO held-out LOSO source leakage, matching `postail_calibrator.py`).
 
   [Fix 3] Fair FPR-Matched & Strict Union-Bound Evaluation (Mode B Pareto & 11 Hosts):
           Evaluates ALL THREE threshold regimes (Strict Bonferroni alpha/2 <= alpha,
@@ -251,7 +252,7 @@ def main():
     print("[2/5] Running unified 100% Fold-A-only 6-host x 3-LOSO gate audit...", flush=True)
     report_lines.append("\n" + "=" * 124)
     report_lines.append("AUDIT 2: UNIFIED 100% FOLD-A-ONLY DRIFT GATE (6 VFM HOSTS x 3 LOSO FOLDS = 18 CELLS, ZERO FOLD-B!)")
-    report_lines.append("Rule: g_cal = I[Val-R^2_FA >= 0.45 AND P_FA(s_raw(x_comp2) > tau_FA^(mv)) > alpha=0.05]")
+    report_lines.append("Rule: g_cal = I[Val-R^2_FA >= 0.45 AND P_FA(s_raw(x_comp2) > tau_FA^(-c2)) > alpha=0.05] (leave-comp2-out)")
     report_lines.append("=" * 124)
     gate_hosts = [
         ("PE-Core-bigG (ZS)", "pebigg", loso_g),
@@ -262,7 +263,7 @@ def main():
         ("SigLIP2-L (Sup)", "siglip2", mc["sig_p"][0]),
     ]
     gate_rows = []
-    report_lines.append(f"  {'Host':20s} | {'LOSO excl':12s} | {'Val-R2':6s} | {'FA c2>mv':8s} | {'Gate':4s} | {'Test W50 Raw->PT':17s}")
+    report_lines.append(f"  {'Host':20s} | {'LOSO excl':12s} | {'Val-R2':6s} | {'FA c2>-c2':9s} | {'Gate':4s} | {'Test W50 Raw->PT':17s}")
     for hname, pref, ldict in gate_hosts:
         sv = load_source_views(pref, with_ids=True)
         d_w50 = np.load(FEAT_DIR / f"{pref}_cf_webp50.npz", allow_pickle=True)
@@ -302,10 +303,11 @@ def main():
                     X_r.append(pv - pc)
                     y_r.append(sv_v - sc)
                     g_r.append(sids[m])
-                    fa_mv_sc.append(sv_v)
-                    fa_mv_tg.append(np.array([sk] * int(m.sum())))
                     if vn == "comp2":
                         fa_c2_sc.append(sv_v)
+                    else:
+                        fa_mv_sc.append(sv_v)
+                        fa_mv_tg.append(np.array([sk] * int(m.sum())))
 
             X_fa, y_fa, g_fa = np.vstack(X_r), np.concatenate(y_r), np.concatenate(g_r)
             gkf = GroupKFold(n_splits=5)

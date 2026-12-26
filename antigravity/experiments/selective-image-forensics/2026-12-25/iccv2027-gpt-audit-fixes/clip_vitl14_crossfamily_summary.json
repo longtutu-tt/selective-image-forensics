@@ -1,0 +1,472 @@
+{
+  "backbone": "OpenAI CLIP ViT-L/14 (224px, zero-shot Say direction)",
+  "loso_gates": {
+    "None": {
+      "val_r2": 0.104,
+      "fa_comp2_fpr_leave_c2_out": 0.025,
+      "gate_active": false
+    },
+    "laion5b": {
+      "val_r2": 0.0635,
+      "fa_comp2_fpr_leave_c2_out": 0.04,
+      "gate_active": false
+    },
+    "aivr20k_real": {
+      "val_r2": 0.1158,
+      "fa_comp2_fpr_leave_c2_out": 0.0255,
+      "gate_active": false
+    }
+  },
+  "methods": {
+    "Raw + Grp-CP": {
+      "cf_webp50": 0.01,
+      "cf_max": 0.01,
+      "cf_all": {
+        "cf_orig": 0.005,
+        "cf_rescale": 0.005,
+        "cf_triple": 0.0025,
+        "cf_webp50": 0.01
+      },
+      "pub6_auc": 0.662,
+      "pub6_pauc": 0.1992,
+      "pub6_fpr": 0.0238,
+      "pub6_tpr": 0.0427,
+      "pub6_ex40": 0.231,
+      "wx_ex40": 0.077,
+      "xhs_ex40": 0.0529,
+      "per_suite": {
+        "wildfake_clean": {
+          "auc": 0.5399,
+          "pauc": 0.0491,
+          "fpr": 0.078,
+          "tpr": 0.098,
+          "ex40": 0.0679
+        },
+        "wildfake_chain": {
+          "auc": 0.4775,
+          "pauc": 0.0316,
+          "fpr": 0.05,
+          "tpr": 0.048,
+          "ex40": 0.0466
+        },
+        "ai_vs_real": {
+          "auc": 0.5172,
+          "pauc": 0.1082,
+          "fpr": 0.015,
+          "tpr": 0.05,
+          "ex40": 0.1317
+        },
+        "openfake_core": {
+          "auc": 0.6856,
+          "pauc": 0.2105,
+          "fpr": 0.0,
+          "tpr": 0.01,
+          "ex40": 0.2463
+        },
+        "mllmgenset_clean": {
+          "auc": 0.9271,
+          "pauc": 0.5382,
+          "fpr": 0.0,
+          "tpr": 0.0504,
+          "ex40": 0.5799
+        },
+        "mllmgenset_chain": {
+          "auc": 0.8246,
+          "pauc": 0.2576,
+          "fpr": 0.0,
+          "tpr": 0.0,
+          "ex40": 0.3135
+        },
+        "real_wechat_199": {
+          "auc": 0.5595,
+          "pauc": 0.0621,
+          "fpr": 0.0,
+          "tpr": 0.0,
+          "ex40": 0.077
+        },
+        "real_xiaohongshu_200": {
+          "auc": 0.5283,
+          "pauc": 0.04,
+          "fpr": 0.0,
+          "tpr": 0.0,
+          "ex40": 0.0529
+        }
+      }
+    },
+    "SaySee + Grp-CP": {
+      "cf_webp50": 0.01,
+      "cf_max": 0.01,
+      "cf_all": {
+        "cf_orig": 0.01,
+        "cf_rescale": 0.005,
+        "cf_triple": 0.0025,
+        "cf_webp50": 0.01
+      },
+      "pub6_auc": 0.6587,
+      "pub6_pauc": 0.1675,
+      "pub6_fpr": 0.0307,
+      "pub6_tpr": 0.0508,
+      "pub6_ex40": 0.2052,
+      "wx_ex40": 0.0458,
+      "xhs_ex40": 0.0619,
+      "per_suite": {
+        "wildfake_clean": {
+          "auc": 0.5462,
+          "pauc": 0.0552,
+          "fpr": 0.104,
+          "tpr": 0.146,
+          "ex40": 0.0759
+        },
+        "wildfake_chain": {
+          "auc": 0.481,
+          "pauc": 0.0381,
+          "fpr": 0.068,
+          "tpr": 0.07,
+          "ex40": 0.051
+        },
+        "ai_vs_real": {
+          "auc": 0.5229,
+          "pauc": 0.1007,
+          "fpr": 0.0125,
+          "tpr": 0.055,
+          "ex40": 0.1267
+        },
+        "openfake_core": {
+          "auc": 0.68,
+          "pauc": 0.2052,
+          "fpr": 0.0,
+          "tpr": 0.005,
+          "ex40": 0.24
+        },
+        "mllmgenset_clean": {
+          "auc": 0.9045,
+          "pauc": 0.4019,
+          "fpr": 0.0,
+          "tpr": 0.0288,
+          "ex40": 0.4674
+        },
+        "mllmgenset_chain": {
+          "auc": 0.8179,
+          "pauc": 0.2036,
+          "fpr": 0.0,
+          "tpr": 0.0,
+          "ex40": 0.2701
+        },
+        "real_wechat_199": {
+          "auc": 0.5684,
+          "pauc": 0.0222,
+          "fpr": 0.0,
+          "tpr": 0.0,
+          "ex40": 0.0458
+        },
+        "real_xiaohongshu_200": {
+          "auc": 0.5379,
+          "pauc": 0.0501,
+          "fpr": 0.0,
+          "tpr": 0.0,
+          "ex40": 0.0619
+        }
+      }
+    },
+    "DiffCal + Grp-CP": {
+      "cf_webp50": 0.0125,
+      "cf_max": 0.0125,
+      "cf_all": {
+        "cf_orig": 0.01,
+        "cf_rescale": 0.005,
+        "cf_triple": 0.0025,
+        "cf_webp50": 0.0125
+      },
+      "pub6_auc": 0.6632,
+      "pub6_pauc": 0.1917,
+      "pub6_fpr": 0.0333,
+      "pub6_tpr": 0.0689,
+      "pub6_ex40": 0.225,
+      "wx_ex40": 0.0545,
+      "xhs_ex40": 0.0468,
+      "per_suite": {
+        "wildfake_clean": {
+          "auc": 0.5413,
+          "pauc": 0.0485,
+          "fpr": 0.112,
+          "tpr": 0.134,
+          "ex40": 0.0686
+        },
+        "wildfake_chain": {
+          "auc": 0.4812,
+          "pauc": 0.037,
+          "fpr": 0.078,
+          "tpr": 0.072,
+          "ex40": 0.05
+        },
+        "ai_vs_real": {
+          "auc": 0.5161,
+          "pauc": 0.1296,
+          "fpr": 0.01,
+          "tpr": 0.0725,
+          "ex40": 0.1473
+        },
+        "openfake_core": {
+          "auc": 0.6925,
+          "pauc": 0.2155,
+          "fpr": 0.0,
+          "tpr": 0.0125,
+          "ex40": 0.2548
+        },
+        "mllmgenset_clean": {
+          "auc": 0.9127,
+          "pauc": 0.4754,
+          "fpr": 0.0,
+          "tpr": 0.1079,
+          "ex40": 0.521
+        },
+        "mllmgenset_chain": {
+          "auc": 0.8356,
+          "pauc": 0.2439,
+          "fpr": 0.0,
+          "tpr": 0.0144,
+          "ex40": 0.3079
+        },
+        "real_wechat_199": {
+          "auc": 0.553,
+          "pauc": 0.0323,
+          "fpr": 0.0,
+          "tpr": 0.0,
+          "ex40": 0.0545
+        },
+        "real_xiaohongshu_200": {
+          "auc": 0.5297,
+          "pauc": 0.0276,
+          "fpr": 0.0,
+          "tpr": 0.0,
+          "ex40": 0.0468
+        }
+      }
+    },
+    "PosTail_q75 + Grp-CP": {
+      "cf_webp50": 0.01,
+      "cf_max": 0.01,
+      "cf_all": {
+        "cf_orig": 0.005,
+        "cf_rescale": 0.005,
+        "cf_triple": 0.0025,
+        "cf_webp50": 0.01
+      },
+      "pub6_auc": 0.662,
+      "pub6_pauc": 0.1992,
+      "pub6_fpr": 0.0238,
+      "pub6_tpr": 0.0427,
+      "pub6_ex40": 0.231,
+      "wx_ex40": 0.077,
+      "xhs_ex40": 0.0529,
+      "per_suite": {
+        "wildfake_clean": {
+          "auc": 0.5399,
+          "pauc": 0.0491,
+          "fpr": 0.078,
+          "tpr": 0.098,
+          "ex40": 0.0679
+        },
+        "wildfake_chain": {
+          "auc": 0.4775,
+          "pauc": 0.0316,
+          "fpr": 0.05,
+          "tpr": 0.048,
+          "ex40": 0.0466
+        },
+        "ai_vs_real": {
+          "auc": 0.5172,
+          "pauc": 0.1082,
+          "fpr": 0.015,
+          "tpr": 0.05,
+          "ex40": 0.1317
+        },
+        "openfake_core": {
+          "auc": 0.6856,
+          "pauc": 0.2105,
+          "fpr": 0.0,
+          "tpr": 0.01,
+          "ex40": 0.2463
+        },
+        "mllmgenset_clean": {
+          "auc": 0.9271,
+          "pauc": 0.5382,
+          "fpr": 0.0,
+          "tpr": 0.0504,
+          "ex40": 0.5799
+        },
+        "mllmgenset_chain": {
+          "auc": 0.8246,
+          "pauc": 0.2576,
+          "fpr": 0.0,
+          "tpr": 0.0,
+          "ex40": 0.3135
+        },
+        "real_wechat_199": {
+          "auc": 0.5595,
+          "pauc": 0.0621,
+          "fpr": 0.0,
+          "tpr": 0.0,
+          "ex40": 0.077
+        },
+        "real_xiaohongshu_200": {
+          "auc": 0.5283,
+          "pauc": 0.04,
+          "fpr": 0.0,
+          "tpr": 0.0,
+          "ex40": 0.0529
+        }
+      }
+    },
+    "PosTail_q75 + 2ViewLSE": {
+      "cf_webp50": 0.0125,
+      "cf_max": 0.0125,
+      "cf_all": {
+        "cf_orig": 0.0075,
+        "cf_rescale": 0.0125,
+        "cf_triple": 0.005,
+        "cf_webp50": 0.0125
+      },
+      "pub6_auc": 0.6587,
+      "pub6_pauc": 0.1709,
+      "pub6_fpr": 0.0204,
+      "pub6_tpr": 0.049,
+      "pub6_ex40": 0.2062,
+      "wx_ex40": 0.0915,
+      "xhs_ex40": 0.0567,
+      "per_suite": {
+        "wildfake_clean": {
+          "auc": 0.5407,
+          "pauc": 0.0479,
+          "fpr": 0.064,
+          "tpr": 0.086,
+          "ex40": 0.0677
+        },
+        "wildfake_chain": {
+          "auc": 0.4771,
+          "pauc": 0.0334,
+          "fpr": 0.04,
+          "tpr": 0.044,
+          "ex40": 0.0488
+        },
+        "ai_vs_real": {
+          "auc": 0.5292,
+          "pauc": 0.1017,
+          "fpr": 0.0125,
+          "tpr": 0.0625,
+          "ex40": 0.1261
+        },
+        "openfake_core": {
+          "auc": 0.6759,
+          "pauc": 0.1642,
+          "fpr": 0.0,
+          "tpr": 0.0225,
+          "ex40": 0.2081
+        },
+        "mllmgenset_clean": {
+          "auc": 0.9159,
+          "pauc": 0.4535,
+          "fpr": 0.0056,
+          "tpr": 0.0647,
+          "ex40": 0.5116
+        },
+        "mllmgenset_chain": {
+          "auc": 0.8134,
+          "pauc": 0.2248,
+          "fpr": 0.0,
+          "tpr": 0.0144,
+          "ex40": 0.2749
+        },
+        "real_wechat_199": {
+          "auc": 0.5259,
+          "pauc": 0.0693,
+          "fpr": 0.0202,
+          "tpr": 0.02,
+          "ex40": 0.0915
+        },
+        "real_xiaohongshu_200": {
+          "auc": 0.4887,
+          "pauc": 0.0326,
+          "fpr": 0.01,
+          "tpr": 0.0,
+          "ex40": 0.0567
+        }
+      }
+    },
+    "PosTail_q75 + 5c-PatchLSE": {
+      "cf_webp50": 0.0075,
+      "cf_max": 0.0075,
+      "cf_all": {
+        "cf_orig": 0.0075,
+        "cf_rescale": 0.005,
+        "cf_triple": 0.0025,
+        "cf_webp50": 0.0075
+      },
+      "pub6_auc": 0.6582,
+      "pub6_pauc": 0.1748,
+      "pub6_fpr": 0.0164,
+      "pub6_tpr": 0.044,
+      "pub6_ex40": 0.2121,
+      "wx_ex40": 0.0802,
+      "xhs_ex40": 0.0458,
+      "per_suite": {
+        "wildfake_clean": {
+          "auc": 0.5404,
+          "pauc": 0.049,
+          "fpr": 0.054,
+          "tpr": 0.078,
+          "ex40": 0.0682
+        },
+        "wildfake_chain": {
+          "auc": 0.4797,
+          "pauc": 0.0322,
+          "fpr": 0.032,
+          "tpr": 0.032,
+          "ex40": 0.0487
+        },
+        "ai_vs_real": {
+          "auc": 0.4999,
+          "pauc": 0.1018,
+          "fpr": 0.0125,
+          "tpr": 0.0525,
+          "ex40": 0.1201
+        },
+        "openfake_core": {
+          "auc": 0.7074,
+          "pauc": 0.2088,
+          "fpr": 0.0,
+          "tpr": 0.015,
+          "ex40": 0.251
+        },
+        "mllmgenset_clean": {
+          "auc": 0.9093,
+          "pauc": 0.4645,
+          "fpr": 0.0,
+          "tpr": 0.0647,
+          "ex40": 0.5053
+        },
+        "mllmgenset_chain": {
+          "auc": 0.8127,
+          "pauc": 0.1927,
+          "fpr": 0.0,
+          "tpr": 0.0216,
+          "ex40": 0.2792
+        },
+        "real_wechat_199": {
+          "auc": 0.5454,
+          "pauc": 0.057,
+          "fpr": 0.0202,
+          "tpr": 0.0,
+          "ex40": 0.0802
+        },
+        "real_xiaohongshu_200": {
+          "auc": 0.5276,
+          "pauc": 0.0301,
+          "fpr": 0.0,
+          "tpr": 0.0,
+          "ex40": 0.0458
+        }
+      }
+    }
+  }
+}

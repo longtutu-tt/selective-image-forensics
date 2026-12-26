@@ -160,14 +160,15 @@ def test_thm2_online_budget_burst():
     assert abs(cr - 0.20) < 0.015, f"Expected tight convergence near 20%, got {cr*100:.2f}%"
     n_ff = sum(r == "fast_fake" for r in routes)
 
-    # Also verify strict routing-agnostic Bonferroni alpha/2 union-bound mode on authentic stream
-    casc_u = OnlineBudgetCascade(target_budget=0.20, eta=0.25, alpha=0.05).calibrate_fold_b(
-        s1_fb, s2_fb, tags, paired=True, strict_union_bound=True
-    )
-    fps = [casc_u.step(rng.normal(0.0, 1.0), stage2_fn=lambda: rng.normal(0.0, 1.0))[0] for _ in range(1000)]
-    fpr_u = float(np.mean(fps))
-    assert fpr_u <= 0.06, f"Strict union-bound FPR exceeded bound: {fpr_u:.4f}"
-    print(f"[PASS] Thm. 2A OnlineB20 Burst: call_rate={cr*100:.2f}% (bound<={upper_bound*100:.2f}%), fast_fake={n_ff}/{len(routes)}, union_FPR={fpr_u*100:.2f}%")
+    # Also verify strict routing-agnostic union-bound modes (symmetric alpha/2 AND asymmetric 0.01/0.04)
+    for f1 in (0.5, 0.2):
+        casc_u = OnlineBudgetCascade(target_budget=0.20, eta=0.25, alpha=0.05).calibrate_fold_b(
+            s1_fb, s2_fb, tags, paired=True, strict_union_bound=True, alpha1_frac=f1
+        )
+        fps = [casc_u.step(rng.normal(0.0, 1.0), stage2_fn=lambda: rng.normal(0.0, 1.0))[0] for _ in range(1000)]
+        fpr_u = float(np.mean(fps))
+        assert fpr_u <= 0.06, f"Strict union-bound (f1={f1}) FPR exceeded bound: {fpr_u:.4f}"
+    print(f"[PASS] Thm. 2A OnlineB20 Burst: call_rate={cr*100:.2f}% (bound<={upper_bound*100:.2f}%), fast_fake={n_ff}/{len(routes)}, union_FPR(sym/asym)={fpr_u*100:.2f}%")
 
 
 def test_thm2_adversarial_counterexamples():

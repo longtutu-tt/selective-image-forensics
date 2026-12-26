@@ -100,13 +100,17 @@ class OnlineBudgetCascade:
         paired: bool = True,
         strict_union_bound: bool = False,
         threshold_mode: str | None = None,
+        alpha1_frac: float = 0.5,
     ) -> "OnlineBudgetCascade":
         """
         Calibrate standardization, gray-zone center c1, initial half-width w0, and conformal thresholds.
 
         Thresholding modes (selectable via ``threshold_mode`` or legacy ``strict_union_bound``/``paired``):
-          - ``"strict_union_bound"``: independent Stage-1/Stage-2 thresholds at alpha/2 guaranteeing
-            routing-agnostic FPR <= alpha for ANY adaptive/adversarial w_t via union bound.
+          - ``"strict_union_bound"``: independent Stage-1/Stage-2 thresholds at
+            ``(alpha1_frac * alpha, (1 - alpha1_frac) * alpha)`` guaranteeing routing-agnostic
+            ``P(FP_t) <= alpha1 + alpha2 = alpha`` for ANY adaptive/adversarial ``w_t`` via union bound.
+            Supports symmetric Bonferroni (``alpha1_frac=0.5``) and asymmetric alpha-spending
+            (e.g., ``alpha1_frac=0.2`` -> ``(0.01, 0.04)`` allocating 80% of risk budget to Stage-2).
           - ``"separate_alpha"``: independent Stage-1/Stage-2 thresholds at alpha (routing-agnostic
             union bound <= 2*alpha; modular for heterogeneous black-box hosts).
           - ``"joint_empirical"``: shared paired Fold-B threshold tau_j at alpha (empirical heuristic;
@@ -136,8 +140,11 @@ class OnlineBudgetCascade:
         self.threshold_mode = threshold_mode
 
         if threshold_mode == "strict_union_bound":
-            self.tau1_n = std_group_conformal_quantile(s1n, tags1, 0.5 * self.alpha)
-            self.tau2_n = std_group_conformal_quantile(s2n, tags2, 0.5 * self.alpha)
+            f1 = float(alpha1_frac)
+            if not (0.0 < f1 < 1.0):
+                raise ValueError(f"alpha1_frac must lie in (0, 1), got {f1}")
+            self.tau1_n = std_group_conformal_quantile(s1n, tags1, f1 * self.alpha)
+            self.tau2_n = std_group_conformal_quantile(s2n, tags2, (1.0 - f1) * self.alpha)
         elif threshold_mode == "separate_alpha":
             self.tau1_n = self.c1
             self.tau2_n = std_group_conformal_quantile(s2n, tags2, self.alpha)

@@ -1,53 +1,60 @@
 # ICCV 2027 Rebuttal Bulletproof Q&A Playbook
 
-Ready-to-adapt OpenReview rebuttal responses for the six highest-probability reviewer questions on our ICCV 2027 submission (*Zero-Fake Tail Calibration, Sparse Patch Pooling, and Online Budget-Locked Escalation for Unknown-Prevalence AI-Image Forensics*). Every number below is verified directly against `main.pdf`, `suppl.pdf`, and our `2026-12-25/` JSON logs.
+Ready-to-adapt OpenReview rebuttal responses for the eight highest-probability reviewer questions on our ICCV 2027 submission (*Zero-Fake Tail Calibration, Sparse Patch Pooling, and Online Budget-Locked Escalation for Unknown-Prevalence AI-Image Forensics*). Every number below is verified directly against `main.pdf`, `suppl.pdf`, and our `2026-12-25/` JSON logs.
 
 ---
 
-## Q1. `wildfake_chain` Matched-FPR Trade-Off vs. Uncalibrated Raw (`[C002]`)
+## Q1. Mode A Matched-FPR (`11-Ex40`) vs. Uncalibrated Raw and `wildfake_chain` Trade-Off (`[C001]`/`[C002]`)
 
 **Typical Reviewer Critique:**
-> *"In Supp. Table 5, on `wildfake_chain` `PosTailCal + 2ViewLSE` drops pAUC from 95.6% to 84.2% (and Exact-40 TPR from 96.2% to 87.1%), making the 11-suite Exact-40 average slightly lower than Raw (66.24% vs. 67.05%). Doesn't that weaken the case for `PosTailCal`?"*
+> *"In Table 1, on PE-Core-bigG `PosTailCal + 2ViewLSE` raises frozen 11-TPR to 68.5% at 7.1% FPR (vs. Raw 61.7% at 2.6% FPR), while at matched FPR (`11-Ex40`) it is 66.2% vs. Raw 67.1% (-0.8 pp), and on milder Xiaohongshu standalone `PosTail` trails Raw (53.5% vs. 56.4%). What is the net benefit of Mode A?"*
 
 **Ready-to-Use Response:**
-> We appreciate the reviewer highlighting this exact trade-off, which we deliberately disclose in Remark 1, Sec. 4.6, and Supp. Table 5 rather than hiding behind aggregate averages. Three facts clarify why `PosTailCal` is operationally indispensable:
-> 1. **Matched-FPR (`Exact-40`) assumes oracle target calibration on every shift, which fails under unseen compression.** Without `PosTailCal`, frozen `Raw + Grp-CP` suffers **21.0% WebP-50 FPR** at $\alpha=5\%$, exploding to **35.8%** ($\alpha=10\%$) and **52.5%** ($\alpha=15\%$) when operators raise sensitivity under high fake prevalence (Fig. 2a), cutting balanced WebP-50 F1@50% from **93.1% to 88.9%** (and $\pi=5\%$ PPV from 51.6% to 19.5%). `PosTailCal` holds WebP-50 FPR to **2.75%–3.00%** at $\alpha=5\%$ and remains calibrated across all three $\alpha$ tiers.
-> 2. **The trade-off is isolated to one legacy 6-step diffusion chain (`wildfake_chain`), whereas `PosTailCal + PatchLSE` wins on modern 2026 chains and both real platforms.** Across the 7 camera/chain suites under frozen thresholds, `Ours + 2ViewLSE` maintains strict calibration (**3.77% $\le$ 5% FPR**) while beating Raw recall (**70.66%** vs. 69.04%). Even under oracle `Exact-40` matching, our plugin beats Raw on `mllmgenset_chain` (**62.4%** vs. 56.1%), `mllml_clean` (**51.7%** vs. 49.1%), Real Mobile WeChat (**51.81%** vs. 48.93%), and Real Xiaohongshu (**56.69%** vs. 56.42%, and **+9.88 pp** over SaySee's 46.81%).
-> 3. **Mechanism (Remark 1):** Under extreme 6-step diffusion chains (`wildfake_chain`), synthetic diffusion artifacts also produce large positive $b(z)$, so authentic-only drift subtraction partially dampens fake scores alongside real ones. Developing generator-invariant drift estimators without synthetic supervision is an exciting open direction, but for practical moderation where authentic WebP/social-media false alarms are unacceptable, trading local recall on one legacy chain for an **18 pp** WebP-50 FPR reduction (and **37.5 pp** at $\alpha=15\%$) is a decisive operational win.
+> We explicitly separate *frozen operating-point calibration* from *matched-FPR discrimination* directly in Table 1 (`11-Ex40` column), Abstract, Sec. 4.2, and Supp. Table 5. Mode A serves a clear, verified role:
+> 1. **Zero-fake compression false-alarm fuse (without SaySee's accuracy collapse):** Uncalibrated `Raw + Grp-CP` suffers **21.0% WebP-50 FPR** at $\alpha=5\%$, exploding to **35.8%** ($\alpha=10\%$) and **52.5%** ($\alpha=15\%$) under high-prevalence sensitivity relaxation (Fig. 2a), cutting balanced WebP-50 F1@50% from **93.1% to 88.9%** (and $\pi=5\%$ PPV from 51.6% to 19.5%). Existing zero-fake calibration (`SaySee`, 2026) cuts WebP-50 FPR at the cost of a severe `-6.1 pp` `11-Ex40` drop (`60.9%` vs. `67.1%`), `-6.0 pp` on WeChat (`42.9%`), and `-9.6 pp` on Xiaohongshu (`46.8%`). In contrast, `PosTailCal_0.75 + 2ViewLSE` slashes WebP-50 FPR `21.0% -> 3.0%` and restores calibrated 7-camera-suite recall (`70.66%` vs. `69.04%` at `3.77% <= 5%` FPR) **while preserving matched-FPR discrimination** (`66.24%` vs. `67.05%` `11-Ex40`; `+5.33 pp` over SaySee).
+> 2. **Real social platforms & fast VFM gains:** On milder Xiaohongshu, standalone `PosTail` trades `-2.9 pp` vs. Raw, and zero-compute `5c-PatchLSE` restores **`56.69%`** (vs. Raw `56.42%`, `+9.88 pp` over SaySee) while reaching **`51.81%`** on heavily compressed WeChat (`+2.9 pp` over Raw, `+8.89 pp` over SaySee). On fast `PE-Core-L`, `PosTail + 2ViewLSE` achieves genuine matched-FPR gains over *both* Raw (`+3.20 pp` `11-Ex40`: `51.62%` vs. `48.42%`; `+6.4 pp` Xiaohongshu) and SaySee (`+21.9 pp` Xiaohongshu: `42.0%` vs. `20.1%`).
+> 3. **Exact mechanism of the `-0.8 pp` `wildfake_chain` gap (Remark 1):** The small `11-Ex40` gap on `PE-Core-bigG` isolates entirely to one legacy 6-step diffusion chain (`wildfake_chain`: `87.1%` vs. `96.2%`), whereas we beat Raw on modern 2026 `mllmgenset_chain` (`62.4%` vs. `56.1%`), `mllml_clean` (`51.7%` vs. `49.1%`), WeChat (`51.8%` vs. `48.9%`), and Xiaohongshu (`56.7%` vs. `56.4%`).
 
 ---
 
-## Q2. Mode B Non-Exchangeability of Adaptive $w_t$, Unclipped Signed Budget Proof, and Strict Bonferroni Bound (`[C003]`, `[C008]`)
+## Q2. Symmetric `CF-Max` Comparison & Xiaohongshu $\alpha \in \{10\%, 15\%\}$ Cross-Domain Behavior (`[C002]`)
 
 **Typical Reviewer Critique:**
-> *"Because $w_t$ adapts online from past frames, the joint Fold-B threshold $\hat\tau_j$ breaks split-conformal exchangeability (Thm. 1), and enforcing the strict routing-agnostic Bonferroni $\alpha/2$ bound drops 11-suite TPR. Also, can adversarial inputs pinned right at $c_1$ overflow the escalation budget?"*
+> *"At $\alpha \in \{10\%, 15\%\}$, how do SaySee and PosTail compare on identical `CF-Max` metrics, and why does frozen Xiaohongshu FPR rise to 18%–28% for `PosTail` while SaySee stays at 3%–6%?"*
 
 **Ready-to-Use Response:**
-> Thank you for the careful theoretical scrutiny. Both issues are resolved rigorously in our method, proofs, and code package:
-> 1. **Unconditional $O(1/T)$ budget upper bound (two-sided under bounded scores) even on adversarial boundary streams (Thm. 2, Supp. §A.4):** Our controller uses an **unclipped signed dual variable** $w_{t+1} = w_t + \eta(B - c_t)$ with **strict** escalation $c_t = \mathbb{I}(|s_t^{(1)} - c_1| < w_t)$. Whenever $w_t \le 0$ (budget-debt cooldown), $c_t = 0$ is guaranteed even if $s_t^{(1)} \equiv c_1$ identically, giving the exact telescoping equality $\frac{1}{T}\sum c_t - B = (w_0 - w_{T+1})/(\eta T)$ and inductive lower bound $w_t \ge -\eta(1-B)$, proving the **unconditional** deterministic upper bound $\frac{1}{T}\sum c_t \le B + \frac{w_0 + \eta(1-B)}{\eta T}$ for *any* adversarial stream (plus two-sided $O(1/T)$ convergence under bounded scores $|s_t^{(1)} - c_1| \le R$). Automated adversarial regression tests in `verify_plugin_package.py` confirm exact boundary ($s_t^{(1)} \equiv c_1$) and near-boundary ($|s_t^{(1)} - c_1| \equiv 10^{-6}$) streams stay locked at **20.20% $\le$ 20.24%** (unlike clipped $\max(0,\cdot)$ controllers which overflow to 100% / 50.15%).
-> 2. **Exact Equal-FPR Proof + Three Transparent Risk Regimes (Tables 2–3, Supp. Tables 8–9):**
->    - **True Equal-FPR & 50-Split Target-40 Proof (ZERO discarded FPR):** On continuous routed margins $M_{\mathrm{casc}}(x_t)$ at *identical* empirical test FPR (`4.92%` and `2.55%`), `Online-B20` lifts `PE-Core-L` by **`+6.02 pp [+4.43, +7.77]`** at `4.92%` F (`54.4% -> 60.4%`, **11/11 suites win**), **`+7.86 pp [+5.09, +10.72]`** at `2.55%` F (`48.2% -> 56.1%`, **11/11 win**), and **`+7.49 pp` `11-pAUC`** (`48.7% -> 56.2%`, beating `SaySee-B20` by `+2.6 pp` and `+18.5 pp` on Xiaohongshu), and lifts **all 11/11 non-flagship hosts** by **`+5.99` to `+15.76 pp`** `T@5%` (every 95% CI strictly $>0$) and **`+7.52` to `+15.38 pp`** `pAUC` (Supp. Table 9b). On 50-split Target-40 with realized FPR always reported, `Sep.-α` achieves *simultaneously lower FPR and higher TPR* than `PE-L` on all three benchmarks (`3.73/57.7%` vs. `4.77/51.6%`, `+6.16 pp [+5.72, +6.59]`; `Wx +10.48 pp`; `XHS +7.02 pp`; `CalMargin 4.67/58.8% [+7.24 pp]`, Supp. Table 9a).
->    - **Strict distribution-free regime (`Bonferroni` $\alpha/2$, $\mathbb{P}(\mathrm{FP}_t) \le \alpha$ for any adaptive $w_t$):** Caps 11-suite FPR at **1.1%–4.8% $\le 5\%$** on **all 11/11** non-flagship hosts while still lifting **11/11 hosts** (`+2.0` to `+9.9 pp` TPR, `+3.7` to `+14.4 pp` F1; on `PE-L -> PE-bigG`: `2.7%` 11-FPR matching `Pure bigG Raw`'s `2.6%`, `CF-Max = 2.02%`, `53.6%` TPR at **`2.9x–3.2x`** verified speedup).
->    - **Unified modular regime (`Separate` $\alpha$, $\le 2\alpha$, default in Table 2 across all 11 hosts):** Lifts **11/11 hosts** by **`+7.0` to `+12.5 pp`** 11-TPR (`+6.9` to `+17.3 pp` F1) while *lowering* 11-suite FPR on **10/11 hosts** and keeping 7-camera-suite FPR `1.3%–4.4% <= 5%` on all 11/11 hosts (`PE-L -> PE-bigG`: `5.2%` 11-FPR, `3.00%` 7-Cam FPR, `CF-Max = 4.07% <= 5%`, `58.6%` 11-TPR).
->    - **Empirical paired regime (`Joint` $\hat\tau_j$, reference row in Table 3):** Reaches `61.6%` 11-TPR at `20.1%` calls by trading higher 11-FPR (`7.8%`, `4.02%` on 7 camera suites) without a routing-agnostic $\le \alpha$ bound, and is explicitly labeled empirical.
+> Both comparisons are now reported symmetrically in Sec. 4.3, Fig. 2a, and Supp. Table 4:
+> 1. **Identical counterfactual metrics across $\alpha \in \{5\%, 10\%, 15\%\}$:** On worst-case `CF-Max`, `Raw` explodes (`21.0 / 35.8 / 52.5%`), `SaySee` reaches `7.0 / 14.8 / 17.8%` (`CF-W50`: `2.3 / 6.3 / 10.5%`), standalone `PosTail_q75` achieves the tightest calibration (`4.5 / 10.5 / 14.8%`; `CF-W50`: `2.8 / 9.3 / 14.8%`), and `PosTail_q75 + 2ViewLSE` gives `6.0 / 10.8 / 15.0%` (`CF-W50`: `3.0 / 8.3 / 15.0%`).
+> 2. **Candid Xiaohongshu $\alpha \in \{10\%, 15\%\}$ domain-shift breakdown (Supp. Table 4):** On Real Xiaohongshu, relaxing $\alpha$ to `10% / 15%` keeps in-domain camera-photo `DOCCI` strictly calibrated (`8% / 12% <= 10% / 15%` for `2ViewLSE`, `4% / 10%` for `5c-PatchLSE`), whereas the non-photographic web-scraped `Reddit` subset jumps to `28%–36%` / `42%–46%` FPR—pushing overall frozen FPR to `18%–20%` / `27%–28%` vs. SaySee's `3% / 6%` (and SaySee+2ViewLSE edges Ex40 `66.0%` vs. `63.0%` at $\alpha=15\%$). This directly instantiates Theorem 1's $\alpha + \min_g \mathrm{TV}(Q_S, P_{g,S})$ term: SaySee's bidirectional over-subtraction lowers all scores uniformly (hurting $\alpha=5\%$ recall to `31%`), while high-$\alpha$ switching on shifted non-photographic streams requires 40-image unlabeled target recalibration.
 
 ---
 
-## Q3. Algorithmic Novelty ("Isn't This Just Combining Known Statistical Primitives?")
+## Q3. Mode B Strict Union Bound (`Sym` vs. `Asym 1%/4%`), Equal-FPR Verification, and Legacy SOTA Scope (`[C004]`/`[C008]`)
 
 **Typical Reviewer Critique:**
-> *"LogSumExp pooling, orthogonal GDA format projection, split conformal prediction, and ACI-style updates are individually known. What is genuinely novel here?"*
+> *"Under strict Bonferroni $\alpha/2$, why did `11-T40` look flat (`51.2%` vs. `51.6%`)? Can asymmetric $\alpha_1+\alpha_2=\alpha$ improve strict $\le\alpha$ recall, and why wrap weak legacy 2024–2025 SOTAs instead of switching Stage-1 to `PE-Core-L`?"*
 
 **Ready-to-Use Response:**
-> Rather than claiming a new deep architecture, our contribution is a **causally vetted, zero-fake statistical system** whose value lies in four non-trivial findings and design departures from prior art:
-> 1. **Causal falsification before method design (Sec. 4.6, Supp. Table 1):** Instead of shipping an initially appealing active JPEG-50 re-compression probe (which reached 85.6% AUROC on WeChat), we audited archive headers, ran a 12-cohort $2\times 2$ pre-history kill-test, and proved it flips to **-9.72 pp pAUC harm** on native-JPEG Reddit photos.
-> 2. **Diagnosing and fixing bidirectional over-correction in SaySee (2026):** SaySee symmetrically subtracts discrete 35-format offsets, violating $\alpha$ on rescaled counterfactuals (`7.0%/14.8%/17.8%` across $\alpha \in \{5\%, 10\%, 15\%\}$) and degrading AUROC on 6/6 hosts. Our **one-sided clean-tail clamping (`PosTailCal`) + strictly Fold-A-only multi-view drift gate** preserves clean photos identically (Prop. 2), automatically turns off on already compression-robust probes and SigLIP2 across all 18 (6 hosts $\times$ 3 LOSO) cells with zero Fold-B leakage (Supp. Table 6a), and beats SaySee on **6/6 VFM hosts** (`+4.6` to `+17.4 pp`) plus both real platforms (`+8.9 pp` WeChat, `+9.9 pp` Xiaohongshu; `+21.9 pp` on `PE-L` Xiaohongshu).
-> 3. **Label-free three-way unclipped escalation vs. label-dependent ACI:** Standard ACI (Gibbs & Candes, 2021) requires observing ground-truth error labels $y_t$ after every step—impossible in real-time social-media moderation. Our controller adapts the recursion to the **observed label-free binary call indicator** $c_t \in \{0,1\}$ with an unclipped signed dual update $w_{t+1}=w_t+\eta(B-c_t)$ inside a **three-way gate** (`Fast-Real`, `Fast-Fake`, `Gray-Zone`) that directly intercepts 16.8%–34.0% obvious fakes at Stage-1 during high-$\pi$ surges, preventing static-margin budget blow-ups (`42.5%–56.1%` -> `20.6%`) with an unconditional deterministic $O(1/T)$ call-rate upper bound (two-sided under bounded scores, Thm. 2) and $\le 33\,\mu$s/img CPU overhead.
-> 4. **Broad empirical generality:** Across 12 heterogeneous hosts (including 6 published 2024–2025 SOTAs), 33 cohorts, and 399 real image pairs across two contrasting platforms, Mode B improves **11/11** non-flagship hosts on public suites, WeChat, and Xiaohongshu simultaneously.
+> 1. **Exact Equal-FPR & realized Target-40 FPR (Table 3, Supp. Table 9):** `Bonf. \alpha/2` appeared near-flat on Target-40 TPR solely because it operates at **less than half the realized FPR** (`2.28%` vs. `PE-L` `4.77%`). On continuous routed margins $M_{\mathrm{casc}}(x_t)$ at *identical* FPR, `Online-B20` lifts `PE-Core-L` by **`+6.02 pp [+4.43, +7.77]`** at `4.92%` F (`11/11` suites win), **`+7.86 pp [+5.09, +10.72]`** at `2.55%` F (`11/11` win), and **`+7.49 pp` `11-pAUC`**; and lifts **all 11/11 hosts** by **`+5.99` to `+15.76 pp`** `T@5%` (every 95% CI $>0$). On 50-split Target-40, `Sep.-α` achieves simultaneously lower FPR and higher TPR (`3.73/57.7%` vs. `4.77/51.6%`, `+6.16 pp [+5.72, +6.59]`).
+> 2. **Stage-2-Priority Asymmetric Strict Union Bound `(1%, 4%)` ($\mathbb{P}(\mathrm{FP}_t) \le \alpha_1+\alpha_2 = 5\%$ guaranteed, Table 3 & Supp. §F):** Allocating $\alpha_1=1\%$ to Stage-1 Fast-Fake and $\alpha_2=4\%$ to flagship Stage-2 preserves the unconditional routing-agnostic $\le 5\%$ bound while lifting `PE-L -> PE-bigG` frozen 7-camera recall from `59.0%` (`Sym. 2.5/2.5%`) to **`60.9%`** (`+1.9 pp` over Sym., `+3.5 pp` over PE-L at `2.61%` FPR, `CF-Max = 4.04% <= 5%`, `11-F/T = 4.29/54.30%`), and also lifts DDA (`37.7->39.3%`), RINE (`21.0->22.5%`), B-Free (`33.6->34.1%`), and DRCT-CLIP (`17.6->18.5%`). For small-sample Target-40 ($n_{\mathrm{cal}}=40$), any $\alpha_i < 1/41 \approx 2.44\%$ yields $k > 40 \Rightarrow +\infty$, explaining why symmetric $\alpha/2$ is mathematically unique at $n=40$.
+> 3. **Unconditional $O(1/T)$ budget upper bound (Thm. 2, Supp. §A.4):** Unclipped signed dual $w_{t+1}=w_t+\eta(B-c_t)$ with strict `<` passes all three adversarial streams (`s1==c1`, `|s1-c1|==1e-6`, `R=5`) at `20.20% <= 20.24%` (`verify_plugin_package.py` 5/5 PASS).
+> 4. **Legacy SOTA wrapper scope (Sec. 4.4):** Wrapping the 6 legacy 2024–2025 SOTAs is explicitly positioned as a **backward-compatibility stress test for non-replaceable legacy moderation pipelines**; whenever replacing Stage-1 is permitted, standalone `PE-Core-L + Mode A` (`51.7%` 11-TPR, `45%` WeChat, `191 ms`, `0%` bigG) outperforms wrapped legacy SOTAs.
 
 ---
 
-## Q4. Training-Free Baselines (`AEROBLADE`, `RIGID`) and Closed-Source MLLMs (`[C005]`)
+## Q4. Why `PatchLSE` over Parameter-Free `Patch_Top2`, ACI Credit, and Fold-A Gate Boundary (`[C003]`/`[C005]`)
+
+**Typical Reviewer Critique:**
+> *"Why use `PatchLSE` when parameter-free `Patch_Top2` edges it on 4/5 $768^2$ cohorts? Why did `SigLIP2-ZS` stay gate-OFF despite 8.5%–14.5% WebP-50 FPR, and does `PosTailCal` generalize beyond Meta PE?"*
+
+**Ready-to-Use Response:**
+> 1. **`PatchLSE` vs. `Patch_Top2` (Sec. 4.6, Supp. §F):** We candidly report both: while `5c-Top2` slightly edges `5c-LSE50` on 4/5 $768^2$ controls and Xiaohongshu (`58.09%` vs. `56.69%`), `Top2` **degenerates identically to mean pooling (`0.0 pp` gain)** whenever $M=2$ views are used (`2ViewLSE` across all 11 public suites!) and trails `5c-LSE50` on heavily compressed WeChat (`50.58%` vs. `51.81%`, `-1.23 pp`). `PatchLSE` (`\beta=50`) thus provides one unified smooth rule across all $M \ge 2$, while `5c-Top2` is a viable parameter-free alternative specifically when $M \ge 5$.
+> 2. **Grounded theory & ACI attribution (Sec. 3.4):** We explicitly credit ACI (Gibbs & Candès, 2021) for the online step-size tracking principle and highlight our operational departure: replacing label-dependent coverage errors with the *observed label-free call indicator* $c_t \in \{0,1\}$ inside a three-way (`Fast-Real`/`Fast-Fake`/`Gray-Zone`) cascade with an unclipped signed dual that cannot overflow on boundary ties.
+> 3. **Leave-`comp2`-out Fold-A gate, OpenAI CLIP ViT-L/14 cross-family validation, and honest `SigLIP2-ZS` boundary (Sec. 3.3, Sec. 4.4, Supp. Table 7a):** Both `postail_calibrator.py` (which also uses a strict 75/25 held-out prototype split for `gda_lam`, zero in-sample tuning) and Supp. Table 7a exclude `comp2` from $\hat\tau_{\mathrm{FA}}^{(-c_2)}$ to prevent threshold self-inflation across **21/21 LOSO cells (`7 VFM hosts × 3 LOSO folds`)**. On our newly evaluated non-PE zero-shot VLM (**OpenAI CLIP ViT-L/14**, 224px, 3 LOSO folds, 4 counterfactuals, 6 public suites, WeChat 199, Xiaohongshu 200), Raw exhibits negligible WebP-50 drift (`CF-Max = 1.00%`); ungated `SaySee` and `DiffCal` degrade accuracy (`6-Ex40 23.10% -> 20.52% / 22.50%`, `pAUC 19.92% -> 16.75% / 19.17%`, `WeChat 7.70% -> 4.58% / 5.45%`), whereas our Fold-A gate correctly turns OFF (`Val-R² = 0.063–0.116`, `FA_c2 = 2.50%–4.00%`) and preserves Raw's `23.10%` 6-Ex40 (`1.00%` CF-Max). Candidly, `SigLIP2-ZS` remains OFF (`3.53%–4.00% < 5%`) because Fold-A's `comp2` chain is JPEG-dominated while SigLIP2-ZS drifts selectively on WebP-50 (forcing `PosTail` ON leaves `6.5%–9.0%` W50), so positive `PosTailCal` activation is currently verified on high-resolution zero-shot Meta PE hosts.
+
+---
+
+## Q5. Training-Free Baselines (`AEROBLADE`, `RIGID`) and Closed-Source MLLMs (`[C005]`)
 
 **Typical Reviewer Critique:**
 > *"Related Work cites AEROBLADE and RIGID as fragile under compression, and commercial MLLMs (e.g., GPT-4o / Gemini) are not tabulated. Could you clarify?"*
@@ -59,7 +66,7 @@ Ready-to-adapt OpenReview rebuttal responses for the six highest-probability rev
 
 ---
 
-## Q5. Real-Platform Generalization, Xiaohongshu Watermarks, and Reddit Domain Shift
+## Q6. Real-Platform Generalization, Shared 199-Photo Design, Exact-40 SE, and Watermarks (`[C008]`)
 
 **Typical Reviewer Critique:**
 > *"Xiaohongshu downloads carry a corner watermark—could detectors be exploiting the watermark? Also, why does frozen Reddit FPR remain elevated (24.5% on WeChat, 10.0% on Xiaohongshu)?"*
@@ -71,7 +78,7 @@ Ready-to-adapt OpenReview rebuttal responses for the six highest-probability rev
 
 ---
 
-## Q6. Hyperparameter Tuning, Stream-Order Dependence, and Adaptive Adversaries
+## Q7. Hyperparameter Tuning, Stream-Order Dependence, and Adaptive Adversaries
 
 **Typical Reviewer Critique:**
 > *"Are $q=0.75$, $\beta=50$, $\eta=0.25$ brittle? Does `OnlineB20` depend on stream arrival order? What if an attacker adds WebP-50 noise to synthetic images to evade `PosTailCal`?"*

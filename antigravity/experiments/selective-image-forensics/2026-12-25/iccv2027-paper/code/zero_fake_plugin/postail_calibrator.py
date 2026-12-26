@@ -102,18 +102,17 @@ class PosTailCalibrator:
         self.u_perp = vt[:r]  # [r, D]
         assert float(np.max(np.abs(self.u_perp @ self.w_unit))) < 1e-8
 
-        # Fit orthogonalized GDA over K format prototypes with Ledoit-Wolf shrinkage
+        # Strictly held-out prototype split (75% fit / 25% val) to select GDA temperature lambda (zero in-sample leakage)
         zg_p = self._project_perp(zg.reshape(-1, zg.shape[-1])).reshape(n_proto, k_cond, r)
-        mu_p = zg_p.mean(axis=0)  # [K, r]
-        res = (zg_p - mu_p[None, :, :]).reshape(-1, r)
-        prec = np.linalg.pinv(LedoitWolf().fit(res).covariance_, rcond=1e-6)
-        self.gda_A = mu_p @ prec
-        self.gda_c = -0.5 * np.sum(self.gda_A * mu_p, axis=1)
-
-        # Cross-validate temperature lambda on held-out tail of prototype photos
         n_val = max(4, n_proto // 4)
-        val_p = zg_p[-n_val:]
-        logits_v = np.einsum("nkr,jr->nkj", val_p, self.gda_A) + self.gda_c[None, None, :]
+        tr_p, val_p = zg_p[:-n_val], zg_p[-n_val:]
+        mu_tr = tr_p.mean(axis=0)  # [K, r]
+        res_tr = (tr_p - mu_tr[None, :, :]).reshape(-1, r)
+        prec_tr = np.linalg.pinv(LedoitWolf().fit(res_tr).covariance_, rcond=1e-6)
+        gda_A_tr = mu_tr @ prec_tr
+        gda_c_tr = -0.5 * np.sum(gda_A_tr * mu_tr, axis=1)
+
+        logits_v = np.einsum("nkr,jr->nkj", val_p, gda_A_tr) + gda_c_tr[None, None, :]
         best_lam, best_nll = 1.0, 1e18
         for lam in (0.01, 0.05, 0.1, 0.2, 0.5, 1.0, 2.0):
             lp = lam * logits_v
@@ -123,6 +122,13 @@ class PosTailCalibrator:
             if nll < best_nll:
                 best_nll, best_lam = nll, lam
         self.gda_lam = best_lam
+
+        # Refit final orthogonalized GDA on all prototype photos with selected temperature
+        mu_p = zg_p.mean(axis=0)  # [K, r]
+        res = (zg_p - mu_p[None, :, :]).reshape(-1, r)
+        prec = np.linalg.pinv(LedoitWolf().fit(res).covariance_, rcond=1e-6)
+        self.gda_A = mu_p @ prec
+        self.gda_c = -0.5 * np.sum(self.gda_A * mu_p, axis=1)
 
         # Paired Fold-A authentic differences for Ridge drift solver (Eq. 2)
         zc = l2_normalize(z_fa_clean)
@@ -166,19 +172,22 @@ class PosTailCalibrator:
         # Anchor reference condition offset to 0 (constant shift invariant under conformal thresholding)
         self.o_hat = self.o_hat - self.o_hat[ref_idx]
 
-        # Compute clean Fold-A quantile delta_q and unified strictly-Fold-A multi-view drift gate:
-        # g_cal = I[Val-R^2 >= 0.45 AND P_{FA}(s_raw(x_comp2) > tau_FA^{(mv)}) > alpha]
+        # Compute clean Fold-A quantile delta_q and strictly-Fold-A leave-comp2-out drift gate:
+        # Exclude comp2 from the reference quantile so heavy compression cannot self-inflate tau_FA.
+        # g_cal = I[Val-R^2 >= 0.45 AND P_{FA}(s_raw(x_comp2) > tau_FA^{(-c2)}) > alpha]
         b_clean = self.estimate_drift(zc)
         self.delta_q = float(np.quantile(b_clean, self.q_clean))
 
-        fa_all_scores = np.concatenate([sc] + view_scores)
+        c2_idx = comp2_view_idx if comp2_view_idx >= 0 else len(view_scores) + comp2_view_idx
+        ref_views = [sc] + [vs for idx_v, vs in enumerate(view_scores) if idx_v != c2_idx]
+        fa_ref_scores = np.concatenate(ref_views)
         if source_tags is not None:
             st = np.asarray(source_tags)
-            fa_all_tags = np.concatenate([st] * (1 + len(view_scores)))
-            self.tau_fa_mv = std_group_conformal_quantile(fa_all_scores, fa_all_tags, self.alpha)
+            fa_ref_tags = np.concatenate([st] * len(ref_views))
+            self.tau_fa_mv = std_group_conformal_quantile(fa_ref_scores, fa_ref_tags, self.alpha)
         else:
-            self.tau_fa_mv = std_conformal_quantile(fa_all_scores, self.alpha)
-        comp2_scores = view_scores[comp2_view_idx]
+            self.tau_fa_mv = std_conformal_quantile(fa_ref_scores, self.alpha)
+        comp2_scores = view_scores[c2_idx]
         self.fa_comp2_fpr = float(np.mean(comp2_scores > self.tau_fa_mv))
         self.gate_active = (self.val_r2 >= self.r2_gate_min) and (self.fa_comp2_fpr > self.alpha)
         return self

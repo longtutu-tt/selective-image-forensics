@@ -7,9 +7,9 @@ Recent top-venue methods mitigate bias via diffusion reconstruction contrastive 
 Yet benchmark audits~\cite{grommelt2024fakeorjpeg,stojnic2026camera,livernoche2025openfake,zhang2026mllmgenset} show strong vulnerability to unseen 2026 generators and platform re-encoding, confirmed by all six detectors collapsing to $42.0\%$--$54.8\%$ AUROC on real WeChat images.
 
 \paragraph{Zero-Fake Detection and Format Calibration.}
-Training-free detectors using autoencoder error (AEROBLADE~\cite{ricker2024aeroblade}) or perturbations (RIGID~\cite{he2024rigid}) degrade under lossy social compression, whereas frozen VFMs~\cite{bolya2025perception,tschannen2025siglip2,simeoni2025dinov3,zhou2026simplicity} yield strong zero-shot separability.
-Closest to our calibration module is SaySee~\cite{xu2026saysee}, pairing text directions (``Say'') with a 35-format GDA posterior offset (``See'').
-We show SaySee's bidirectional discrete subtraction over-corrects clean/rescaled photos (violating $\alpha$ on rescaled counterfactuals and dropping AUROC $2.0$--$4.5\pp$), whereas our gated one-sided \postail + \patchlse outperforms SaySee on all 6 VFM hosts.
+Training-free detectors using autoencoder error (AEROBLADE~\cite{ricker2024aeroblade}) or perturbations (RIGID~\cite{he2024rigid}) degrade under lossy compression, whereas frozen VFMs~\cite{bolya2025perception,tschannen2025siglip2,simeoni2025dinov3,zhou2026simplicity} yield strong zero-shot separability.
+Closest to our calibration module is SaySee~\cite{xu2026saysee}, pairing text directions (``Say'') with a 35-format GDA offset (``See'').
+SaySee's bidirectional subtraction over-corrects clean/rescaled photos (violating $\alpha$ on rescaled counterfactuals and dropping AUROC $2.0$--$4.5\pp$), whereas our gated one-sided \postail + \patchlse beats SaySee on all 6 VFMs at $\alpha{=}5\%$.
 
 \paragraph{Conformal Risk Control and Selective Cascades.}
 Split conformal prediction~\cite{vovk2005conformal,lei2018splitconformal} ensures finite-sample marginal FPR control via exact order statistics, and online adaptive updates~\cite{gibbs2021aci} track targets under distribution shift.

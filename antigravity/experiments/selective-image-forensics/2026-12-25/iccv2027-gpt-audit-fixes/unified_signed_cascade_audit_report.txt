@@ -7,27 +7,27 @@ AUDIT 1: THEOREM 2 ADVERSARIAL COUNTEREXAMPLES — OLD CLIPPED max(0,.) vs FIXED
 
 ============================================================================================================================
 AUDIT 2: UNIFIED 100% FOLD-A-ONLY DRIFT GATE (6 VFM HOSTS x 3 LOSO FOLDS = 18 CELLS, ZERO FOLD-B!)
-Rule: g_cal = I[Val-R^2_FA >= 0.45 AND P_FA(s_raw(x_comp2) > tau_FA^(mv)) > alpha=0.05]
+Rule: g_cal = I[Val-R^2_FA >= 0.45 AND P_FA(s_raw(x_comp2) > tau_FA^(-c2)) > alpha=0.05] (leave-comp2-out)
 ============================================================================================================================
-  Host                 | LOSO excl    | Val-R2 | FA c2>mv | Gate | Test W50 Raw->PT
-  PE-Core-bigG (ZS)    | None         |  0.642 |    5.45% | ON   | 21.00% ->  2.75%
-  PE-Core-bigG (ZS)    | laion5b      |  0.651 |    6.12% | ON   | 21.00% ->  4.50%
-  PE-Core-bigG (ZS)    | aivr20k_real |  0.630 |    5.65% | ON   | 21.00% ->  2.50%
+  Host                 | LOSO excl    | Val-R2 | FA c2>-c2 | Gate | Test W50 Raw->PT
+  PE-Core-bigG (ZS)    | None         |  0.642 |    6.55% | ON   | 21.00% ->  2.75%
+  PE-Core-bigG (ZS)    | laion5b      |  0.651 |    7.06% | ON   | 21.00% ->  4.50%
+  PE-Core-bigG (ZS)    | aivr20k_real |  0.630 |    6.82% | ON   | 21.00% ->  2.50%
   PE-Core-L (ZS)       | None         |  0.577 |    5.27% | ON   | 10.50% ->  2.75%
-  PE-Core-L (ZS)       | laion5b      |  0.592 |    6.12% | ON   | 13.25% ->  4.00%
+  PE-Core-L (ZS)       | laion5b      |  0.592 |    7.53% | ON   | 13.25% ->  4.00%
   PE-Core-L (ZS)       | aivr20k_real |  0.609 |    5.18% | ON   | 10.50% ->  2.25%
   SigLIP2-L (ZS)       | None         |  0.556 |    4.00% | OFF  |  8.50% ->  6.50%
   SigLIP2-L (ZS)       | laion5b      |  0.482 |    3.53% | OFF  | 14.50% ->  7.00%
   SigLIP2-L (ZS)       | aivr20k_real |  0.569 |    4.00% | OFF  |  8.50% ->  9.00%
-  DINOv3-L (Sup)       | None         |  0.348 |    1.64% | OFF  |  4.50% ->  4.25%
+  DINOv3-L (Sup)       | None         |  0.348 |    1.09% | OFF  |  4.50% ->  4.25%
   DINOv3-L (Sup)       | laion5b      |  0.345 |    1.88% | OFF  |  4.00% ->  2.75%
   DINOv3-L (Sup)       | aivr20k_real |  0.361 |    0.94% | OFF  |  6.00% ->  4.25%
   PE-Core-L (Sup)      | None         |  0.597 |    2.55% | OFF  |  1.00% ->  0.25%
   PE-Core-L (Sup)      | laion5b      |  0.608 |    1.88% | OFF  |  4.25% ->  1.75%
   PE-Core-L (Sup)      | aivr20k_real |  0.651 |    1.88% | OFF  |  1.00% ->  0.25%
-  SigLIP2-L (Sup)      | None         |  0.316 |    2.18% | OFF  |  0.25% ->  0.00%
+  SigLIP2-L (Sup)      | None         |  0.316 |    2.00% | OFF  |  0.25% ->  0.00%
   SigLIP2-L (Sup)      | laion5b      |  0.363 |    3.76% | OFF  |  2.00% ->  1.25%
-  SigLIP2-L (Sup)      | aivr20k_real |  0.349 |    2.12% | OFF  |  0.25% ->  0.00%
+  SigLIP2-L (Sup)      | aivr20k_real |  0.349 |    1.88% | OFF  |  0.25% ->  0.00%
 
 ============================================================================================================================
 AUDIT 3A: HEAD-TO-HEAD PARETO FRONTIER (SIGNED DUAL, AUDITED CSV-MEAN LATENCY FOR PE-L -> PE-bigG, ALL 3 REGIMES)
@@ -103,7 +103,7 @@ AUDIT 4: ALL 11 NON-FLAGSHIP HOSTS MODE B UNDER FIXED SIGNED DUAL (50-SEED MEAN,
 AUDIT 5: CPU OVERHEAD & RTX 5060 LATENCY RECONCILIATION
 ============================================================================================================================
   scoped_pair                       : PE-Core-L-14-336 (316M) -> PE-Core-bigG-14-448 (1.88B)
-  cpu_plugin_us_per_img             : 32.53
+  cpu_plugin_us_per_img             : 23.43
   audited_csv_pe_l_mean_ms          : 191.0
   audited_csv_pe_l_p50_ms           : 232.02
   audited_csv_pe_bigg_mean_ms       : 1858.05
@@ -112,7 +112,7 @@ AUDIT 5: CPU OVERHEAD & RTX 5060 LATENCY RECONCILIATION
   audited_csv_measured_18_75pct_speedup: 3.21
   audited_csv_measured_21_25pct_ms  : 602.12
   audited_csv_measured_21_25pct_speedup: 3.09
-  csv_mean_additive_at_20_1pct_ms   : 564.5
+  csv_mean_additive_at_20_1pct_ms   : 564.49
   csv_mean_additive_at_20_1pct_speedup: 3.29
   signed_80wx_2view_call_rate       : 0.225
   signed_80wx_5crop_call_rate       : 0.2125

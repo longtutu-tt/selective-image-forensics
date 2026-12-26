@@ -52,9 +52,9 @@ yielding the predicted processing drift $b(z) = p(z)^\top \hat{o}$.
 \paragraph{One-sided clamping and authentic-only drift gate.}
 Symmetrically subtracting $b(z)$ ($s - b(z)$, as in SaySee~\cite{xu2026saysee} or full DiffCal) injects unnecessary variance on clean or rescaled authentic photos where $b(z)$ is small or negative, lowering AUROC and inflating rescaled counterfactual FPR.
 Instead, let $\delta_q = \mathrm{Quantile}_q\bigl(\{b(z) : z \in \mathcal{D}_A^{\mathrm{clean}}\}\bigr)$ denote the $q$-th quantile of $b(z)$ on \emph{clean $\mathcal{D}_A$ authentic photos} (fixed globally at $q{=}0.75$).
-To avoid redundant calibration on compression-augmented probes without touching $\mathcal{D}_B$ or any held-out LOSO source, we compute a strictly $\mathcal{D}_A$-only binary gate:
-$g_{\mathrm{cal}} = \mathbb{I}\bigl[R^2_{\mathrm{CV}} \ge 0.45 \;\land\; \widehat{\mathrm{FPR}}_{\mathcal{D}_A^{\mathrm{comp2}}}(\hat\tau_{\mathrm{FA}}^{(\mathrm{mv})}) > \alpha\bigr]$,
-where $R^2_{\mathrm{CV}}$ is photo-grouped validation $R^2$ of Eq.~\eqref{eq:ridge} and $\hat\tau_{\mathrm{FA}}^{(\mathrm{mv})}$ is the group-conditional $(1{-}\alpha)$ quantile computed strictly on $\mathcal{D}_A$ multi-view authentic raw scores (verified $18/18$ consistent across 6 hosts $\times$ 3 LOSO folds in Supp.~\S F).
+To avoid redundant calibration on compression-augmented probes without touching $\mathcal{D}_B$ or any held-out LOSO source, we compute a strictly $\mathcal{D}_A$-only leave-compressed-out binary gate:
+$g_{\mathrm{cal}} = \mathbb{I}\bigl[R^2_{\mathrm{CV}} \ge 0.45 \;\land\; \widehat{\mathrm{FPR}}_{\mathcal{D}_A^{\mathrm{comp2}}}(\hat\tau_{\mathrm{FA}}^{(-c_2)}) > \alpha\bigr]$,
+where $R^2_{\mathrm{CV}}$ is photo-grouped validation $R^2$ of Eq.~\eqref{eq:ridge} and $\hat\tau_{\mathrm{FA}}^{(-c_2)}$ is the group-conditional $(1{-}\alpha)$ quantile on $\mathcal{D}_A$ excluding \texttt{comp2} views (avoiding threshold self-inflation; verified $18/18$ across 6 hosts $\times$ 3 LOSO folds in Supp.~\S F).
 The calibrated score is:
 \begin{equation}
 s_{\mathrm{PosTail}}(x) = s_{\mathrm{LSE}}(x) - g_{\mathrm{cal}} \max\!\bigl(0,\; b(z(x)) - \delta_{0.75}\bigr).
@@ -70,8 +70,7 @@ For $p(z)$ evaluated via orthogonal projection $\Omega_\perp = I_d - w w^\top$ a
 \end{proposition}
 \begin{remark}[Honest statistical scope]
 \label{rem:scope}
-Eq.~\eqref{eq:ridge} is a statistical drift regression fitted on authentic views; its residual can still exhibit content- or generator-dependent interactions.
-We explicitly do \emph{not} claim exact cancellation of arbitrary unknown image histories.
+Eq.~\eqref{eq:ridge} is an authentic-only drift regression whose residual can exhibit content- or generator-dependent interactions; we do \emph{not} claim exact cancellation of arbitrary image histories.
 \end{remark}
 
 \subsection{Group Conformal Control and Online Budget-Locked Escalation}
@@ -108,7 +107,7 @@ At step $t$, we maintain an \textbf{unclipped signed dual} $w_t \in \R$ ($w_1{=}
 (ii) \textbf{Fast-Real} ($c_t{=}0, s^{(1)}_t \le \hat\tau^{(1)}$): exit authentic;
 (iii) \textbf{Fast-Fake} ($c_t{=}0, s^{(1)}_t > \hat\tau^{(1)}$): fast-intercept synthetic, saving flagship calls under high $\pi_t$.
 Whenever $w_t \le 0$ (budget-debt cooldown), $|s^{(1)}_t - c_1| \ge 0 \ge w_t$ guarantees $c_t{=}0$ even if $s^{(1)}_t{=}c_1$.
-Using \emph{only} the binary call indicator $c_t \in \{0,1\}$ (zero labels), we update $w_t$ without clipping:
+Using \emph{only} the binary call indicator $c_t \in \{0,1\}$ (zero labels), we adapt the online step-size tracking principle of ACI~\cite{gibbs2021aci} from coverage errors to call indicators without clipping:
 \begin{equation}
 w_{t+1} = w_t + \eta (B - c_t), \qquad w_1 = w_0 \ge 0, \quad \eta = 0.25.
 \label{eq:online_budget}
@@ -125,5 +124,5 @@ For \textbf{any} deterministic or adversarial stream $(x_1,\dots,x_T)$ with arbi
 \label{eq:budget_bound}
 \end{equation}
 \end{theorem}
-\noindent\emph{Proof sketch.} Telescoping~\eqref{eq:online_budget} gives the exact identity $\frac{1}{T}\sum_{t=1}^T c_t - B = (w_0 - w_{T+1})/(\eta T)$. Since $w_t \le 0 \Rightarrow c_t{=}0 \Rightarrow w_{t+1} > w_t$, induction yields $w_t \ge -\eta(1{-}B)$ for all $t \ge 1$, giving the upper bound. Under $|s^{(1)}_t - c_1| \le R$, $w_t > R \Rightarrow c_t{=}1 \Rightarrow w_{t+1} < w_t$, giving $w_t \le \max(w_0, R{+}\eta B)$ and the two-sided $O(1/T)$ bound (full proof \& adversarial boundary tests in Supp.~\S A.4).
-\emph{Routing-agnostic FPR:} Adaptive $w_t$ breaks Fold-B exchangeability for joint $\hat\tau_j$; independent $(\hat\tau^{(1)}_{\alpha/2}, \hat\tau^{(2)}_{\alpha/2})$ guarantee $\mathbb{P}(\mathrm{FP}_t) \le \alpha$ for \emph{any} $w_t$ via the union bound, while modular separate-$\alpha$ $(\hat\tau^{(1)}_\alpha, \hat\tau^{(2)}_\alpha)$ guarantees $\le 2\alpha$ and is applied uniformly across all 11 hosts in Table~\ref{tab:12hosts} (all three regimes in Table~\ref{tab:pareto}, Supp.~\S F). \hfill$\square$
+\noindent\emph{Proof sketch.} Telescoping~\eqref{eq:online_budget} gives $\frac{1}{T}\sum_{t=1}^T c_t - B = (w_0 - w_{T+1})/(\eta T)$. Since $w_t{\le}0 \Rightarrow c_t{=}0 \Rightarrow w_{t+1} > w_t$, induction yields $w_t \ge -\eta(1{-}B)$ for all $t{\ge}1$ (upper bound); under $|s^{(1)}_t - c_1|{\le}R$, $w_t{>}R \Rightarrow c_t{=}1$ yields $w_t \le \max(w_0, R{+}\eta B)$ (two-sided $O(1/T)$ bound; proof \& boundary tests in Supp.~\S A.4).
+\emph{Routing-agnostic FPR:} Independent $(\hat\tau^{(1)}_{\alpha_1}, \hat\tau^{(2)}_{\alpha_2})$ with $\alpha_1{+}\alpha_2{=}\alpha$ guarantee $\mathbb{P}(\mathrm{FP}_t){\le}\alpha$ for \emph{any} adaptive $w_t$ via the union bound (symmetric $\alpha/2$ or asymmetric $(0.01,0.04)$ on Fold-B with $n_g{\ge}125$; Target-40 requires $\alpha_i{\ge}1/41$), while modular separate-$\alpha$ $(\hat\tau^{(1)}_\alpha, \hat\tau^{(2)}_\alpha)$ guarantees $\le 2\alpha$ (Table~\ref{tab:12hosts}; all regimes in Table~\ref{tab:pareto}, Supp.~\S F). \hfill$\square$

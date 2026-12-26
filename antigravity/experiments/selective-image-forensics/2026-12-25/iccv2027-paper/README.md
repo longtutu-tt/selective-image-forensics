@@ -6,9 +6,9 @@
 
 | 路径 | 说明 | 核验状态 |
 |---|---|---|
-| `main.pdf` / `main.tex` | ICCV 2027 匿名双栏主论文（**严格 8.00 页正文** + 第 9–10 页共 26 条参考文献；含无截断有符号定理 2、18/18 纯 Fold-A 门控、全 11 宿主 Separate-$\alpha$ 表 2、显式 50 划分 Target-40 `F/T` + 精确等误报 `Eq-5%/pAUC` 与严格限定 `PE-L→PE-bigG` 实测延迟的表 3） | 原生 TeX Live 2025 `pdflatex` 零报错编译，零警告，全 10 页目视过关 |
-| `suppl.pdf` / `suppl_main.tex` | 独立补充材料（**8 页**：完整无截断定理 2 证明与对抗反例核验 + 12 组因果证伪全表 + 6 宿主 SaySee 横评表 + 全流行率与三路路由表 + §E 微信/小红书双真实平台、双 CSV 匹配测速核对与 Broader Impact + §F 18 格纯 Fold-A 门控表 7a、50 种子表 7b、11 宿主严格 Bonferroni $\alpha/2$ 表 8、**全量 50 划分 Target-40 实测 `F/T` 95% CI 与 11 宿主精确等误报 `T@5%/pAUC` 表 9** + §G 3×3 定性图） | 原生 TeX Live 2025 `pdflatex` 零报错编译，零警告，全 8 页目视过关 |
-| `figures/fig1_pipeline.pdf` | 图 1：极简高清 AI 生成架构总图（在线零假图三模块主流程 + 离线纯真图双拆分校准，`1313×564` 紧裁 300 DPI PDF） | 逐词目视核验零错字/零乱线，已嵌入原生 `pdflatex` 终稿过检 |
+| `main.pdf` / `main.tex` | ICCV 2027 匿名双栏主论文（**严格 8.00 页正文** + 第 9–10 页共 26 条参考文献；含精确对齐 ReLU 折线的图 1、增列 `11-Ex40` 匹配误报列的表 1、同口径 `CF-Max` 与小红书 $\alpha{\in}\{10,15\}\%$ 坦诚披露、留出 `comp2` 的 21 格纯 Fold-A 门控含 OpenAI CLIP ViT-L/14、新增非对称 `(1%,4%)` 严格联合界的表 3、`PatchLSE` vs `Top2` 与 Exact-40 统计误差边界） | 原生 TeX Live 2025 `pdflatex` 零报错编译，零警告，全 10 页目视过关 |
+| `suppl.pdf` / `suppl_main.tex` | 独立补充材料（**9 页**：完整无截断定理 2 与非对称联合界证明 + 12 组因果证伪全表 + 6 宿主 SaySee 横评表 + 全流行率与三路路由表 + §E 微信/小红书双真实平台含 $\alpha{\in}\{10,15\}\%$ 完整扫频表 4、双 CSV 匹配测速核对与 Broader Impact + §F **21 格纯 Fold-A 留出 `comp2` 门控表 7a（含 OpenAI CLIP ViT-L/14）**、50 种子含非对称 `(1%,4%)` 表 7b、11 宿主严格联合界表 8、全量 50 划分 Target-40 实测 `F/T` 95% CI 与 11 宿主精确等误报 `T@5%/pAUC` 表 9 + §G 3×3 定性图） | 原生 TeX Live 2025 `pdflatex` 零报错编译，零警告，全 9 页目视过关 |
+| `figures/fig1_pipeline.pdf` | 图 1：极简高清 AI 生成架构总图 v3（在线零假图三模块主流程 + 离线纯真图双拆分校准；模块 2 已精确重绘为 $\delta_{0.75}$ 左侧恒 0、右侧单调线性上升的单侧 ReLU/hinge 扣减曲线，`1309×565` 紧裁 300 DPI PDF） | 逐词目视核验零错字/零乱线，已嵌入原生 `pdflatex` 终稿过检 |
 | `figures/fig2_prevalence_and_alpha.pdf` | 图 2：高假图率 $\alpha \in \{5\%,10\%,15\%\}$ 切档对比 + 非平稳突发假图潮（$5\%\to 50\%\to 30\%\to 5\%$）无截断有符号级联稳定性 | 矢量 PDF，直接从 JSON 读取数据绘制 |
 | `figures/fig3_pareto_and_multihost.pdf` | 图 3：调用率匹配 RTX 5060 速度–精度帕累托曲线（显式对比 Sep.-$\alpha$ 与严格 Bonf. $\alpha/2$ 两条风险前沿）+ 全 11 个非旗舰宿主统一 Separate-$\alpha$ 提点哑铃图 | 矢量 PDF，直接从 JSON 读取数据绘制 |
 | `figures/fig4_causal_and_wechat.pdf` | 图 4（三联图）：(a) 严格 `768×768` 零捷径图块汇聚增益 + (b) 真实手机微信（$n{=}199$，$5.54\times$）全流行率曲线 + (c) 真实小红书（$n{=}200$，$2.69\times$+水印）全流行率曲线 | 矢量 PDF，直接从 JSON 读取数据绘制 |

@@ -27,7 +27,7 @@
       "host": "PE-Core-bigG (ZS)",
       "loso_excl": "None",
       "val_r2": 0.6422,
-      "fa_comp2_fpr_mv": 0.0545,
+      "fa_comp2_fpr_mv": 0.0655,
       "gate_on": true,
       "test_w50_raw": 0.21,
       "test_w50_pt": 0.0275
@@ -36,7 +36,7 @@
       "host": "PE-Core-bigG (ZS)",
       "loso_excl": "laion5b",
       "val_r2": 0.6511,
-      "fa_comp2_fpr_mv": 0.0612,
+      "fa_comp2_fpr_mv": 0.0706,
       "gate_on": true,
       "test_w50_raw": 0.21,
       "test_w50_pt": 0.045
@@ -45,7 +45,7 @@
       "host": "PE-Core-bigG (ZS)",
       "loso_excl": "aivr20k_real",
       "val_r2": 0.6303,
-      "fa_comp2_fpr_mv": 0.0565,
+      "fa_comp2_fpr_mv": 0.0682,
       "gate_on": true,
       "test_w50_raw": 0.21,
       "test_w50_pt": 0.025
@@ -63,7 +63,7 @@
       "host": "PE-Core-L (ZS)",
       "loso_excl": "laion5b",
       "val_r2": 0.5918,
-      "fa_comp2_fpr_mv": 0.0612,
+      "fa_comp2_fpr_mv": 0.0753,
       "gate_on": true,
       "test_w50_raw": 0.1325,
       "test_w50_pt": 0.04
@@ -108,7 +108,7 @@
       "host": "DINOv3-L (Sup)",
       "loso_excl": "None",
       "val_r2": 0.3481,
-      "fa_comp2_fpr_mv": 0.0164,
+      "fa_comp2_fpr_mv": 0.0109,
       "gate_on": false,
       "test_w50_raw": 0.045,
       "test_w50_pt": 0.0425
@@ -162,7 +162,7 @@
       "host": "SigLIP2-L (Sup)",
       "loso_excl": "None",
       "val_r2": 0.316,
-      "fa_comp2_fpr_mv": 0.0218,
+      "fa_comp2_fpr_mv": 0.02,
       "gate_on": false,
       "test_w50_raw": 0.0025,
       "test_w50_pt": 0.0
@@ -180,7 +180,7 @@
       "host": "SigLIP2-L (Sup)",
       "loso_excl": "aivr20k_real",
       "val_r2": 0.3489,
-      "fa_comp2_fpr_mv": 0.0212,
+      "fa_comp2_fpr_mv": 0.0188,
       "gate_on": false,
       "test_w50_raw": 0.0025,
       "test_w50_pt": 0.0
@@ -1298,7 +1298,7 @@
   },
   "audit5_latency_reconciliation": {
     "scoped_pair": "PE-Core-L-14-336 (316M) -> PE-Core-bigG-14-448 (1.88B)",
-    "cpu_plugin_us_per_img": 32.53,
+    "cpu_plugin_us_per_img": 23.43,
     "audited_csv_pe_l_mean_ms": 191.0,
     "audited_csv_pe_l_p50_ms": 232.02,
     "audited_csv_pe_bigg_mean_ms": 1858.05,
@@ -1307,7 +1307,7 @@
     "audited_csv_measured_18_75pct_speedup": 3.21,
     "audited_csv_measured_21_25pct_ms": 602.12,
     "audited_csv_measured_21_25pct_speedup": 3.09,
-    "csv_mean_additive_at_20_1pct_ms": 564.5,
+    "csv_mean_additive_at_20_1pct_ms": 564.49,
     "csv_mean_additive_at_20_1pct_speedup": 3.29,
     "signed_80wx_2view_call_rate": 0.225,
     "signed_80wx_5crop_call_rate": 0.2125,
