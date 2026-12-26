@@ -52,9 +52,9 @@ yielding the predicted processing drift $b(z) = p(z)^\top \hat{o}$.
 \paragraph{One-sided clamping and authentic-only drift gate.}
 Symmetrically subtracting $b(z)$ ($s - b(z)$, as in SaySee~\cite{xu2026saysee} or full DiffCal) injects unnecessary variance on clean or rescaled authentic photos where $b(z)$ is small or negative, lowering AUROC and inflating rescaled counterfactual FPR.
 Instead, let $\delta_q = \mathrm{Quantile}_q\bigl(\{b(z) : z \in \mathcal{D}_A^{\mathrm{clean}}\}\bigr)$ denote the $q$-th quantile of $b(z)$ on \emph{clean $\mathcal{D}_A$ authentic photos} (fixed globally at $q{=}0.75$).
-To avoid redundant calibration on compression-augmented supervised probes, we compute an authentic-only binary gate on $\mathcal{D}_A$:
-$g_{\mathrm{cal}} = \mathbb{I}\bigl[R^2_{\mathrm{CV}} \ge 0.45 \;\land\; \widehat{\mathrm{FPR}}_{\mathcal{D}_A^{\mathrm{comp2}}}(\text{Raw}) > \alpha\bigr]$,
-where $R^2_{\mathrm{CV}}$ is photo-grouped validation $R^2$ of Eq.~\eqref{eq:ridge} and $\mathcal{D}_A^{\mathrm{comp2}}$ is the held-out compound-degraded $\mathcal{D}_A$ view (verified 6/6 accurate in Supp.~\S F).
+To avoid redundant calibration on compression-augmented probes without touching $\mathcal{D}_B$ or any held-out LOSO source, we compute a strictly $\mathcal{D}_A$-only binary gate:
+$g_{\mathrm{cal}} = \mathbb{I}\bigl[R^2_{\mathrm{CV}} \ge 0.45 \;\land\; \widehat{\mathrm{FPR}}_{\mathcal{D}_A^{\mathrm{comp2}}}(\hat\tau_{\mathrm{FA}}^{(\mathrm{mv})}) > \alpha\bigr]$,
+where $R^2_{\mathrm{CV}}$ is photo-grouped validation $R^2$ of Eq.~\eqref{eq:ridge} and $\hat\tau_{\mathrm{FA}}^{(\mathrm{mv})}$ is the group-conditional $(1{-}\alpha)$ quantile computed strictly on $\mathcal{D}_A$ multi-view authentic raw scores (verified $18/18$ consistent across 6 hosts $\times$ 3 LOSO folds in Supp.~\S F).
 The calibrated score is:
 \begin{equation}
 s_{\mathrm{PosTail}}(x) = s_{\mathrm{LSE}}(x) - g_{\mathrm{cal}} \max\!\bigl(0,\; b(z(x)) - \delta_{0.75}\bigr).
@@ -102,30 +102,28 @@ Under an uncalibrated domain shift $Q$ (e.g., non-photographic web graphics), th
 \end{theorem}
 
 \paragraph{Three-way online budget-locked escalation (Mode~B, \onlineb).}
-Given a fast Stage-1 score $s^{(1)}(x)$ and a flagship Stage-2 score $s^{(2)}(x)$ (each standardized by its $\mathcal{D}_B$ mean and standard deviation), let $c_1 = \hat\tau^{(1)}_\alpha$ be Stage-1's $\mathcal{D}_B$ conformal boundary and $w_0$ the initial gray-zone half-width covering fraction $B$ (default $B{=}0.20$) of $\mathcal{D}_B$.
-At stream step $t$, our controller executes \textbf{three-way routing}:
-\begin{itemize}[leftmargin=1.4em,itemsep=1pt,topsep=2pt]
-    \item \textbf{Fast-Real} ($s^{(1)}_t < c_1 - w_t$): exit as authentic ($c_t{=}0, \hat{y}_t{=}0$);
-    \item \textbf{Fast-Fake} ($s^{(1)}_t > c_1 + w_t$): fast-intercept as synthetic ($c_t{=}0, \hat{y}_t{=}1$), saving flagship calls on obvious fakes under high $\pi_t$;
-    \item \textbf{Gray-Zone Escalation} ($|s^{(1)}_t - c_1| \le w_t$): invoke Stage-2 ($c_t{=}1$) and flag synthetic iff $s^{(2)}_t > \hat\tau^{(2)}$ (or joint $\hat\tau_j$ for paired VFMs).
-\end{itemize}
-After each image, using \emph{only the observed binary call indicator} $c_t \in \{0,1\}$ (zero ground-truth labels), we update the half-width via:
+Given fast Stage-1 $s^{(1)}(x)$ and flagship Stage-2 $s^{(2)}(x)$ (standardized on $\mathcal{D}_B$), let $c_1 = \hat\tau^{(1)}_\alpha$ and let $w_0 \ge 0$ cover fraction $B$ (default $B{=}0.20$) of $\mathcal{D}_B$.
+At step $t$, we maintain an \textbf{unclipped signed dual} $w_t \in \R$ ($w_1{=}w_0$) with \textbf{three-way routing}:
+(i) \textbf{Gray-Zone} ($|s^{(1)}_t - c_1| < w_t$): call Stage-2 ($c_t{=}1$), flag iff $s^{(2)}_t > \hat\tau^{(2)}$;
+(ii) \textbf{Fast-Real} ($c_t{=}0, s^{(1)}_t \le \hat\tau^{(1)}$): exit authentic;
+(iii) \textbf{Fast-Fake} ($c_t{=}0, s^{(1)}_t > \hat\tau^{(1)}$): fast-intercept synthetic, saving flagship calls under high $\pi_t$.
+Whenever $w_t \le 0$ (budget-debt cooldown), $|s^{(1)}_t - c_1| \ge 0 \ge w_t$ guarantees $c_t{=}0$ even if $s^{(1)}_t{=}c_1$.
+Using \emph{only} the binary call indicator $c_t \in \{0,1\}$ (zero labels), we update $w_t$ without clipping:
 \begin{equation}
-w_{t+1} = \max\!\bigl(0,\; w_t + \eta (B - c_t)\bigr), \qquad \eta = 0.25.
+w_{t+1} = w_t + \eta (B - c_t), \qquad w_1 = w_0 \ge 0, \quad \eta = 0.25.
 \label{eq:online_budget}
 \end{equation}
 
-\begin{theorem}[Distribution-Free $O(1/T)$ Budget Convergence]
+\begin{theorem}[Unconditional $O(1/T)$ Budget Convergence]
 \label{thm:budget}
-Suppose Stage-1 scores are bounded so that $w_t \le w_{\max}$ for all $t \ge 1$ (guaranteed when $|s^{(1)}_t - c_1| \le R$, yielding $w_{\max} \le \max(w_0, R + \eta B)$).
-Then for \textbf{any} deterministic or adversarial stream $(x_1,\dots,x_T)$ with arbitrary unknown, non-stationary fake prevalence $\pi_1,\dots,\pi_T \in [0,1]$, Eq.~\eqref{eq:online_budget} guarantees:
+For \textbf{any} deterministic or adversarial stream $(x_1,\dots,x_T)$ with arbitrary prevalence $\pi_1,\dots,\pi_T \in [0,1]$, Eq.~\eqref{eq:online_budget} with strict $c_t = \mathbb{I}(|s^{(1)}_t - c_1| < w_t)$ satisfies unconditionally:
 \begin{equation}
 \begin{aligned}
-\frac{1}{T}\sum_{t=1}^{T} c_t &\;\le\; B + \frac{w_0}{\eta T}, \\
-\left|\frac{1}{T}\sum_{t=1}^{T} c_t - B\right| &\;\le\; \frac{w_{\max} + \eta}{\eta T} = O\!\left(\frac{1}{T}\right)
+\frac{1}{T}\sum_{t=1}^{T} c_t &\;\le\; B + \frac{w_0 + \eta(1 - B)}{\eta T}, \\
+\frac{1}{T}\sum_{t=1}^{T} c_t &\;\ge\; B - \frac{\max(0, R + \eta B - w_0)}{\eta T} \quad\text{if } |s^{(1)}_t - c_1| \le R.
 \end{aligned}
 \label{eq:budget_bound}
 \end{equation}
-whenever $w_t$ stays strictly positive (and $\le B + \frac{w_0}{\eta T}$ unconditionally).
 \end{theorem}
-\noindent\emph{Proof sketch.} Eq.~\eqref{eq:online_budget} gives $w_{t+1} \ge w_t + \eta(B - c_t)$; telescoping from $t{=}1$ to $T$ yields $\sum_{t=1}^T (c_t - B) \le (w_0 - w_{T+1})/\eta \le w_0/\eta$ (full proof in Supp.~\S A). While adaptive $w_t$ breaks strict Fold-B exchangeability for joint $\hat\tau_j$, setting separate Stage-1/Stage-2 thresholds at $\alpha/2$ guarantees routing-agnostic FPR $\le \alpha$ for \emph{any} $w_t$ via the union bound $\mathbb{P}(s^{(1)}>\hat\tau^{(1)}_{\alpha/2} \lor s^{(2)}>\hat\tau^{(2)}_{\alpha/2}) \le \alpha$ (Supp.~\S A.4, \S F). \hfill$\square$
+\noindent\emph{Proof sketch.} Telescoping~\eqref{eq:online_budget} gives the exact identity $\frac{1}{T}\sum_{t=1}^T c_t - B = (w_0 - w_{T+1})/(\eta T)$. Since $w_t \le 0 \Rightarrow c_t{=}0 \Rightarrow w_{t+1} > w_t$, induction yields $w_t \ge -\eta(1{-}B)$ for all $t \ge 1$, giving the upper bound. Under $|s^{(1)}_t - c_1| \le R$, $w_t > R \Rightarrow c_t{=}1 \Rightarrow w_{t+1} < w_t$, giving $w_t \le \max(w_0, R{+}\eta B)$ and the two-sided $O(1/T)$ bound (full proof \& adversarial boundary tests in Supp.~\S A.4).
+\emph{Routing-agnostic FPR:} Adaptive $w_t$ breaks Fold-B exchangeability for joint $\hat\tau_j$; independent $(\hat\tau^{(1)}_{\alpha/2}, \hat\tau^{(2)}_{\alpha/2})$ guarantee $\mathbb{P}(\mathrm{FP}_t) \le \alpha$ for \emph{any} $w_t$ via the union bound, while modular separate-$\alpha$ $(\hat\tau^{(1)}_\alpha, \hat\tau^{(2)}_\alpha)$ guarantees $\le 2\alpha$ and is applied uniformly across all 11 hosts in Table~\ref{tab:12hosts} (all three regimes in Table~\ref{tab:pareto}, Supp.~\S F). \hfill$\square$

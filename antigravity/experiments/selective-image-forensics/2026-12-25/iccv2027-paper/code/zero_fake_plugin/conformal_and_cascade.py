@@ -60,11 +60,19 @@ class OnlineBudgetCascade:
     """
     Label-Free Three-Way Online Budget-Locked Escalation Cascade (Mode B).
 
-    Routes each incoming image into:
-      - Fast-Real  (s1_norm < c1 - w_t): immediate authentic exit (no Stage-2 call)
-      - Fast-Fake  (s1_norm > c1 + w_t): immediate synthetic intercept (no Stage-2 call)
-      - Gray-Zone  (|s1_norm - c1| <= w_t): escalate to Stage-2 flagship detector
-    and updates w_{t+1} = max(0, w_t + eta * (B - c_t)) without any ground-truth labels.
+    Maintains an unclipped signed dual threshold w_t in R updated strictly from the binary
+    escalation indicator c_t in {0, 1} (zero ground-truth labels):
+      - Gray-Zone Escalation (|s1_norm - c1| < w_t):  c_t = 1, invoke Stage-2 flagship detector
+      - Fast-Real            (not escalated, s1_norm <= tau1_n): c_t = 0, authentic exit
+      - Fast-Fake            (not escalated, s1_norm >  tau1_n): c_t = 0, synthetic fast-intercept
+      - Signed dual update:  w_{t+1} = w_t + eta * (B - c_t)
+
+    Whenever w_t <= 0 (budget-debt cooldown), |s1_norm - c1| >= 0 >= w_t guarantees c_t = 0
+    even if s1_norm == c1 exactly, ensuring w_t >= min(w_0, -eta*(1-B)) for all t >= 1 and
+    hence the UNCONDITIONAL deterministic upper bound:
+        (1/T) sum_{t=1}^T c_t <= B + (w_0 + eta * (1 - B)) / (eta * T)
+    for ANY adversarial stream (x_1, ..., x_T), plus exact two-sided O(1/T) convergence when
+    |s1_norm - c1| <= R.
     """
 
     def __init__(self, target_budget: float = 0.20, eta: float = 0.25, alpha: float = 0.05):
@@ -81,6 +89,7 @@ class OnlineBudgetCascade:
         self.w_t: float = 0.0
         self.tau1_n: float = 0.0
         self.tau2_n: float = 0.0
+        self.threshold_mode: str = "strict_union_bound"
 
     def calibrate_fold_b(
         self,
@@ -90,13 +99,18 @@ class OnlineBudgetCascade:
         tags2: np.ndarray | None = None,
         paired: bool = True,
         strict_union_bound: bool = False,
+        threshold_mode: str | None = None,
     ) -> "OnlineBudgetCascade":
         """
         Calibrate standardization, gray-zone center c1, initial half-width w0, and conformal thresholds.
 
-        If ``strict_union_bound=True``, sets independent Stage-1/Stage-2 thresholds at alpha/2 so that
-        the routing-agnostic union bound P(FP_t) <= alpha/2 + alpha/2 = alpha holds unconditionally for
-        ANY adaptive online sequence w_t without requiring stream exchangeability.
+        Thresholding modes (selectable via ``threshold_mode`` or legacy ``strict_union_bound``/``paired``):
+          - ``"strict_union_bound"``: independent Stage-1/Stage-2 thresholds at alpha/2 guaranteeing
+            routing-agnostic FPR <= alpha for ANY adaptive/adversarial w_t via union bound.
+          - ``"separate_alpha"``: independent Stage-1/Stage-2 thresholds at alpha (routing-agnostic
+            union bound <= 2*alpha; modular for heterogeneous black-box hosts).
+          - ``"joint_empirical"``: shared paired Fold-B threshold tau_j at alpha (empirical heuristic;
+            does not carry a routing-agnostic <= alpha guarantee under adaptive w_t).
         """
         s1_fb = np.asarray(s1_fb, dtype=np.float64)
         s2_fb = np.asarray(s2_fb, dtype=np.float64)
@@ -112,30 +126,45 @@ class OnlineBudgetCascade:
         self.w0 = float(np.quantile(np.abs(s1n - self.c1), self.B))
         self.w_t = self.w0
 
-        if strict_union_bound:
+        if threshold_mode is None:
+            if strict_union_bound:
+                threshold_mode = "strict_union_bound"
+            elif paired:
+                threshold_mode = "joint_empirical"
+            else:
+                threshold_mode = "separate_alpha"
+        self.threshold_mode = threshold_mode
+
+        if threshold_mode == "strict_union_bound":
             self.tau1_n = std_group_conformal_quantile(s1n, tags1, 0.5 * self.alpha)
             self.tau2_n = std_group_conformal_quantile(s2n, tags2, 0.5 * self.alpha)
-        elif paired:
-            sc_joint = np.where(np.abs(s1n - self.c1) <= self.w0, s2n, s1n)
+        elif threshold_mode == "separate_alpha":
+            self.tau1_n = self.c1
+            self.tau2_n = std_group_conformal_quantile(s2n, tags2, self.alpha)
+        elif threshold_mode == "joint_empirical":
+            sc_joint = np.where(np.abs(s1n - self.c1) < self.w0, s2n, s1n)
             tau_j = std_group_conformal_quantile(sc_joint, tags2, self.alpha)
             self.tau1_n = tau_j
             self.tau2_n = tau_j
         else:
-            # Modular unpaired rule for heterogeneous black-box hosts (e.g., B-Free / DDA / DRCT)
-            self.tau1_n = self.c1
-            self.tau2_n = std_group_conformal_quantile(s2n, tags2, self.alpha)
+            raise ValueError(f"Unknown threshold_mode: {threshold_mode}")
         return self
 
     def reset_stream(self) -> None:
         self.w_t = self.w0
 
+    def unconditional_upper_bound(self, horizon: int) -> float:
+        """Exact deterministic Theorem 2 upper bound on realized call rate over ``horizon`` steps."""
+        w_min = min(self.w0, -self.eta * (1.0 - self.B))
+        return float(self.B + (self.w0 - w_min) / (self.eta * max(1, int(horizon))))
+
     def step(self, s1_raw: float, stage2_fn: Callable[[], float]) -> tuple[bool, bool, str]:
         """
-        Process one streaming image.
+        Process one streaming image with the unclipped signed dual controller.
         Returns: (is_fake, called_stage2, route_label in {'fast_real', 'fast_fake', 'escalated'}).
         """
         s1n = (float(s1_raw) - self.m1) / self.sd1
-        call = abs(s1n - self.c1) <= self.w_t
+        call = abs(s1n - self.c1) < self.w_t
         if call:
             s2n = (float(stage2_fn()) - self.m2) / self.sd2
             is_fake = bool(s2n > self.tau2_n)
@@ -143,5 +172,5 @@ class OnlineBudgetCascade:
         else:
             is_fake = bool(s1n > self.tau1_n)
             route = "fast_fake" if is_fake else "fast_real"
-        self.w_t = max(0.0, self.w_t + self.eta * (self.B - (1.0 if call else 0.0)))
+        self.w_t = self.w_t + self.eta * (self.B - (1.0 if call else 0.0))
         return is_fake, call, route

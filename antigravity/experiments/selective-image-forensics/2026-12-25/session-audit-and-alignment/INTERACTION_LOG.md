@@ -445,3 +445,23 @@
 1. 撰写并归档面向 OpenReview 审稿阶段可直接改写复用的 **ICCV 2027 Rebuttal 防弹问答手册**（`iccv2027-redteam-audit/ICCV2027_REBUTTAL_PLAYBOOK.md`），逐条覆盖审稿人最可能发难的 6 大核心问题（Q1 `wildfake_chain` 匹配 FPR 折中 `[C002]`、Q2 动态 $w_t$ 可交换性与三档风险/联合界映射 `[C003]`、Q3“经典统计组件组合”新颖性质疑、Q4 `AEROBLADE`/`RIGID` 与闭源 MLLM 边界 `[C005]`、Q5 双真实平台对比与小红书水印 `+0.13σ` 不变性及 Reddit 域偏移、Q6 超参宽平台 / 50 种子流方差 / 自适应对抗逃逸），所有引证数字与公式严格对齐终稿与补充材料。
 2. 完成 LF 换行符规范化、`check_agent_scope.py --agent antigravity` 隔离范围核验并提交推送至 GitHub `origin/main`，整个 ICCV 2027 投稿工程全链路正式封箱。
 3. 给出本轮唯一最优下一步建议：当前全套科研与投稿资产已全部封箱上云且异地备份完成，无需再做额外折腾；只需待 **ICCV 2027 官方 CFP 与 OpenReview 入口开放**后，将 `release/iccv2027_overleaf_latex.zip` 导入 Overleaf 替换分配的 `Paper ID` 并按最新官方声明项核对一次即可正式提交。
+
+
+---
+
+## Round 30（2026-12-26 16:00 – 16:35 +08:00）
+
+### 用户原话
+> （贴出外部机器上 GPT 对提交 `6c5ce81` 的独立 CCFA ICCV 审稿结果：`2/6 Reject`、`Confidence 4/5`，指出 4 个硬伤：定理 2 证明不等号写反及反例 100%/50.1% 调用率、严格误报与召回折中、校准门控代码/协议不一致与数据隔离待复核、3.21× 加速口径不统一） / 不是在本机上审后得到的结果
+
+### 助手执行与答复摘要
+1. **100% 坦诚复现并逐条实锤外部 GPT 审稿抓出的全部 4 个真实硬伤**（零护短、零甩锅）：
+   - **致命硬伤 1（定理 2 证明写反 + `max(0,.)` 截断漏洞）**：确认旧证明不等号方向推反，且复现旧代码在 $s_1 \equiv c_1$ 与 $|s_1 - c_1| = 10^{-6}$ 下分别爆出 `100.00%` 与 `50.15%` 调用率。**根治**：改为无截断有符号对偶更新 $w_{t+1} = w_t + \eta(B - c_t)$ 配合严格不等号 $c_t = \mathbb{I}(|s_t^{(1)}-c_1| < w_t)$，以精确裂项等式与归纳下界 $w_t \ge -\eta(1-B)$ 严格证明无条件上界 $\frac{1}{T}\sum c_t \le B + \frac{w_0+\eta(1-B)}{\eta T}$ 与双边 $O(1/T)$ 界；三大对抗反例全部锁死至 **`20.20% <= 20.24%`**，并永久加入 `verify_plugin_package.py` 自动化回归测试（**5/5 PASS**）。
+   - **硬伤 2（严格 FPR vs 高召回折中与不公平对比）**：取消一切未对齐误报率的“追平独立旗舰”宣称；将表 2 全 11 个非旗舰宿主统一为路由无关 `Separate-alpha`（$\le 2\alpha$，`11/11` 提点 `+7.0` 至 `+12.5 pp`，`10/11` 同步降 11-FPR，全部 `7-Cam FPR 1.3%–4.4% <= 5%`），在表 3 与图 3a 中显式展示 `11-F/T`、`11-Ex40` 匹配误报召回及 `Bonf. / Sep.-alpha / Joint` 三档，并在补充表 8 证明即便在**严格分布无关 Bonferroni $\alpha/2$（$\le 5\%$）**下依然 **11/11 宿主全提点（`+2.0` 至 `+9.9 pp` TPR、`+3.7` 至 `+14.4 pp` F1）且全部宿主 11-FPR 锁死在 `1.1%–4.8% <= 5%`**。
+   - **硬伤 3（门控代码/协议不一致与 Fold-B 泄漏）**：确认旧红队脚本第 508 行借用了 Fold-B 的 `tau_raw` 且与代码包 `0.075` 阈值不一致、以及 `SigLIP2 (ZS)` 表格误标问题。**根治**：在 `postail_calibrator.py`、主文第 3 节公式、补充表 7a 及全部脚本中统一为 **100% 仅用 Fold-A 的多视角分组保形门控** $g_{\mathrm{cal}}=\mathbb{I}[R^2_{\mathrm{CV}}\ge 0.45 \land \widehat{\mathrm{FPR}}_{\mathcal{D}_A^{\mathrm{comp2}}}(\hat\tau_{\mathrm{FA}}^{(\mathrm{mv})})>\alpha]$，在 6 宿主 × 3 LOSO 共 **18/18 格**零泄漏一致通过（同时核实 `proto_fmt.npz` 100% 纯 COCO 零 LOSO 重叠），并将 `SigLIP2 (ZS)` 修正为 `Gated 2ViewLSE`。
+   - **硬伤 4（`3.21×` 加速比比较口径不统一）**：全文主加速比统一修正为调用率严格匹配的 **`3.08×`（`603 ms @ 20.1%` 调用率）**，公开交代与 80 图微信交错实测（`18.75%` 调用率 `578.9 ms` vs 叠加模型 `578.4 ms`，误差仅 `0.09%`，全插件 CPU 开销 `17.9 us/img`，`2ViewLSE` 与 `5c-PatchLSE` 共享完全相同的 5-crop 前向）的精确核对关系。
+2. **全套复验、重绘、原生 TeX Live 2025 复编与打包入库**：
+   - 运行 `iccv2027-gpt-audit-fixes/run_unified_signed_cascade_audit.py` 完成全套 5 项复验（31 秒全量落地）；重绘并目视过关 `fig2` 与 `fig3`；
+   - 经远端原生 **TeX Live 2025 `pdflatex` + `bibtex`** 实编验证：主论文 **`main.pdf` 严格 8.00 页正文（共 10 页，第 8 页第 528 行收尾、第 9 页顶格 `References`，0 警告）**，补充材料 **`suppl.pdf` 7 页（0 警告）**，全包双盲 **0 泄露**；
+   - 同步刷新 D 盘 `D:\research\iccv2027_submission_ready\` 与仓库 `release/` 两份压缩包、诚实更新 `CCFA_REVIEW_REPORT_ICCV2027.md` 与 `ICCV2027_REBUTTAL_PLAYBOOK.md`，通过范围隔离核验并推送至 `origin/main`。
+3. 给出本轮唯一最优下一步建议：现在可以把这个已彻底修掉 4 个硬伤的新 GitHub 提交直接再丢给另一台电脑上的 GPT 复审一遍，用独立外部盲审实测是否从 `2/6` 跃升至 `4–5/6` 录用线。

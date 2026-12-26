@@ -25,9 +25,10 @@ python verify_plugin_package.py
 
 Expected verification output (CPU-only, <2 seconds):
 - `[PASS] Prop. 1 Sparse PatchLSE` (amplifies sparse local artifact patch vs. mean pooling)
-- `[PASS] Prop. 2 PosTailCal` (axis invariance `~1e-16`, 100% clean authentic preservation, Fold-A drift gate)
+- `[PASS] Prop. 2 PosTailCal` (axis invariance `~1e-16`, clean authentic preservation, strictly Fold-A-only multi-view group-conformal drift gate `ON` on high-drift hosts and `OFF` on zero-drift hosts)
 - `[PASS] Thm. 1 Exact Group-CP` (exact $k = \lceil (n+1)(1-\alpha) \rceil$ finite-sample edge check & worst-group FPR $\le 5\%$)
-- `[PASS] Thm. 2 OnlineB20 Burst` (distribution-free $O(1/T)$ budget lock under non-stationary $5\% \to 50\% \to 30\% \to 5\%$ fake surge with three-way `Fast-Real` / `Escalated` / `Fast-Fake` routing)
+- `[PASS] Thm. 2A OnlineB20 Burst` (distribution-free $O(1/T)$ budget lock under non-stationary $5\% \to 50\% \to 30\% \to 5\%$ fake surge with three-way `Fast-Real` / `Escalated` / `Fast-Fake` routing)
+- `[PASS] Thm. 2B Adversarial` (unclipped signed dual controller $w_{t+1} = w_t + \eta(B - c_t)$ with strict `<` escalation passes exact boundary $s_t^{(1)} = c_1$, near-boundary $|s_t^{(1)} - c_1| = 10^{-6}$, and alternating extreme streams within exact Theorem 2 deterministic bounds)
 
 ### Mode A: Zero-Extra-Compute In-Host Plugin
 
@@ -38,15 +39,16 @@ from zero_fake_plugin import (
     std_group_conformal_quantile,
 )
 
-# 1. Offline Fold-A fitting (ZERO fake images!)
-cal = PosTailCalibrator(q_clean=0.75, n_nuis_dims=12)
+# 1. Offline Fold-A fitting (ZERO fake images, ZERO Fold-B leakage!)
+cal = PosTailCalibrator(q_clean=0.75, n_nuis_dims=12, alpha=0.05)
 cal.fit_from_paired_authentic(
     z_grid=z_proto_35fmt,          # [N_proto, K_fmt, D] authentic format prototypes
     ref_idx=ref_cond_index,        # clean reference condition index
     w_dir=w_unit,                  # host unit scoring direction [D]
     z_fa_clean=z_fold_a_clean,     # Fold-A clean authentic embeddings
-    z_fa_views=z_fold_a_degraded,  # Fold-A paired degraded authentic embeddings
+    z_fa_views=z_fold_a_degraded,  # Fold-A paired degraded authentic embeddings (comp2 last)
     photo_ids=fold_a_photo_ids,    # strictly photo-grouped CV
+    source_tags=fold_a_src_tags,   # strictly Fold-A multi-view group-conformal gate
 )
 
 # 2. Offline Fold-B standard k-th group-conditional conformal threshold (any alpha in {0.05, 0.10, 0.15})
@@ -65,7 +67,8 @@ is_fake = s_cal > tau_5
 from zero_fake_plugin import OnlineBudgetCascade
 
 cascade = OnlineBudgetCascade(target_budget=0.20, eta=0.25, alpha=0.05)
-cascade.calibrate_fold_b(s1_fold_b, s2_fold_b, tags1=fb_tags, tags2=fb_tags, paired=True)
+# threshold_mode: "strict_union_bound" (<= alpha), "separate_alpha" (<= 2*alpha), or "joint_empirical"
+cascade.calibrate_fold_b(s1_fold_b, s2_fold_b, tags1=fb_tags, tags2=fb_tags, threshold_mode="strict_union_bound")
 
 # Streaming online inference (arbitrary unknown/bursty prevalence pi_t; ZERO labels needed!)
 for x in stream:

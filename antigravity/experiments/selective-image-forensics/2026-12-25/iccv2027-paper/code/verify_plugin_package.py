@@ -3,9 +3,12 @@ Self-Contained Unit & Theorem Verification Suite for `zero_fake_plugin` (ICCV 20
 
 Verifies:
   1. Proposition 1 (PatchLSE recovers sparse single-crop artifact signal vs mean pooling).
-  2. Proposition 2 (Exact axis invariance b(z + gamma*w) = b(z) to <1e-10, clean preservation, boundedness).
+  2. Proposition 2 (Exact axis invariance b(z + gamma*w) = b(z) to <1e-10, clean preservation,
+     and strictly Fold-A-only multi-view group-conformal drift gate).
   3. Theorem 1     (Exact standard k-th Split Conformal finite-sample FPR <= alpha + edge k>n -> +inf).
-  4. Theorem 2     (Distribution-free O(1/T) budget convergence under non-stationary adversarial burst pi_t).
+  4. Theorem 2A    (Distribution-free O(1/T) budget convergence under non-stationary burst pi_t).
+  5. Theorem 2B    (Adversarial counterexample regression tests: constant s1==c1 and |s1-c1|==eps
+     that broke clipped max(0, ...) controllers, verifying exact unconditional upper & two-sided bounds).
 """
 
 from __future__ import annotations
@@ -67,9 +70,16 @@ def test_prop2_postail_invariance_and_clean_preservation():
         for k in (3, 6, 9)
     ]
     pids = np.array([f"p_{i:04d}" for i in range(n_fa)])
+    stags = np.array(["src_a"] * (n_fa // 2) + ["src_b"] * (n_fa - n_fa // 2))
 
-    cal = PosTailCalibrator(q_clean=0.75, n_nuis_dims=9).fit_from_paired_authentic(
-        z_grid=z_grid, ref_idx=0, w_dir=w, z_fa_clean=z_fa_clean, z_fa_views=z_fa_views, photo_ids=pids
+    cal = PosTailCalibrator(q_clean=0.75, n_nuis_dims=9, alpha=0.05).fit_from_paired_authentic(
+        z_grid=z_grid,
+        ref_idx=0,
+        w_dir=w,
+        z_fa_clean=z_fa_clean,
+        z_fa_views=z_fa_views,
+        photo_ids=pids,
+        source_tags=stags,
     )
     # 1. Exact axis invariance: b(z + gamma * w) == b(z) BEFORE renormalization in projection space
     z_test = l2_normalize(rng.normal(size=(100, d)))
@@ -83,8 +93,26 @@ def test_prop2_postail_invariance_and_clean_preservation():
     s_pt = cal.score(z_fa_clean, s_raw, respect_gate=False)
     frac_unchanged = float(np.mean(np.isclose(s_pt, s_raw, atol=1e-12)))
     assert frac_unchanged >= 0.74, f"Clean preservation failed: {frac_unchanged:.3f}"
-    assert cal.gate_active and cal.val_r2 > 0.7, f"Expected active gate & high R2, got R2={cal.val_r2:.3f}"
-    print(f"[PASS] Prop. 2 PosTailCal: axis_err={max_axis_err:.2e}, clean_unchanged={frac_unchanged*100:.1f}%, Val-R2={cal.val_r2:.3f}")
+    assert cal.gate_active and cal.val_r2 > 0.7 and cal.fa_comp2_fpr > 0.05, (
+        f"Expected active Fold-A gate, got active={cal.gate_active}, R2={cal.val_r2:.3f}, c2_fpr={cal.fa_comp2_fpr:.3f}"
+    )
+
+    # 3. Verify gate disables automatically when host has zero upward drift (compression-robust host)
+    z_fa_nodrift = [l2_normalize(base_fa + u_fmt[k] + rng.normal(0, 0.005, size=(n_fa, d))) for k in (3, 6, 9)]
+    cal_off = PosTailCalibrator(q_clean=0.75, n_nuis_dims=9, alpha=0.05).fit_from_paired_authentic(
+        z_grid=z_grid,
+        ref_idx=0,
+        w_dir=w,
+        z_fa_clean=z_fa_clean,
+        z_fa_views=z_fa_nodrift,
+        photo_ids=pids,
+        source_tags=stags,
+    )
+    assert not cal_off.gate_active, f"Expected OFF gate for zero-drift host, got c2_fpr={cal_off.fa_comp2_fpr:.3f}"
+    print(
+        f"[PASS] Prop. 2 PosTailCal: axis_err={max_axis_err:.2e}, clean_unchanged={frac_unchanged*100:.1f}%, "
+        f"Val-R2={cal.val_r2:.3f}, FA_c2_FPR={cal.fa_comp2_fpr*100:.1f}% (ON), nodrift_gate=OFF"
+    )
 
 
 def test_thm1_exact_group_conformal():
@@ -127,8 +155,8 @@ def test_thm2_online_budget_burst():
             routes.append(rt)
 
     cr = float(np.mean(calls))
-    upper_bound = casc.B + casc.w0 / (casc.eta * len(calls))
-    assert cr <= upper_bound + 1e-9, f"Unconditional Theorem 2 upper bound violated: {cr} > {upper_bound}"
+    upper_bound = casc.unconditional_upper_bound(len(calls))
+    assert cr <= upper_bound + 1e-12, f"Unconditional Theorem 2 upper bound violated: {cr} > {upper_bound}"
     assert abs(cr - 0.20) < 0.015, f"Expected tight convergence near 20%, got {cr*100:.2f}%"
     n_ff = sum(r == "fast_fake" for r in routes)
 
@@ -139,7 +167,53 @@ def test_thm2_online_budget_burst():
     fps = [casc_u.step(rng.normal(0.0, 1.0), stage2_fn=lambda: rng.normal(0.0, 1.0))[0] for _ in range(1000)]
     fpr_u = float(np.mean(fps))
     assert fpr_u <= 0.06, f"Strict union-bound FPR exceeded bound: {fpr_u:.4f}"
-    print(f"[PASS] Thm. 2 OnlineB20 Burst: call_rate={cr*100:.2f}% (bound<={upper_bound*100:.2f}%), fast_fake={n_ff}/{len(routes)}, union_FPR={fpr_u*100:.2f}%")
+    print(f"[PASS] Thm. 2A OnlineB20 Burst: call_rate={cr*100:.2f}% (bound<={upper_bound*100:.2f}%), fast_fake={n_ff}/{len(routes)}, union_FPR={fpr_u*100:.2f}%")
+
+
+def test_thm2_adversarial_counterexamples():
+    """
+    Regression test for adversarial boundary streams that break clipped max(0, ...) controllers:
+      - Counterexample A: constant s1_norm == c1 (clipped controller -> 100% calls)
+      - Counterexample B: constant |s1_norm - c1| == 1e-6 (clipped controller -> 50.1% calls)
+      - Counterexample C: bounded alternating extreme stream (|s1_norm - c1| <= R = 5.0)
+    Verifies exact deterministic Theorem 2 upper & two-sided O(1/T) bounds on ALL three.
+    """
+    rng = np.random.default_rng(2027)
+    s1_fb = rng.normal(0.0, 1.0, size=500)
+    s2_fb = rng.normal(0.0, 1.0, size=500)
+    tags = np.array(["coco"] * 250 + ["laion"] * 250)
+    T = 2000
+
+    for label, delta_fn, R_bound in [
+        ("exact_boundary_s1==c1", lambda t: 0.0, 0.0),
+        ("near_boundary_eps=1e-6", lambda t: 1e-6, 1e-6),
+        ("alternating_extremes_R=5", lambda t: 0.0 if (t % 7 < 3) else 5.0, 5.0),
+    ]:
+        casc = OnlineBudgetCascade(target_budget=0.20, eta=0.25, alpha=0.05).calibrate_fold_b(
+            s1_fb, s2_fb, tags, threshold_mode="strict_union_bound"
+        )
+        calls = []
+        w_min_obs, w_max_obs = casc.w_t, casc.w_t
+        for t in range(T):
+            s1_raw = casc.m1 + (casc.c1 + delta_fn(t)) * casc.sd1
+            _, called, _ = casc.step(s1_raw, stage2_fn=lambda: 0.0)
+            calls.append(called)
+            w_min_obs = min(w_min_obs, casc.w_t)
+            w_max_obs = max(w_max_obs, casc.w_t)
+
+        cr = float(np.mean(calls))
+        ub = casc.unconditional_upper_bound(T)
+        w_max_th = max(casc.w0, R_bound + casc.eta * casc.B)
+        lb = casc.B - max(0.0, w_max_th - casc.w0) / (casc.eta * T)
+        w_min_th = min(casc.w0, -casc.eta * (1.0 - casc.B))
+
+        assert w_min_obs >= w_min_th - 1e-12, f"{label}: w_t fell below w_min: {w_min_obs} < {w_min_th}"
+        assert w_max_obs <= w_max_th + 1e-12, f"{label}: w_t exceeded w_max: {w_max_obs} > {w_max_th}"
+        assert lb - 1e-12 <= cr <= ub + 1e-12, f"{label}: call_rate={cr:.6f} outside [{lb:.6f}, {ub:.6f}]"
+        print(
+            f"[PASS] Thm. 2B Adversarial ({label}): call_rate={cr*100:.2f}% in "
+            f"[{lb*100:.2f}%, {ub*100:.2f}%], w_t in [{w_min_obs:.3f}, {w_max_obs:.3f}]"
+        )
 
 
 if __name__ == "__main__":
@@ -147,4 +221,5 @@ if __name__ == "__main__":
     test_prop2_postail_invariance_and_clean_preservation()
     test_thm1_exact_group_conformal()
     test_thm2_online_budget_burst()
-    print("ALL 4 PLUGIN & THEOREM VERIFICATION CHECKS PASSED!")
+    test_thm2_adversarial_counterexamples()
+    print("ALL 5 PLUGIN & THEOREM VERIFICATION CHECKS (INCLUDING ADVERSARIAL COUNTEREXAMPLES) PASSED!")
