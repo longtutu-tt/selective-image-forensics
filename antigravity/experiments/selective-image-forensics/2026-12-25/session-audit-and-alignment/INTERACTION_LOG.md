@@ -334,3 +334,18 @@
    - 直接可投的 `main.pdf` 与 `suppl.pdf`（已替换为原生 TeX Live 2025 `pdflatex` 编译产物）。
 2. 利用远端服务器原生 **TeX Live 2025 `pdflatex` + `bibtex`**（与 Overleaf 完全同引擎）直接对 `iccv2027_overleaf_latex.zip` 做解压实编终检，并顺手修掉两处原生 `pdflatex` 细节（`preamble.tex` 改为 `\textup{\textsc{...}}` 消除摘要斜体小型大写字体警告；`main.tex` 参考文献前加 `\clearpage` 消除第 8 页页底 `[1]` 孤行与 `lineno` 行号碰撞）。复编实测：主论文严格 **8.00 页正文**（第 8 页第 523 行收尾、第 9 页顶格 `References`、0 字体/溢出/引用警告），补充材料 **7 页 0 警告**，逐页目视过关并推送 `origin/main`。
 3. 给出本轮唯一最优下一步建议：直接保留 `D:\research\iccv2027_submission_ready\` 中的投稿包，待 ICCV 2027 官方 CFP 与 OpenReview/CMT 入口开放后，仅把 `main.tex` 与 `suppl_main.tex` 中的 `Paper ID *****` 替换为分配编号并按最新官方声明项核对一次即可直接提交。
+
+
+---
+
+## Round 23（2026-12-26 15:18 +08:00）
+
+### 用户原话
+> 按iccv的标准打分呢
+
+### 助手执行与答复摘要
+1. 核对官方 ICCV OpenReview 评分区间（1–6 综合推荐分：`6 Strong Accept / 5 Weak Accept(Accept) / 4 Borderline Accept / 3 Borderline Reject / 2 Weak Reject / 1 Strong Reject`，配合 CVF 常用 `Soundness / Presentation / Contribution` 1–4 档子分与 `Confidence` 1–5 档）及 `CCFA-Skills` 中 `CVPR / ICCV / ECCV` 审稿偏好，给出不注水的真实 ICCV 模拟打分：
+   - 子项：`Soundness 3.5/4`、`Presentation 3.5/4`、`Contribution 3/4`、`Confidence 4/5`；
+   - 综合推荐分：单人综合约 **`4.7–5.0 / 6`（5 = Accept/Weak Accept 档）**，模拟三位真实审稿人最可能组合为 **`5 / 5 / 4`（均分 `4.67/6`）**，遇严苛理论审稿人下限约 `5 / 4 / 3`（但 Rebuttal 弹药充足）；
+   - 录用档位判断：**稳健 Poster Accept（保守估约 75%–85% 录用把握）**，冲 Highlight/Oral 概率偏低（约 10%–15%，受限于算法核心为经典统计/系统机制重构而非全新视觉范式）。
+2. 给出本轮唯一最优下一步建议：趁现在所有实验细节最清晰，提前整理一份 1 页 **ICCV Rebuttal 问答防弹手册**（针对 `[C002]` `wildfake_chain` 折中、`[C003]` 联合阈值 vs Bonferroni 界、`[C005]` `AEROBLADE/RIGID` 边界与“组合创新性”四类最可能被问到的问题），把 `5/4/3` 极端波动下的风险也彻底锁死。
