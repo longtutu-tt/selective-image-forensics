@@ -1,0 +1,51 @@
+==============================================================================================================
+REAL XIAOHONGSHU PLATFORM MATCHING & CODEC / WATERMARK FORENSIC AUDIT
+==============================================================================================================
+Total files in xiaohongshu/   : 239
+Matched unique original images: 200 / 200 (Real=100, Fake=100, Overlap w/ WeChat-199=199)
+Missing original images       : 0
+Unmatched low-sim XHS files   : 0
+Duplicate original groups     : 38 (extra duplicate files=39)
+Source counts                 : {'reddit': 50, 'docci': 50, 'GPT Image 2/Texture Images': 25, 'FLUX.2/Texture Images': 25, 'Qwen Image 2.1/Texture Images': 25, 'Nano Banana 2/Texture Images': 25}
+
+--- MATCHING QUALITY ---
+min sim_comb=0.998837, median=0.999942, min gap=0.104419
+dhash64 Hamming: median=0.0, max=7
+Worst 5 matches:
+  img_0164.jpg <- _9_xhs_account_redacted_来自小红书网页版 (10).jpg | sim=0.99884 gap=0.36564 ham=7 pre=[1024, 768] xhs=[1024, 768]
+  img_0061.jpg <- _1_xhs_account_redacted_来自小红书网页版 (3).jpg | sim=0.99913 gap=0.44174 ham=0 pre=[1024, 768] xhs=[1024, 768]
+  img_0060.jpg <- _18_xhs_account_redacted_来自小红书网页版 (2).jpg | sim=0.99919 gap=0.55813 ham=4 pre=[791, 1024] xhs=[791, 1024]
+  img_0113.jpg <- _17_xhs_account_redacted_来自小红书网页版 (5).jpg | sim=0.99948 gap=0.39757 ham=0 pre=[768, 1024] xhs=[768, 1024]
+  img_0121.jpg <- _7_xhs_account_redacted_来自小红书网页版 (7).jpg | sim=0.99952 gap=0.63935 ham=3 pre=[474, 1024] xhs=[474, 1024]
+
+--- XIAOHONGSHU CODEC & RESOLUTION FORENSICS ---
+Format         : {'JPEG': 200}
+Chroma         : {'((2, 2), (1, 1), (1, 1))': 200}
+Q_DC_luma      : {3: 200}
+Q_DC_chroma    : {3: 200}
+Progressive    : {False: 200}
+SHA-256 changed: 200/200 (100.0%)
+Size changed   : 0/200 (0.0%)
+Aspect crop>2% : 0/200 (max delta=0.0)
+Median size    : Pre=469.0 KiB -> XHS=183.2 KiB [52.9..464.5]
+Compression    : median=2.692x, mean=2.671x, range=[1.695, 4.726]
+EXIF / ICC     : exif=0/200, icc=200/200
+Long sides top : {1024: 200}
+Top size transitions (Pre -> XHS : count):
+  [768, 1024] -> [768, 1024] : 78
+  [1024, 768] -> [1024, 768] : 38
+  [1024, 1024] -> [1024, 1024] : 29
+  [683, 1024] -> [683, 1024] : 7
+  [576, 1024] -> [576, 1024] : 3
+  [1024, 718] -> [1024, 718] : 3
+  [1024, 683] -> [1024, 683] : 3
+  [1024, 576] -> [1024, 576] : 3
+  [1024, 771] -> [1024, 771] : 2
+  [819, 1024] -> [819, 1024] : 2
+  [682, 1024] -> [682, 1024] : 2
+  [1024, 769] -> [1024, 769] : 2
+
+--- WATERMARK AUDIT (Bottom-Right 8%x15% vs Top-Left 8%x15%) ---
+BR corner median abs diff : 2.646 px
+TL corner median abs diff : 1.781 px
+BR corner max diff >= 20  : 160/200

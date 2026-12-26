@@ -9,61 +9,61 @@ We evaluate our zero-fake plugin across \textbf{12 distinct forensic detectors}:
 (ii) \textbf{3 supervised VFM linear probes} trained on OpenFake~\cite{livernoche2025openfake}: DINOv3-L~\cite{simeoni2025dinov3}, PE-Core-L, and SigLIP2-L; and
 (iii) \textbf{6 published 2024--2025 end-to-end top-venue SOTA detectors}: DRCT-ConvNeXt-B (ICML'24)~\cite{chen2024drct}, DRCT-CLIP-ViT-L (ICML'24), RINE (ECCV'24)~\cite{koutlis2024rine}, FatFormer (CVPR'24)~\cite{liu2024fatformer}, B-Free (CVPR'25)~\cite{guillaro2025bfree}, and DDA (NeurIPS'25)~\cite{chen2025dda}.
 
-\paragraph{Datasets (31 cohorts, 100\% photo-disjoint).}
+\paragraph{Datasets (33 cohorts, 100\% photo-disjoint).}
 Offline calibration uses strictly authentic photos from COCO, LAION-5B, and AI-vs-Real-20K split by unique photo ID into $\mathcal{D}_A$ and $\mathcal{D}_B$ with LOSO source exclusion.
 Testing spans:
 (a) \textbf{11 public binary suites} ($12{,}188$ deduplicated test images): WildFake Clean/Chain~\cite{hong2025wildfake}, AI-vs-Real, OpenFake Core/Reddit/Reddit-Cap1024~\cite{livernoche2025openfake}, MLLMGenSet Clean/Chain, and MLLMGenSet-Large Clean/Matched768/Chain~\cite{zhang2026mllmgenset} covering GPT Image~2, FLUX.2, Qwen Image~2.1, and Nano Banana~2;
 (b) \textbf{4 non-edited counterfactual stress cohorts} ($1{,}600$ authentic images): CF-Orig, CF-Resc (bicubic rescale), CF-Repo (triple repost), and CF-WebP50;
-(c) \textbf{Real Mobile WeChat~199}: 199 real-device smartphone WeChat-transcoded pairs (99 authentic: 50 DOCCI camera photos + 49 Reddit; 100 synthetic: 25 each from GPT Image~2, FLUX.2, Qwen Image~2.1, Nano Banana~2); and
+(c) \textbf{Two real-world social platforms (399 pairs + watermark control)}: \textbf{Real Mobile WeChat~199} ($5.54\times$ compression, $86.6\,\text{KiB}$, $Q_{\mathrm{DC}}{=}9$, no watermark; 50 DOCCI + 49 Reddit + 100 MLLM fakes) and \textbf{Real Xiaohongshu~200} ($2.69\times$, $183.2\,\text{KiB}$, $Q_{\mathrm{DC}}{=}3$, ICC-tagged, bottom-right watermark; 50 DOCCI + 50 Reddit + 100 MLLM fakes, $199/199$ overlap with WeChat, plus lossless bottom-$8\%$ cropped \texttt{XHS-NoWM}); and
 (d) \textbf{15 causal and zero-confound $768{\times}768$ cohorts} (12 pre-history format kill-test cohorts + 3 geometry/format-matched square cohorts).
 
 \paragraph{Metrics.}
-We report AUROC, pAUC(1\%--5\%) (1,000-draw paired bootstrap 95\% CIs), counterfactual CF-Max/CF-W50, 11-suite FPR/TPR under exact $k$-th Split Conformal (Eq.~\ref{eq:conformal}), prevalence-spectrum PPV/F1 ($\pi \in [1\%, 70\%]$), exact combinatorial WeChat recall Wx-Ex40 (all $\binom{99}{40}$ splits, FPR$=4.88\%$), and real RTX~5060 latency.
+We report AUROC, pAUC(1\%--5\%) (1,000-draw paired bootstrap 95\% CIs), counterfactual CF-Max/CF-W50, 11-suite FPR/TPR under exact $k$-th Split Conformal (Eq.~\ref{eq:conformal}), prevalence-spectrum PPV/F1 ($\pi \in [5\%, 70\%]$), exact combinatorial real-platform recall Wx/XHS-Ex40 (all $\binom{N_r}{40}$ splits, FPR$=4.88\%$), and real RTX~5060 latency.
 
 \subsection{Master Benchmark and SaySee Comparison}
 \label{sec:exp_main}
 
 \begin{table*}[t]
 \centering
-\caption{\textbf{Master 11-suite, 4-counterfactual, and Real Mobile WeChat benchmark on PE-Core-bigG and PE-Core-L} (100\% photo-disjoint Fold-A/B, exact standard $k$-th Split Conformal at $\alpha{=}5\%$). Consistent WebP-50 stress evaluates a single LOSO classifier (\texttt{excl=laion5b}) on CF-WebP50 FPR vs.\ WildFake-Chain TPR across both low ($\pi{=}5\%$) and high ($\pi{=}50\%$) prevalence. Best calibrated values in \textbf{bold}.}
+\caption{\textbf{Master 11-suite, 4-counterfactual, and dual real-platform (WeChat~199 / Xiaohongshu~200) benchmark on PE-Core-bigG and PE-Core-L} (100\% photo-disjoint Fold-A/B, exact standard $k$-th Split Conformal at $\alpha{=}5\%$). Consistent WebP-50 stress evaluates a single LOSO classifier (\texttt{excl=laion5b}) on CF-WebP50 FPR vs.\ WildFake-Chain TPR. Best calibrated values in \textbf{bold}.}
 \label{tab:main_master}
 \resizebox{\textwidth}{!}{%
-\setlength{\tabcolsep}{4.0pt}
+\setlength{\tabcolsep}{3.6pt}
 \begin{tabular}{@{}lcccccccccc@{}}
 \toprule
-\textbf{Method} & \textbf{CF-W50} & \textbf{CF-Max} & \textbf{W50 F1@50} & \textbf{11-AUC} & \textbf{11-pAUC} & \textbf{11-F / 11-T} & \textbf{11-F1@50} & \textbf{OF-Red pAUC} & \textbf{Wx-Ex40} & \textbf{Wx-DOCCI F/T} \\
+\textbf{Method} & \textbf{CF-W50} & \textbf{CF-Max} & \textbf{W50 F1@50} & \textbf{11-AUC} & \textbf{11-pAUC} & \textbf{11-F / 11-T} & \textbf{11-F1@50} & \textbf{OF-Red pA} & \textbf{Wx / XHS Ex40} & \textbf{Wx-DOCCI F/T} \\
 \midrule
 \multicolumn{11}{@{}l}{\cellcolor{tblsub}\textit{Backbone A: PE-Core-bigG-14-448 (1.88B Flagship Zero-Shot VFM)}} \\
-Raw + Pool-CP~\cite{vovk2005conformal} & 27.75\% & 27.75\% & 87.4\% & 89.41\% & 64.38\% & 3.5 / 64.3\% & 75.4\% & 56.28\% & 48.93\% & 0.0 / 48.0\% \\
-Raw + Grp-CP & 21.00\% & 21.00\% & 88.9\% & 89.41\% & 64.38\% & 2.6 / 61.7\% & 73.6\% & 56.28\% & 48.93\% & 0.0 / 46.0\% \\
-SaySee + Grp-CP~\cite{xu2026saysee} & 2.25\% & 7.00\% & 87.2\% & 86.29\% & 57.99\% & 6.1 / 60.7\% & 71.5\% & 39.58\% & 42.92\% & 2.0 / 61.0\% \\
-Z-SaySee + Grp-CP~\cite{xu2026saysee} & 2.50\% & 6.25\% & 87.0\% & 86.12\% & 57.91\% & 5.7 / 60.1\% & 71.3\% & 40.21\% & 41.92\% & 2.0 / 59.0\% \\
-Half-DiffCal + Grp-CP & 12.00\% & 12.00\% & 92.4\% & 89.10\% & 63.50\% & 5.4 / 67.1\% & 76.6\% & 52.04\% & 50.14\% & 0.0 / 54.0\% \\
-DiffCal + Grp-CP & 2.75\% & 5.25\% & 92.6\% & 88.33\% & 60.61\% & 6.6 / 65.2\% & 74.5\% & 46.85\% & 48.86\% & 2.0 / 57.0\% \\
-\rowcolor{tblhi}\postailq + Grp-CP (Ours) & \textbf{2.75\%} & \textbf{4.50\%} & \textbf{93.1\%} & 88.52\% & 61.00\% & 6.4 / 65.2\% & 74.5\% & 47.14\% & 49.33\% & \textbf{0.0} / 55.0\% \\
-\rowcolor{tblhi}\postailq + 2ViewLSE (Ours) & 3.00\% & 6.00\% & 92.7\% & \textbf{89.50\%} & \textbf{63.18\%} & 7.1 / \textbf{68.5\%} & \textbf{77.0\%} & \textbf{53.65\%} & 50.12\% & 4.0 / 58.0\% \\
-\rowcolor{tblhi}\postailq + 5c-\patchlse (Ours)$^*$ & --- & --- & --- & --- & --- & --- & --- & --- & \textbf{51.81\%} & Wx-AUC \textbf{77.94\%} \\
+Raw + Pool-CP~\cite{vovk2005conformal} & 27.75\% & 27.75\% & 87.4\% & 89.41\% & 64.38\% & 3.5 / 64.3\% & 75.4\% & 56.28\% & 48.9 / 56.4\% & 0.0 / 48.0\% \\
+Raw + Grp-CP & 21.00\% & 21.00\% & 88.9\% & 89.41\% & 64.38\% & 2.6 / 61.7\% & 73.6\% & 56.28\% & 48.9 / 56.4\% & 0.0 / 46.0\% \\
+SaySee + Grp-CP~\cite{xu2026saysee} & 2.25\% & 7.00\% & 87.2\% & 86.29\% & 57.99\% & 6.1 / 60.7\% & 71.5\% & 39.58\% & 42.9 / 46.8\% & 2.0 / 61.0\% \\
+Z-SaySee + Grp-CP~\cite{xu2026saysee} & 2.50\% & 6.25\% & 87.0\% & 86.12\% & 57.91\% & 5.7 / 60.1\% & 71.3\% & 40.21\% & 41.9 / 48.4\% & 2.0 / 59.0\% \\
+Half-DiffCal + Grp-CP & 12.00\% & 12.00\% & 92.4\% & 89.10\% & 63.50\% & 5.4 / 67.1\% & 76.6\% & 52.04\% & 50.1 / 56.3\% & 0.0 / 54.0\% \\
+DiffCal + Grp-CP & 2.75\% & 5.25\% & 92.6\% & 88.33\% & 60.61\% & 6.6 / 65.2\% & 74.5\% & 46.85\% & 48.9 / 53.5\% & 2.0 / 57.0\% \\
+\rowcolor{tblhi}\postailq + Grp-CP (Ours) & \textbf{2.75\%} & \textbf{4.50\%} & \textbf{93.1\%} & 88.52\% & 61.00\% & 6.4 / 65.2\% & 74.5\% & 47.14\% & 49.3 / 53.5\% & \textbf{0.0} / 55.0\% \\
+\rowcolor{tblhi}\postailq + 2ViewLSE (Ours) & 3.00\% & 6.00\% & 92.7\% & \textbf{89.50\%} & \textbf{63.18\%} & 7.1 / \textbf{68.5\%} & \textbf{77.0\%} & \textbf{53.65\%} & 50.1 / 56.5\% & 4.0 / 58.0\% \\
+\rowcolor{tblhi}\postailq + 5c-\patchlse (Ours)$^*$ & --- & --- & --- & --- & --- & --- & --- & --- & \textbf{51.8} / \textbf{56.7\%} & XHS-DOCCI \textbf{0.0}/59\% \\
 \midrule
 \multicolumn{11}{@{}l}{\cellcolor{tblsub}\textit{Backbone B: PE-Core-L-14-336 (316M Fast Zero-Shot VFM)}} \\
-Raw + Grp-CP & 10.50\% & 10.50\% & --- & 80.85\% & 44.86\% & 3.6 / 46.8\% & 57.9\% & 24.04\% & 30.18\% & 0.0 / 22.0\% \\
-SaySee + Grp-CP~\cite{xu2026saysee} & \textbf{0.50\%} & 3.00\% & --- & 79.73\% & 45.93\% & 2.1 / 40.8\% & 52.1\% & 17.84\% & \textbf{34.65\%} & 2.0 / 46.0\% \\
-DiffCal + Grp-CP & 2.00\% & \textbf{2.75\%} & --- & 79.36\% & 44.67\% & 3.4 / 44.8\% & 55.6\% & 21.35\% & 30.53\% & 4.0 / 46.0\% \\
-\rowcolor{tblhi}\postailq + 2ViewLSE (Ours) & 3.25\% & 3.25\% & --- & \textbf{81.84\%} & \textbf{48.66\%} & 5.0 / \textbf{51.7\%} & \textbf{62.3\%} & \textbf{23.49\%} & 33.01\% & \textbf{0.0} / \textbf{45.0\%} \\
+Raw + Grp-CP & 10.50\% & 10.50\% & --- & 80.85\% & 44.86\% & 3.6 / 46.8\% & 57.9\% & 24.04\% & 30.2 / 35.6\% & 0.0 / 22.0\% \\
+SaySee + Grp-CP~\cite{xu2026saysee} & \textbf{0.50\%} & 3.00\% & --- & 79.73\% & 45.93\% & 2.1 / 40.8\% & 52.1\% & 17.84\% & \textbf{34.7} / 20.1\% & 2.0 / 46.0\% \\
+DiffCal + Grp-CP & 2.00\% & \textbf{2.75\%} & --- & 79.36\% & 44.67\% & 3.4 / 44.8\% & 55.6\% & 21.35\% & 30.5 / 30.8\% & 4.0 / 46.0\% \\
+\rowcolor{tblhi}\postailq + 2ViewLSE (Ours) & 3.25\% & 3.25\% & --- & \textbf{81.84\%} & \textbf{48.66\%} & 5.0 / \textbf{51.7\%} & \textbf{62.3\%} & \textbf{23.49\%} & 33.0 / \textbf{42.0\%} & \textbf{0.0} / \textbf{45.0\%} \\
 \bottomrule
 \end{tabular}%
 }
 \vspace{1.5pt}
 \begin{minipage}{\textwidth}\scriptsize
-$^*$All-11 feature caches store pooled 5-crop + center embeddings (2ViewLSE); individual 5-crop scores (5c-\patchlse) are evaluated on WeChat, $768^2$ cohorts (Table~\ref{tab:causal_patch}), and 7 core suites.
+$^*$All-11 feature caches store pooled 5-crop + center embeddings (2ViewLSE); individual 5-crop scores (5c-\patchlse) are evaluated on WeChat, Xiaohongshu, $768^2$ cohorts (Table~\ref{tab:causal_patch}), and 7 core suites.
 \end{minipage}
 \end{table*}
 
 Table~\ref{tab:main_master} summarizes the master comparison on PE-Core-bigG and PE-Core-L.
 \textbf{First}, uncalibrated Raw+Grp-CP fails WebP-50 compression badly ($21.0\%$ FPR on bigG, $10.5\%$ on L), harming even balanced $\pi{=}50\%$ F1 ($88.9\%$ vs.\ our $93.1\%$; at $\pi{=}5\%$, consistent WebP-50 PPV collapses to $19.5\%$ vs.\ $51.6\%$--$52.7\%$).
-\textbf{Second}, \postailq strictly Pareto-dominates bidirectional DiffCal on every axis (CF-Max $4.50\%{\le}5\%$ vs.\ $5.25\%$, 11-AUC $88.52\%$ vs.\ $88.33\%$, W50 F1@50 $93.1\%$ vs.\ $92.6\%$, WeChat DOCCI FPR $0.0\%$ vs.\ $2.0\%$), and beats SaySee~\cite{xu2026saysee} decisively on PE-Core-bigG ($+2.23\pp$ 11-AUC, $+4.5\pp$ 11-TPR, $+6.41\pp$ WeChat, eliminating SaySee's $7.00\%$ CF-Resc violation).
-\textbf{Third}, adding zero-compute sparse pooling (\postail + 2ViewLSE) surpasses raw 11-AUC ($89.50\%$ vs.\ $89.41\%$) while raising 11-TPR to \textbf{$68.5\%$} ($+6.8\pp$ over Raw, $+7.8\pp$ over SaySee) and 11-F1@50\% to \textbf{$77.0\%$}. Full 5-crop 5c-\patchlse further boosts WeChat Exact-40 recall to \textbf{$51.81\%$} ($+8.89\pp$ over SaySee), and on 7 core suites with cached 5-crop scores lifts PE-Core-L pAUC from $53.66\%$ to $57.66\%$ ($+4.00\pp$) and SigLIP2-L from $30.69\%$ to $33.55\%$ ($+2.86\pp$).
-On PE-Core-L alone, SaySee edges out our 2ViewLSE on WeChat Exact-40 ($34.65\%$ vs.\ $33.01\%$) at the steep cost of $-10.9\pp$ 11-TPR ($40.8\%$ vs.\ $51.7\%$).
-Importantly, the $7.1\%$ 11-FPR of {\textsc{PosTailCal}}\textsubscript{0.75}+2ViewLSE comes solely from 4 web-graphic suites ($13.0\%$), whereas the 7 camera/chain suites stay calibrated at \textbf{$3.77\% \le 5\%$} FPR ($70.66\%$ vs.\ Raw $69.04\%$ TPR; full 11-suite breakdown and $q,\beta,\eta$ sweeps in Supp.~\S F).
+\textbf{Second}, \postailq strictly Pareto-dominates bidirectional DiffCal on every axis (CF-Max $4.50\%{\le}5\%$ vs.\ $5.25\%$, 11-AUC $88.52\%$ vs.\ $88.33\%$, WeChat DOCCI FPR $0.0\%$ vs.\ $2.0\%$) and beats SaySee~\cite{xu2026saysee} decisively on PE-Core-bigG across both public suites ($+2.23\pp$ 11-AUC, $+4.5\pp$ 11-TPR) and both real social platforms ($+6.4\pp$ WeChat, $+6.7\pp$ Xiaohongshu Exact-40; $+22.0\pp$ frozen Xiaohongshu TPR at $0.0\%$ DOCCI FPR).
+\textbf{Third}, adding zero-compute sparse pooling (\postail + 2ViewLSE) surpasses raw 11-AUC ($89.50\%$ vs.\ $89.41\%$) while raising 11-TPR to \textbf{$68.5\%$} ($+6.8\pp$ over Raw, $+7.8\pp$ over SaySee) and 11-F1@50\% to \textbf{$77.0\%$}. Full 5-crop 5c-\patchlse reaches \textbf{$51.81\%$} WeChat ($+8.89\pp$ over SaySee) and \textbf{$56.69\%$} Xiaohongshu Exact-40 recall ($+9.88\pp$ over SaySee; frozen $59.0\%$ TPR at $5.0\%$ FPR / $0.0\%$ DOCCI FPR, catching $100\%$ FLUX.2 and $92\%$ Qwen Image~2.1).
+On PE-Core-L, SaySee collapses to $20.1\%$ on Xiaohongshu Exact-40 ($21.0\%$ frozen TPR), whereas \postail + 2ViewLSE more than doubles it to \textbf{$42.0\%$} ($+21.9\pp$, $0.0\%$ DOCCI FPR).
+Importantly, the $7.1\%$ 11-FPR of {\textsc{PosTailCal}}\textsubscript{0.75}+2ViewLSE comes solely from 4 web-graphic suites ($13.0\%$), whereas the 7 camera/chain suites stay calibrated at \textbf{$3.77\% \le 5\%$} FPR ($70.66\%$ vs.\ Raw $69.04\%$ TPR; full breakdown and $q,\beta,\eta$ sweeps in Supp.~\S F).
 
 \subsection{Unknown Prevalence (\texorpdfstring{$\pi \in [5\%, 70\%]$}{pi in [5\%, 70\%]}) and High-Recall \texorpdfstring{$\alpha$}{alpha} Switching}
 \label{sec:exp_prevalence}
@@ -78,54 +78,54 @@ Importantly, the $7.1\%$ 11-FPR of {\textsc{PosTailCal}}\textsubscript{0.75}+2Vi
 A frequent misconception is that strict compression calibration matters only when fakes are rare ($\pi{=}5\%$).
 Fig.~\ref{fig:prevalence_alpha}a reveals the exact opposite: when fakes are abundant ($\pi{=}30\%$--$50\%$) and operators turn up sensitivity via $\alpha \in \{10\%, 15\%\}$ (zero retraining), uncalibrated Raw+Grp-CP falsely bans \textbf{$35.75\%$} ($\alpha{=}10\%$) and \textbf{$52.50\%$} ($\alpha{=}15\%$) of authentic WebP-50 photos, while SaySee violates $\alpha$ across all three tiers ($7.00\% / 14.75\% / 17.75\%$).
 Only \postail preserves calibration (CF-WebP50 $3.00\% / 8.25\% / 15.00\%$), raising 11-suite recall to $77.3\%$ ($\alpha{=}10\%$) and \textbf{$82.2\%$} ($\alpha{=}15\%$) with 11-F1@50\% reaching \textbf{$80.75\%$} and \textbf{$81.82\%$}.
-Moreover, across the entire WeChat prevalence spectrum $\pi \in [5\%, 70\%]$ (Fig.~\ref{fig:causal_wechat}b), 5c-{\textsc{PatchLSE}}+\postail ranks first at every $\pi$ (F1 $63.5\%$ at $\pi{=}30\%$, $66.1\%$ at $\pi{=}50\%$, vs.\ $2.6\%$--$8.4\%$ for all six 2024--2025 supervised SOTAs).
+Moreover, across the entire prevalence spectrum $\pi \in [5\%, 70\%]$ on \emph{both} real platforms (Fig.~\ref{fig:causal_wechat}b--c), 5c-{\textsc{PatchLSE}}+\postail ranks first at every $\pi$ (WeChat F1 $66.1\%$ at $\pi{=}50\%$ vs.\ $2.6\%$--$8.4\%$ for all six 2024--2025 SOTAs; Xiaohongshu F1 $70.2\%$ vs.\ $4.8\%$--$31.7\%$ for all six SOTAs and $61.8\%$ for SaySee). Under a 4-phase Xiaohongshu burst ($\pi{:}5\%{\to}50\%{\to}30\%{\to}5\%$), Static-M20 explodes to $52.5\%$ calls while \onlineb stays locked at $21.0\%$ ($[22,22,19,21]\%$).
 
 \subsection{12-Host Plug-and-Play Generalization (Mode A \& Mode B)}
 \label{sec:exp_12hosts}
 
 \begin{table*}[t]
 \centering
-\caption{\textbf{12-host plug-and-play generalization benchmark} across 6 VFM hosts (3 zero-shot + 3 supervised probes) and 6 published 2024--2025 end-to-end top-venue SOTA detectors (all photo-disjoint Fold-B, exact standard $k$-th Split Conformal $\alpha{=}5\%$). Mode~A adds zero extra model forward passes; Mode~B attaches our label-free \onlineb gray-zone escalation to PE-Core-bigG ($20.0\%$--$20.8\%$ calls). Mode~B boosts 11-suite TPR on \textbf{11/11 non-flagship hosts} ($+8.0$ to $+22.1\pp$) while \emph{simultaneously reducing 11-suite FPR} on all 6 published 2024--2025 SOTAs.}
+\caption{\textbf{12-host plug-and-play generalization benchmark} across 6 VFM hosts (3 zero-shot + 3 supervised probes) and 6 published 2024--2025 top-venue SOTA detectors (photo-disjoint Fold-B, exact standard $k$-th Split Conformal $\alpha{=}5\%$). Mode~B attaches label-free \onlineb escalation to PE-Core-bigG ($20.0\%$--$20.8\%$ calls), lifting 11-suite TPR on \textbf{11/11 non-flagship hosts} ($+8.0$ to $+22.1\pp$) and lifting frozen TPR on \textbf{11/11 hosts on both Real WeChat and Real Xiaohongshu} while lowering FPR on all 6 published SOTAs.}
 \label{tab:12hosts}
 \resizebox{\textwidth}{!}{%
-\setlength{\tabcolsep}{4.0pt}
-\begin{tabular}{@{}llccccccccc@{}}
+\setlength{\tabcolsep}{3.3pt}
+\begin{tabular}{@{}llcccccccccc@{}}
 \toprule
-\multirow{2}{*}{\textbf{Category}} & \multirow{2}{*}{\textbf{Host Forensic Detector}} & \multicolumn{2}{c}{\textbf{Before Plugin}} & \multicolumn{2}{c}{\textbf{Mode A (0 Extra Fwd)}} & \multicolumn{4}{c}{\textbf{Mode B (+ \onlineb, $\sim$20\% bigG)}} & \textbf{WeChat} \\
-\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(lr){7-10}\cmidrule(lr){11-11}
-& & W50-F & 11-F/T (F1) & W50-F & 11-F/T (F1) & 11-F/T (F1) & $\Delta$TPR / $\Delta$F1 & CF-Max & Call & Host$\to$B20 \\
+\multirow{2}{*}{\textbf{Category}} & \multirow{2}{*}{\textbf{Host Forensic Detector}} & \multicolumn{2}{c}{\textbf{Before Plugin}} & \multicolumn{2}{c}{\textbf{Mode A (0 Extra Fwd)}} & \multicolumn{4}{c}{\textbf{Mode B (+ \onlineb, $\sim$20\% bigG)}} & \textbf{WeChat} & \textbf{Xiaohongshu} \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(lr){7-10}\cmidrule(lr){11-11}\cmidrule(lr){12-12}
+& & W50-F & 11-F/T (F1) & W50-F & 11-F/T (F1) & 11-F/T (F1) & $\Delta$TPR / $\Delta$F1 & CF-Max & Call & Host$\to$B20 & Host$\to$B20 \\
 \midrule
 \multirow{3}{*}{\makecell[l]{Zero-Shot\\VLM}}
-& PE-Core-bigG (Flagship) & 21.0\% & 2.6/61.7 (73.6) & \textbf{3.0\%} & 7.1/\textbf{68.5} (\textbf{77.0}) & \multicolumn{4}{c}{\textit{(Stage-2 Flagship Ceiling: 1,858\,ms)}} & 48.9$\to$\textbf{51.8\%} \\
-& PE-Core-L (316M) & 10.5\% & 3.6/46.8 (57.9) & \textbf{3.3\%} & 5.0/51.7 (62.3) & 7.8/\textbf{61.7} (70.6) & \textbf{+10.0} / +8.3\pp & 5.25\% & 20.1\% & 45.0$\to$\textbf{55.0\%} \\
-& SigLIP2-L (Google) & 8.5\% & 6.3/33.0 (42.9) & 8.5\% & 8.8/41.4 (51.2) & 7.8/51.4 (61.8) & \textbf{+11.5} / +11.3\pp & 7.50\% & 20.2\% & 9.0$\to$20.0\% \\
+& PE-Core-bigG (Flagship) & 21.0\% & 2.6/61.7 (73.6) & \textbf{3.0\%} & 7.1/\textbf{68.5} (\textbf{77.0}) & \multicolumn{4}{c}{\textit{(Stage-2 Flagship Ceiling: 1,858\,ms)}} & 48.9$\to$\textbf{51.8\%} & 56.4$\to$\textbf{56.7\%} \\
+& PE-Core-L (316M) & 10.5\% & 3.6/46.8 (57.9) & \textbf{3.3\%} & 5.0/51.7 (62.3) & 7.8/\textbf{61.7} (70.6) & \textbf{+10.0} / +8.3\pp & 5.25\% & 20.1\% & 45$\to$\textbf{55\%} & 47$\to$\textbf{55\%} \\
+& SigLIP2-L (Google) & 8.5\% & 6.3/33.0 (42.9) & 8.5\% & 8.8/41.4 (51.2) & 7.8/51.4 (61.8) & \textbf{+11.5} / +11.3\pp & 7.50\% & 20.2\% & 9$\to$20\% & 2$\to$22\% \\
 \midrule
 \multirow{3}{*}{\makecell[l]{Sup.\ VFM\\Probes}}
-& DINOv3-L (OpenFake)$^\dagger$ & 19.3\%$^*$ & 2.2/26.4 (36.4) & \textbf{3.0\%} & 2.3/29.1 (40.3) & 4.0/45.0 (57.7) & \textbf{+15.9} / +17.4\pp & 3.25\% & 20.0\% & 5.0$\to$15.0\% \\
-& PE-Core-L (OpenFake)$^\dagger$ & 8.8\%$^*$ & 2.6/44.2 (56.9) & \textbf{0.8\%} & 2.8/44.0 (55.9) & 2.9/57.8 (69.4) & \textbf{+13.1} / +14.0\pp & 1.75\% & 20.3\% & 14.0$\to$27.0\% \\
-& SigLIP2-L (OpenFake)$^\dagger$ & 2.0\%$^*$ & 2.6/32.6 (39.9) & 0.8\% & 4.3/37.8 (45.6) & 7.5/50.6 (61.2) & \textbf{+22.1} / +24.2\pp & 3.50\% & 20.1\% & 4.0$\to$25.0\% \\
+& DINOv3-L (OpenFake)$^\dagger$ & 19.3\%$^*$ & 2.2/26.4 (36.4) & \textbf{3.0\%} & 2.3/29.1 (40.3) & 4.0/45.0 (57.7) & \textbf{+15.9} / +17.4\pp & 3.25\% & 20.0\% & 5$\to$15\% & 10$\to$18\% \\
+& PE-Core-L (OpenFake)$^\dagger$ & 8.8\%$^*$ & 2.6/44.2 (56.9) & \textbf{0.8\%} & 2.8/44.0 (55.9) & 2.9/57.8 (69.4) & \textbf{+13.1} / +14.0\pp & 1.75\% & 20.3\% & 14$\to$27\% & 33$\to$41\% \\
+& SigLIP2-L (OpenFake)$^\dagger$ & 2.0\%$^*$ & 2.6/32.6 (39.9) & 0.8\% & 4.3/37.8 (45.6) & 7.5/50.6 (61.2) & \textbf{+22.1} / +24.2\pp & 3.50\% & 20.1\% & 4$\to$25\% & 1$\to$18\% \\
 \midrule
 \multirow{6}{*}{\makecell[l]{Published\\2024--25\\End-to-End\\SOTAs}}
-& DRCT-ConvB (ICML'24) & 18.0\%$^*$ & 18.4/38.4$^*$ & \textbf{3.3\%} & 4.7/14.1 (23.0) & \textbf{3.7}/26.3 (40.1) & \textbf{+12.2} / +17.1\pp & 1.50\% & 20.2\% & 2.0$\to$14.0\% \\
-& DRCT-CLIP (ICML'24) & \textbf{69.8\%}$^*$ & 54.5/74.1$^*$ & \textbf{2.5\%} & 6.0/9.8 (16.4) & \textbf{3.1}/20.9 (33.5) & \textbf{+11.1} / +17.1\pp & 1.75\% & 20.3\% & 2.0$\to$8.0\% \\
-& RINE (ECCV'24) & 0.0\%$^*$ & 4.8/8.0$^*$ & 0.0\% & 9.6/16.3 (25.1) & \textbf{5.7}/24.3 (36.8) & \textbf{+8.0} / +11.7\pp & 2.25\% & 20.8\% & 14.0$\to$16.0\% \\
-& FatFormer (CVPR'24) & 0.0\%$^*$ & 0.8/4.3$^*$ & 0.3\% & 8.2/14.7 (21.5) & \textbf{6.0}/25.4 (37.1) & \textbf{+10.8} / +15.6\pp & 6.75\% & 20.2\% & 3.0$\to$7.0\% \\
-& B-Free (CVPR'25) & 4.0\%$^*$ & 15.9/50.3$^*$ & \textbf{0.8\%} & 4.4/28.3 (41.6) & \textbf{2.4}/37.1 (52.1) & \textbf{+8.8} / +10.5\pp & 1.25\% & 20.3\% & 4.0$\to$12.0\% \\
-& DDA (NeurIPS'25) & 1.8\%$^*$ & 12.9/51.9$^*$ & \textbf{0.0\%} & 3.1/31.2 (44.1) & \textbf{1.9}/40.3 (54.4) & \textbf{+9.1} / +10.3\pp & 1.25\% & 20.2\% & 10.0$\to$13.0\% \\
+& DRCT-ConvB (ICML'24) & 18.0\%$^*$ & 18.4/38.4$^*$ & \textbf{3.3\%} & 4.7/14.1 (23.0) & \textbf{3.7}/26.3 (40.1) & \textbf{+12.2} / +17.1\pp & 1.50\% & 20.2\% & 2$\to$14\% & 6$\to$17\% \\
+& DRCT-CLIP (ICML'24) & \textbf{69.8\%}$^*$ & 54.5/74.1$^*$ & \textbf{2.5\%} & 6.0/9.8 (16.4) & \textbf{3.1}/20.9 (33.5) & \textbf{+11.1} / +17.1\pp & 1.75\% & 20.3\% & 2$\to$8\% & 7$\to$14\% \\
+& RINE (ECCV'24) & 0.0\%$^*$ & 4.8/8.0$^*$ & 0.0\% & 9.6/16.3 (25.1) & \textbf{5.7}/24.3 (36.8) & \textbf{+8.0} / +11.7\pp & 2.25\% & 20.8\% & 14$\to$16\% & 4$\to$6\% \\
+& FatFormer (CVPR'24) & 0.0\%$^*$ & 0.8/4.3$^*$ & 0.3\% & 8.2/14.7 (21.5) & \textbf{6.0}/25.4 (37.1) & \textbf{+10.8} / +15.6\pp & 6.75\% & 20.2\% & 3$\to$7\% & 2$\to$8\% \\
+& B-Free (CVPR'25) & 4.0\%$^*$ & 15.9/50.3$^*$ & \textbf{0.8\%} & 4.4/28.3 (41.6) & \textbf{2.4}/37.1 (52.1) & \textbf{+8.8} / +10.5\pp & 1.25\% & 20.3\% & 4$\to$12\% & 3$\to$21\% \\
+& DDA (NeurIPS'25) & 1.8\%$^*$ & 12.9/51.9$^*$ & \textbf{0.0\%} & 3.1/31.2 (44.1) & \textbf{1.9}/40.3 (54.4) & \textbf{+9.1} / +10.3\pp & 1.25\% & 20.2\% & 10$\to$13\% & 14$\to$23\% \\
 \bottomrule
 \end{tabular}%
 }
 \vspace{2pt}
 \begin{minipage}{\textwidth}\scriptsize
 $^*$Native default threshold ($t{=}0$) before conformal control; Mode~A for published SOTAs shows +Grp-CP@5\% (for VFM probes, ``Before'' 11-F/T is Raw+Grp-CP).
-$^\dagger$For compression-trained supervised probes (Raw+Grp-CP W50-F already $\le 4.5\%$), Mode~A applies gated 2ViewLSE+Grp-CP without redundant \postail subtraction.
+$^\dagger$For compression-trained supervised probes (Raw+Grp-CP W50-F already $\le 4.5\%$), Mode~A applies gated 2ViewLSE+Grp-CP without redundant \postail subtraction. Xiaohongshu Mode~B reports 50-seed mean frozen TPR at $18.8\%$--$21.6\%$ calls (all 6 SOTAs FPR $\le 4.4\%$, DOCCI $\le 3.2\%$).
 \end{minipage}
 \end{table*}
 
 Table~\ref{tab:12hosts} and Fig.~\ref{fig:pareto_multihost}b document plug-and-play generalization across all 12 hosts:
 \begin{itemize}[leftmargin=1.4em,itemsep=1pt,topsep=2pt]
-    \item \textbf{Mode A (zero extra forward passes):} Across all 3 zero-shot VLMs, {\textsc{PosTailCal}}+\patchlse cuts WebP-50 FPR while lifting 11-suite TPR by $+6.8\pp$ (bigG), $+4.9\pp$ (PE-L), and $+8.4\pp$ (SigLIP2). On the 3 compression-augmented supervised VFM probes (Raw+Grp-CP W50-F already $0.25\%$--$4.50\%$), forcing \postail is redundant and hurts SigLIP2-Sup ($32.6\%{\to}27.3\%$); our gate keeps 2ViewLSE+Grp-CP active, lifting DINOv3 ($+2.7\pp$), SigLIP2-Sup ($+5.2\pp$), and PE-L-Sup WeChat Exact-40 ($13.93\%{\to}18.44\%$). Across all 6 VFM hosts, our plugin beats SaySee~\cite{xu2026saysee} by $+4.6$ to $+18.9\pp$ 11-TPR (full table in Supp.~\S C). On the 6 published 2024--2025 SOTAs, +Grp-CP@5\% halts DRCT-CLIP's $69.8\%$ WebP-50 spike ($2.5\%$) and B-Free/DDA's $12.9\%$--$15.9\%$ FPR ($3.1\%$--$4.4\%$), doubles RINE/FatFormer recall ($8.0\%{\to}16.3\%$, $4.3\%{\to}14.7\%$), and 5c-\patchlse lifts WeChat recall on $3/4$ tested 2024 SOTAs (DRCT-ConvB $+2.00\pp$, DRCT-CLIP $+1.16\pp$, FatFormer $+0.73\pp$; RINE $-1.51\pp$).
-    \item \textbf{Mode B (20\%-budget escalation):} Wrapping \textbf{all 11 non-flagship hosts} with \onlineb yields $+8.0$ to $+22.1\pp$ 11-TPR and $+8.3$ to $+24.2\pp$ F1@50\% at tightly locked $20.0\%$--$20.8\%$ calls, while \emph{simultaneously reducing 11-suite FPR} on all 6 published SOTAs (e.g., DRCT-CLIP $6.0\%{\to}3.1\%$, RINE $9.6\%{\to}5.7\%$, B-Free $4.4\%{\to}2.4\%$, DDA $3.1\%{\to}1.9\%$) and multiplying WeChat recall up to $7\times$. Because $80\%$ of frames exit at Stage-1, collapsed legacy hosts still trail our zero-fake PE-L$\to$PE-bigG cascade ($61.7\%$ 11-TPR, $55.0\%$ WeChat).
+    \item \textbf{Mode A (zero extra forward passes):} Across all 3 zero-shot VLMs, {\textsc{PosTailCal}}+\patchlse cuts WebP-50 FPR while lifting 11-suite TPR by $+6.8\pp$ (bigG), $+4.9\pp$ (PE-L), and $+8.4\pp$ (SigLIP2). On the 3 compression-augmented probes (Raw+Grp-CP W50-F $\le 4.5\%$), our Fold-A gate keeps 2ViewLSE+Grp-CP active without redundant subtraction, lifting DINOv3 ($+2.7\pp$), SigLIP2-Sup ($+5.2\pp$), and PE-L-Sup WeChat Exact-40 ($13.9\%{\to}18.4\%$). Across all 6 VFM hosts, our plugin beats SaySee~\cite{xu2026saysee} by $+4.6$ to $+18.9\pp$ 11-TPR (Supp.~\S C). On the 6 published SOTAs, +Grp-CP@5\% halts DRCT-CLIP's $69.8\%$ WebP-50 and $84.0\%$ Xiaohongshu FPR spikes ($2.5\%/11.0\%$), lowers B-Free/DDA FPR, and 5c-\patchlse doubles DRCT-ConvB ($8.3\%{\to}16.2\%$) and FatFormer ($3.6\%{\to}7.4\%$) Exact-40 recall on Xiaohongshu.
+    \item \textbf{Mode B (20\%-budget escalation):} Wrapping \textbf{all 11 non-flagship hosts} with \onlineb yields $+8.0$ to $+22.1\pp$ 11-TPR at $20.0\%$--$20.8\%$ calls while \emph{simultaneously reducing 11-suite and Xiaohongshu FPR} on all 6 published SOTAs, lifting frozen recall on \textbf{11/11 hosts across both WeChat and Xiaohongshu} (e.g., B-Free $3\%{\to}21\%$ at $0.0\%$ FPR, DDA $14\%{\to}23\%$ at $0.9\%$ FPR, PE-L $47\%{\to}55\%$ at $5.0\%$ FPR / $0.0\%$ DOCCI).
 \end{itemize}
 
 \subsection{Pareto Frontier vs.\ Pure Flagship and Real RTX~5060 Latency}
@@ -133,9 +133,11 @@ Table~\ref{tab:12hosts} and Fig.~\ref{fig:pareto_multihost}b document plug-and-p
 
 \begin{figure*}[t]
 \centering
-\includegraphics[width=0.87\textwidth]{figures/fig3_pareto_and_multihost.pdf}
-\caption{\textbf{Speed--accuracy Pareto frontier and 11-host Mode~B escalation lift.} \textbf{(a)} Sweeping Stage-2 budget $B \in \{0\%,10\%,20\%,30\%,40\%,50\%,100\%\}$ on real RTX~5060 latency: at $B{=}20\%$ ($3.08$--$3.21\times$ faster), our cascade matches 100\% standalone unplugged PE-bigG Raw ($61.7\%$ TPR) while slashing WebP-50 FPR from $21.0\%$ to $4.0\%$; at $B{=}30\%$ ($2.36\times$), it surpasses unplugged flagship ($64.9\%$); and at $B{=}100\%$, plugging Mode~A into PE-bigG attains the $68.5\%$ ceiling. \textbf{(b)} Mode~B \onlineb escalation lift across all 5 non-flagship VFM hosts and all 6 published 2024--2025 SOTA detectors.}
+\includegraphics[width=0.75\textwidth]{figures/fig3_pareto_and_multihost.pdf}
+\vspace{-5pt}
+\caption{\textbf{Speed--accuracy Pareto frontier and 11-host Mode~B escalation lift.} \textbf{(a)} Real RTX~5060 latency across $B \in [0\%, 100\%]$: at $B{=}20\%$ ($3.08$--$3.21\times$ faster), \onlineb matches unplugged PE-bigG Raw ($61.7\%$ TPR) while cutting WebP-50 FPR ($21.0\%{\to}4.0\%$); $B{=}30\%$ hits $64.9\%$; $B{=}100\%$+Mode~A hits $68.5\%$. \textbf{(b)} Mode~B \onlineb lift across all 5 non-flagship VFMs and 6 published 2024--2025 SOTAs.}
 \label{fig:pareto_multihost}
+\vspace{-6pt}
 \end{figure*}
 
 \begin{table}[t]
@@ -168,15 +170,17 @@ $^*$Real measured RTX~5060 80-image resident WeChat stream (p50 $240\,\text{ms}$
 
 \begin{figure*}[!t]
 \centering
-\includegraphics[width=0.83\textwidth]{figures/fig4_causal_and_wechat.pdf}
-\caption{\textbf{Zero-confound $768{\times}768$ patch pooling validation and Real WeChat prevalence curves.} \textbf{(a)} Controlling identically for square $768{\times}768$ geometry and native file format confirms genuine $+3.0$ to $+6.7\pp$ exact-conformal TPR gains from \patchlse and \texttt{Patch\_Top2}, while our causal kill-test falsifies active re-compression ($-\Delta s_{\mathrm{J50}}$, which flips to $-9.72\pp$ on native-JPEG Reddit). \textbf{(b)} Across $\pi \in [5\%, 70\%]$ on Real WeChat (FPR$=4.88\%$), our zero-fake 5c-{\textsc{PatchLSE}}+\postail dominates every prevalence, while all 6 published 2024--2025 supervised SOTAs collapse to $2.6\%$--$8.4\%$ F1.}
+\includegraphics[width=0.88\textwidth]{figures/fig4_causal_and_wechat.pdf}
+\vspace{-5pt}
+\caption{\textbf{Zero-confound $768^2$ patch pooling and dual real social-platform prevalence curves.} \textbf{(a)} Square $768^2$ matched-format controls confirm $+3.0$--$6.6\pp$ \patchlse gains while falsifying active re-JPEG ($-9.72\pp$). \textbf{(b)} Real WeChat ($n{=}199$, $5.54\times$): 6 SOTAs collapse to $2.6\%$--$8.4\%$ F1. \textbf{(c)} Real Xiaohongshu ($n{=}200$, $2.69\times$+WM): 6 SOTAs peak at $19.7\%$ TPR (DDA), while 5c-{\textsc{PatchLSE}}+\postail hits $56.7\%$ TPR / $70.2\%$ F1@50\% ($+9.9\pp$ vs.\ SaySee; watermark shift $+0.13\sigma$).}
 \label{fig:causal_wechat}
+\vspace{-6pt}
 \end{figure*}
 
-Fig.~\ref{fig:pareto_multihost}a and Table~\ref{tab:pareto} compare our cascade directly against running 100\% standalone 1.88B PE-Core-bigG.
-With both towers resident in FP16 on an RTX~5060 Laptop GPU ($4{,}712.6\,\text{MB}$ peak VRAM; randomized-order interleaved measurement verifying $\min\cos{=}0.999999$), standalone PE-Core-bigG takes $1{,}858.0\,\text{ms/img}$ whereas \onlineb takes \textbf{$578.9\,\text{ms/img}$} (p50 $240.0\,\text{ms}$, $18.75\%$ calls; plugin CPU overhead only \textbf{$36.7\,\mu\text{s/img}$})---a real \textbf{$3.21\times$} speedup, with negligible 50-seed stream-order variance ($20.13\%{\pm}0.05\%$ calls, $61.55\%{\pm}0.17\%$ TPR; Supp.~\S F).
-At $B{=}20\%$, \onlineb matches 100\% unplugged Pure bigG Raw ($61.7\%$ 11-TPR), slashes WebP-50 FPR ($21.0\%{\to}4.0\%$), beats SaySee-OnlineB20 by $+10.5\pp$ ($51.2\%$), and tops unplugged flagship on frozen WeChat DOCCI-0\% TPR ($55.0\%$ vs.\ $46.0\%$).
-Under $\pi{=}50\%$, three-way routing fast-intercepts $34.5\%$ (WildFake-Chain), $23.3\%$ (MLLM-Matched768), and $17.2\%$ (Real WeChat) at Stage-1 ($65.6\%$ vs.\ Raw-Static $59.3\%$ F1 at $1.5\times$ speedup).
+Fig.~\ref{fig:pareto_multihost}a and Table~\ref{tab:pareto} benchmark \onlineb against standalone 1.88B PE-Core-bigG.
+With both towers resident in FP16 on an RTX~5060 Laptop GPU ($4{,}712.6\,\text{MB}$ VRAM; interleaved 80-image measurement, $\min\cos{=}0.999999$), standalone bigG takes $1{,}858.0\,\text{ms/img}$ vs.\ \textbf{$578.9\,\text{ms/img}$} for \onlineb (p50 $240.0\,\text{ms}$, $18.75\%$ calls; CPU plugin overhead \textbf{$36.7\,\mu\text{s/img}$})---a real \textbf{$3.21\times$} speedup with tiny 50-seed variance ($20.13\%{\pm}0.05\%$ calls, $61.55\%{\pm}0.17\%$ TPR; Supp.~\S F).
+At $B{=}20\%$, \onlineb matches unplugged bigG Raw ($61.7\%$ 11-TPR), cuts WebP-50 FPR ($21.0\%{\to}4.0\%$), beats SaySee-OnlineB20 ($+10.5\pp$), and tops unplugged bigG on frozen WeChat DOCCI-0\% TPR ($55.0\%$ vs.\ $46.0\%$).
+At $\pi{=}50\%$, three-way routing fast-intercepts $34.5\%$ (WildFake-Chain), $23.3\%$ (MLLM-Matched768), and $17.2\%$ (WeChat) at Stage-1 ($65.6\%$ vs.\ Raw-Static $59.3\%$ F1).
 
 \subsection{Causal Kill-Tests, Ablations, and Honest Scope Boundaries}
 \label{sec:exp_causal}
@@ -206,16 +210,14 @@ Under $\pi{=}50\%$, three-way routing fast-intercepts $34.5\%$ (WildFake-Chain),
 \end{table}
 
 \paragraph{Falsification of active re-compression probes.}
-In initial WeChat tests, JPEG-50 re-compression ($-\Delta s_{\mathrm{J50}}$) hit $85.6\%$ AUROC on PE-Core-L, but file-header inspection exposed a pre-history confound (authentic JPEG vs.\ synthetic PNG).
-A controlled 12-cohort $2{\times}2$ kill-test ($768$px JPEG-Q75; Supp.~\S B) falsified $-\Delta s_{\mathrm{J50}}$, inverting to $17.55\%$ AUROC / $-9.72\pp$ pAUC ($[-15.06, -5.33]$) on native-JPEG OpenFake-Reddit and $-8.50\pp$ on OpenFake-Core.
-We discarded active re-compression, TTA, Mahalanobis drift, and embedding dispersion ($<40\%$ WeChat AUROC).
+Initial WeChat tests saw JPEG-50 re-compression ($-\Delta s_{\mathrm{J50}}$) reach $85.6\%$ AUROC on PE-Core-L, but header audits revealed a real-JPEG vs.\ fake-PNG shortcut.
+A 12-cohort $2{\times}2$ kill-test ($768$px JPEG-Q75; Supp.~\S B) falsified $-\Delta s_{\mathrm{J50}}$, inverting to $17.55\%$ AUROC / $-9.72\pp$ pAUC ($[-15.06, -5.33]$) on native-JPEG OpenFake-Reddit and $-8.50\pp$ on OpenFake-Core; we discarded active re-compression, TTA, Mahalanobis drift, and embedding dispersion ($<40\%$ WeChat AUROC).
 
 \paragraph{Zero-confound $768^2$ verification and crop-coverage scaling.}
-To rule out aspect-ratio or crop-overlap confounds, Table~\ref{tab:causal_patch} and Fig.~\ref{fig:causal_wechat}a enforce identical $768^2$ square geometry and matched native formats (\texttt{of\_reddit\_sq768\_jpeg}, \texttt{wildfake\_sq768\_jpeg}, pure-PNG \texttt{aivr\_sq768\_png}), confirming significant $+3.01$ to $+6.57\pp$ Exact-Conformal TPR gains from zero-compute 5c-\patchlse.
-Incremental $5{\to}9$ crop zoom reveals a clean geometric rule: PE-Core-L ($336$px crops leave uncovered edge bands) gains $+5.91\pp$ WeChat pAUC ($30.18\%{\to}35.00\%$ Exact-40) from 4 edge crops, whereas PE-Core-bigG ($448$px crops already span the frame) saturates at 5 crops and drops $-3.11\pp$ on AIVR-PNG at $+80\%$ latency; we thus fix the flagship at 5c-\patchlse.
+Table~\ref{tab:causal_patch} and Fig.~\ref{fig:causal_wechat}a enforce identical $768^2$ geometry and matched native formats (\texttt{of\_reddit\_sq768\_jpeg}, \texttt{wildfake\_sq768\_jpeg}, pure-PNG \texttt{aivr\_sq768\_png}), confirming $+3.01$--$6.57\pp$ Exact-Conformal gains from zero-compute 5c-\patchlse.
+Expanding $5{\to}9$ crops reveals a clean geometric rule: PE-Core-L ($336$px crops leave edge gaps) gains $+4.57\pp$ WeChat Exact-40 ($30.4\%{\to}35.0\%$), whereas PE-bigG ($448$px crops span the frame) saturates at 5 crops and drops $-3.11\pp$ on AIVR-PNG at $+80\%$ latency.
 
-\paragraph{Honest failure boundaries.}
-We highlight three operational limits:
-(1) \emph{Non-photographic domain shift}: camera-calibrated Fold-B thresholds yield $0.0\%$ FPR on DOCCI WeChat photos, but web graphics/memes (\texttt{mllml\_clean} $14.8\%$--$15.2\%$; WeChat Reddit $24.5\%$) require 40 unlabeled target-domain authentic images (Exact-40 restores FPR $=4.88\%$, TPR $=51.81\%$).
-(2) \emph{Extreme 6-step chains}: on \texttt{wildfake\_chain}, \postail trades local pAUC ($84.23\%$ vs.\ Raw $95.56\%$) for $18\pp$ WebP-50 FPR suppression (Remark~\ref{rem:scope}).
-(3) \emph{WeChat B20 gap}: on WeChat Exact-40, Online-B20 ($42.62\%$) trails 100\% Pure bigG+Mode~A ($50.12\%$) by $7.5\pp$, closing to $48.32\%$ at $B{=}50\%$.
+\paragraph{Honest failure boundaries and watermark-invariance audit.}
+(1) \emph{Non-photographic shift}: camera-calibrated Fold-B thresholds yield \textbf{$0.0\%$ FPR} on DOCCI camera photos on \emph{both} WeChat and Xiaohongshu, while web/stylized splits (\texttt{mllml\_clean} $15.2\%$; WeChat/XHS Reddit $24.5\%/10.0\%$) need 40 unlabeled authentic target images (Exact-40 restores FPR $=4.88\%$, TPR $=51.8\%/56.7\%$).
+(2) \emph{Watermark invariance}: Xiaohongshu's corner badge shifts Crop~4 by only $+0.13\sigma$ on PE-bigG ($+0.07\sigma$ on PE-L vs.\ $-0.57\sigma$ on DRCT-CLIP), and both \texttt{4c-NoBR} ($55.1\%$) and lossless \texttt{XHS-NoWM} ($54.4\%$) preserve recall (Supp.~\S E).
+(3) \emph{Chains \& B20 gap}: \postail trades \texttt{wildfake\_chain} pAUC ($84.2\%$ vs.\ Raw $95.6\%$) for $18\pp$ WebP-50 safety (Remark~\ref{rem:scope}), and Online-B20 trails bigG+Mode~A by $7.5\pp$ on WeChat Exact-40 ($42.6\%$ vs.\ $50.1\%$, closing to $48.3\%$ at $B{=}50\%$).

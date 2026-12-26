@@ -206,11 +206,61 @@ Real Mobile WeChat & 49.6\% & 21.5\% & 61.3\% & 21.5\% & \textbf{17.2\%} & 65.6\
 }
 \end{table*}
 
-\section{Domain-Boundary Autopsy, Hardware Protocol, and Code Package}
+\section{Dual Real-World Social Platforms (WeChat \& Xiaohongshu), Hardware Protocol, and Code Package}
 \label{app:scope_code}
 \paragraph{Frozen threshold autopsy on WeChat (DOCCI vs.\ Reddit).}
-Under the offline camera-calibrated Fold-B threshold ($\alpha{=}5\%$) on \texttt{real\_wechat\_200}, PE-Core-bigG + \postailq achieves \textbf{$0.0\%$ FPR} on all 50 camera-captured DOCCI photos, while all frozen false alarms concentrate on the 49 web-scraped Reddit images ($24.5\%$ FPR; Raw+Grp-CP masks this at $4.1\%$ only because its Fold-B threshold is artificially inflated by WebP-50 drift, costing $21.0\%$ WebP-50 FPR and dropping WeChat recall to $46.0\%$).
+Under the offline camera-calibrated Fold-B threshold ($\alpha{=}5\%$) on \texttt{real\_wechat\_200} ($n{=}199$: $5.54\times$ compression to $86.6\,\text{KiB}$, JPEG 4:2:0 $Q_{\mathrm{DC}}{=}9$, no watermark), PE-Core-bigG + \postailq achieves \textbf{$0.0\%$ FPR} on all 50 camera-captured DOCCI photos, while all frozen false alarms concentrate on the 49 web-scraped Reddit images ($24.5\%$ FPR; Raw+Grp-CP masks this at $4.1\%$ only because its Fold-B threshold is artificially inflated by WebP-50 drift, costing $21.0\%$ WebP-50 FPR and dropping WeChat recall to $46.0\%$).
 Recalibrating $\hat\tau$ with just 40 unlabeled WeChat authentic images (Exact-40) immediately restores exact FPR$=4.88\%$ and lifts recall to $50.12\%$ (2ViewLSE) / $51.81\%$ (5c-\patchlse).
+
+\paragraph{Second Real Social Platform: Real Xiaohongshu ($n{=}200$) and Watermark-Invariance Audit.}
+To validate generalization across genuinely distinct real-world social pipelines, we passed all 200 standardized source images ($50$ DOCCI + $50$ Reddit + $100$ unseen 2026 MLLM fakes: $25$ each of FLUX.2, Qwen Image~2.1, GPT Image~2, Nano Banana~2; $199/199$ exact photo overlap with WeChat) through Xiaohongshu and downloaded the platform-processed images ($200/200$ unique 1-to-1 match, $\min\cos = 0.9988$, $0$ missing).
+Forensically, Xiaohongshu differs sharply from mobile WeChat: JPEG 4:2:0 with higher quality $Q_{\mathrm{DC}}{=}3$ ($2.69\times$ median reduction from $469.0$ to $183.2\,\text{KiB}$, $100\%$ SHA-256 changed, $0/200$ resolution changed, $200/200$ ICC-profile tagged, EXIF stripped) \emph{plus} a semi-transparent bottom-right platform watermark badge.
+Table~\ref{tab:app_xhs_full} summarizes all 12 detectors, faithful SaySee, paired Pre/WeChat/Xiaohongshu trends, and our lossless bottom-$8\%$ watermark-cropped control (\texttt{XHS-NoWM}):
+(1) on PE-Core-bigG, our plugin beats SaySee by $+9.88\pp$ Exact-40 ($56.69\%$ vs.\ $46.81\%$) and $+28.0\pp$ frozen TPR ($59.0\%$ vs.\ $31.0\%$, DOCCI FPR \textbf{$0.0\%$}, FLUX.2 $100\%$, Qwen Image~2.1 $92\%$);
+(2) on PE-Core-L, SaySee drops to $20.08\%$ while \postail+2ViewLSE more than doubles it to \textbf{$41.98\%$} ($+21.90\pp$, DOCCI FPR $0.0\%$);
+(3) milder Xiaohongshu compression allows DDA ($19.72\%$) and B-Free ($13.89\%$) to partially recover vs.\ WeChat ($3.6\%/3.1\%$), yet native thresholds still trigger $84.0\%$ (DRCT-CLIP), $13.0\%$ (DDA), and $12.0\%$ (DRCT-ConvB) FPR, and the strongest supervised SOTA still trails our zero-shot plugin by nearly $3\times$;
+(4) Mode~B \onlineb boosts frozen recall on \textbf{11/11} Stage-1 hosts ($+2.3$ to $+19.6\pp$) at $18.8\%$--$21.6\%$ calls while lowering FPR on all 6 published SOTAs, and locks non-stationary 4-phase burst calls ($\pi{:}5\%{\to}50\%{\to}30\%{\to}5\%$) to $21.0\%$ ($[22,22,19,21]\%$) vs.\ Static-M20's $52.5\%$ blow-up; and
+(5) bottom-right watermark bias on Crop~4 is negligible on PE-bigG ($+0.13\sigma$) and PE-L ($+0.07\sigma$, vs.\ $-0.57\sigma$ on DRCT-CLIP), with both 4-crop watermark exclusion (\texttt{4c-NoBR}: $55.08\%$) and lossless \texttt{XHS-NoWM} ($54.43\%$) confirming transcoding---not watermarks---governs performance.
+
+\begin{table*}[t]
+\centering
+\caption{\textbf{Complete 12-detector + SaySee + Watermark-Ablation evaluation on Real Xiaohongshu ($n{=}200$, $\alpha{=}5\%$)} under 100\% frozen Fold-A/B thresholds and Exact-40, alongside paired 199-photo Pre-Platform / WeChat / Xiaohongshu / \texttt{XHS-NoWM} trajectories and Mode~B \onlineb (50-seed mean).}
+\label{tab:app_xhs_full}
+\resizebox{\textwidth}{!}{%
+\setlength{\tabcolsep}{3.6pt}
+\begin{tabular}{@{}llcccccccc@{}}
+\toprule
+\textbf{Detector} & \textbf{Method / Mode} & \textbf{XHS AUC} & \textbf{XHS pA} & \textbf{Frz F/T (DOCCI)} & \textbf{XHS Ex40} & \textbf{NoWM Ex40} & \textbf{Pre$\to$Wx$\to$XHS} & \textbf{B20 F/T} & \textbf{B20 Call} \\
+\midrule
+\multirow{5}{*}{PE-Core-bigG (ZS)}
+& Raw + Grp-CP & 81.17\% & 54.50\% & 3.0 / 55.0\% (0.0) & 56.42\% & 55.73\% & 59.3$\to$48.9$\to$56.4 & --- & --- \\
+& SaySee + Grp-CP & 79.83\% & 43.00\% & 1.0 / 31.0\% (0.0) & 46.81\% & 47.00\% & 61.6$\to$42.9$\to$46.7 & --- & --- \\
+& \postailq + Grp-CP & 76.83\% & 51.50\% & 3.0 / 53.0\% (0.0) & 53.54\% & 51.94\% & 60.1$\to$49.3$\to$53.5 & --- & --- \\
+& \cellcolor{tblhi}\postailq + 2ViewLSE & \cellcolor{tblhi}77.39\% & \cellcolor{tblhi}54.75\% & \cellcolor{tblhi}5.0 / 58.0\% (\textbf{0.0}) & \cellcolor{tblhi}56.45\% & \cellcolor{tblhi}54.43\% & \cellcolor{tblhi}60.1$\to$50.1$\to$56.4 & \cellcolor{tblhi}\textit{(Stage-2)} & \cellcolor{tblhi}--- \\
+& \cellcolor{tblhi}\postailq + 5c-\patchlse & \cellcolor{tblhi}79.40\% & \cellcolor{tblhi}\textbf{55.00\%} & \cellcolor{tblhi}5.0 / \textbf{59.0\%} (\textbf{0.0}) & \cellcolor{tblhi}\textbf{56.69\%} & \cellcolor{tblhi}53.48\%$^*$ & \cellcolor{tblhi}58.9$\to$\textbf{51.8}$\to$\textbf{56.6} & \cellcolor{tblhi}\textit{(Stage-2)} & \cellcolor{tblhi}--- \\
+\midrule
+\multirow{2}{*}{PE-Core-L (ZS)}
+& SaySee + Grp-CP & 68.02\% & 13.50\% & 5.0 / 21.0\% (0.0) & 20.08\% & 24.39\% & --- & 2.2 / 27.0\% & 21.1\% \\
+& \cellcolor{tblhi}\postailq + 2ViewLSE & \cellcolor{tblhi}\textbf{72.68\%} & \cellcolor{tblhi}\textbf{39.75\%} & \cellcolor{tblhi}8.0 / 47.0\% (\textbf{0.0}) & \cellcolor{tblhi}\textbf{41.98\%} & \cellcolor{tblhi}\textbf{43.83\%} & \cellcolor{tblhi}62.2$\to$33.0$\to$41.9 & \cellcolor{tblhi}\textbf{5.0} / \textbf{55.2\%} & \cellcolor{tblhi}21.5\% \\
+SigLIP2-L (ZS) & Raw+Grp $\to$ \onlineb & 57.72\% & 14.75\% & 0.0 / 2.0\% (0.0) & 16.19\% & 16.19\% & 17.2$\to$4.3$\to$16.1 & 1.5 / 21.6\% & 19.4\% \\
+DINOv3-L (Sup.) & Raw+Grp $\to$ \onlineb & 52.81\% & 7.00\% & 6.0 / 10.0\% (2.0) & 7.95\% & 9.00\% & 8.7$\to$3.1$\to$7.9 & 1.7 / 17.5\% & 20.1\% \\
+PE-Core-L (Sup.) & Raw+Grp $\to$ \onlineb & 59.13\% & 19.50\% & 12.0 / 33.0\% (4.0) & 22.23\% & 22.95\% & 36.6$\to$13.9$\to$22.1 & 6.4 / 41.3\% & 21.6\% \\
+SigLIP2-L (Sup.) & Raw+Grp $\to$ \onlineb & 62.25\% & 1.75\% & 2.0 / 1.0\% (4.0) & 3.87\% & 3.95\% & 2.4$\to$7.2$\to$3.8 & 1.4 / 17.8\% & 20.5\% \\
+\midrule
+DRCT-ConvB (ICML'24) & Native / +Grp-CP & 63.63\% & 6.25\% & 12.0$\to$2.0 / 6.0\% & 8.33\%$^\dagger$ & 9.51\% & 20.1$\to$4.5$\to$8.3 & \textbf{1.0} / 16.6\% & 20.0\% \\
+DRCT-CLIP (ICML'24) & Native / +Grp-CP & 47.10\% & 2.00\% & \textbf{84.0}$\to$11.0 / 7.0\% & 2.55\% & 2.04\% & 0.3$\to$2.7$\to$2.5 & \textbf{4.4} / 14.3\% & 21.5\% \\
+RINE (ECCV'24) & Native / +Grp-CP & 45.78\% & 1.25\% & 3.0$\to$5.0 / 4.0\% & 2.62\% & 4.32\% & 1.8$\to$2.0$\to$2.6 & \textbf{0.9} / 6.3\% & 19.5\% \\
+FatFormer (CVPR'24) & Native / +Grp-CP & 35.09\% & 3.00\% & 0.0$\to$3.0 / 2.0\% & 3.64\%$^\dagger$ & 2.68\% & 13.3$\to$1.4$\to$3.6 & \textbf{1.8} / 7.6\% & 18.8\% \\
+B-Free (CVPR'25) & Native / +Grp-CP & 57.37\% & 9.75\% & 4.0$\to$1.0 / 3.0\% & 13.89\% & 13.85\% & 16.8$\to$3.1$\to$13.8 & \textbf{0.0} / 21.2\% & 19.9\% \\
+DDA (NeurIPS'25) & Native / +Grp-CP & 62.90\% & 16.25\% & 13.0$\to$2.0 / 14.0\% & 19.72\% & 17.81\% & 35.3$\to$3.6$\to$19.6 & \textbf{0.9} / 22.9\% & 20.8\% \\
+\bottomrule
+\end{tabular}%
+}
+\vspace{2pt}
+\begin{minipage}{\textwidth}\scriptsize
+$^*$4-crop watermark-excluded \texttt{4c-NoBR-LSE50} (zero image cropping, dropping Crop~4) achieves $55.08\%$ Exact-40 and $58.0\%$ frozen TPR ($0.0\%$ DOCCI FPR). $^\dagger$5c-\patchlse doubles DRCT-ConvB ($8.33\%{\to}16.23\%$) and FatFormer ($3.64\%{\to}7.43\%$) Exact-40 recall on Xiaohongshu.
+\end{minipage}
+\end{table*}
 
 \paragraph{RTX~5060 resident latency protocol.}
 Both PE-Core-L (316M) and PE-Core-bigG (1.88B) are loaded simultaneously in FP16 on an NVIDIA GeForce RTX~5060 Laptop GPU (8\,GB VRAM; peak footprint $4{,}712.6\,\text{MB}$).

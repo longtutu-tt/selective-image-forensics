@@ -26,7 +26,7 @@ s_{\mathrm{LSE}}(x; \beta) = \frac{1}{\beta} \log\!\left(\frac{1}{M}\sum_{j=1}^{
 with inverse temperature $\beta = \Delta / \sigma^2 > 0$.
 \end{proposition}
 
-Eq.~\eqref{eq:lse} smoothly interpolates between mean pooling ($\beta \to 0$) and hard maximum ($\beta \to \infty$), amplifying high-evidence patches while suppressing single-crop outliers relative to hard max.
+Eq.~\eqref{eq:lse} smoothly interpolates between mean pooling ($\beta \to 0$) and hard maximum ($\beta \to \infty$), amplifying high-evidence patches while suppressing single-crop outliers relative to hard max (treating overlapping crops as conditionally independent as an analytical motivation validated empirically below).
 We fix $\beta{=}50$ globally on unit-norm VFM cosine scores (and scale-normalized $\beta{=}2/\mathrm{std}(s)$ for arbitrary black-box logits) without per-dataset tuning.
 Because multi-crop hosts already evaluate all $M$ crops in one batch, \patchlse (full 5-crop or 2-view global+center 2ViewLSE when only cached pooled and center embeddings are available) adds \textbf{zero extra neural forward cost}.
 

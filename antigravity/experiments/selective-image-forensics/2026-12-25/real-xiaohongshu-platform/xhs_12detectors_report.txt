@@ -1,0 +1,177 @@
+==========================================================================================================================================
+REAL XIAOHONGSHU PLATFORM 12-DETECTOR + SAYSEE + MODE A/B BENCHMARK (n=200: 50 DOCCI + 50 Reddit + 100 2026 MLLM Fakes)
+==========================================================================================================================================
+
+### PART 1: 6 VFM HOSTS ON REAL XIAOHONGSHU (n=200, alpha=5%, 100% Frozen Fold-A/B vs Exact-40)
+
+  [1. PE-Core-bigG (Say Zero-Shot)]
+    Variant                      | AUC   | pAUC   | Frz F/T     | DOCCI/Red | PPV5  | F1@50 | Ex40-T | NoWM Ex40-T
+    Raw_Pool                     | 81.17 |  54.50 |  3.0/ 57.0% |  0.0/ 6.0 |  50.0 |  71.2 | 56.42% |      55.73%
+    Raw_Grp                      | 81.17 |  54.50 |  3.0/ 55.0% |  0.0/ 6.0 |  49.1 |  69.6 | 56.42% |      55.73%
+    SaySee_Pool                  | 79.83 |  43.00 |  2.0/ 33.0% |  2.0/ 2.0 |  46.5 |  48.9 | 46.81% |      47.00%
+    SaySee_Grp                   | 79.83 |  43.00 |  1.0/ 31.0% |  0.0/ 2.0 |  62.0 |  47.0 | 46.81% |      47.00%
+    ZSaySee_Grp                  | 79.95 |  44.75 |  1.0/ 36.0% |  0.0/ 2.0 |  65.5 |  52.6 | 48.37% |      47.08%
+    SaySee_2ViewLSE_Grp          | 79.32 |  42.75 |  2.0/ 40.0% |  2.0/ 2.0 |  51.3 |  56.3 | 47.61% |      48.68%
+    PosTail_q75_Grp              | 76.83 |  51.50 |  3.0/ 53.0% |  0.0/ 6.0 |  48.2 |  67.9 | 53.54% |      51.94%
+    PosTail_q75_2ViewLSE_Grp     | 77.39 |  54.75 |  5.0/ 58.0% |  0.0/10.0 |  37.9 |  71.2 | 56.45% |      54.43%
+    PosTail_q75_5cPatchLSE50_Grp | 79.40 |  55.00 |  5.0/ 59.0% |  0.0/10.0 |  38.3 |  72.0 | 56.69% |      53.48%
+    PosTail_q75_4cNoBR_LSE50_Grp | 77.88 |  52.25 |  5.0/ 58.0% |  0.0/10.0 |  37.9 |  71.2 | 55.08% |      52.60%
+
+  [2. PE-Core-L (Say Zero-Shot)]
+    Variant                      | AUC   | pAUC   | Frz F/T     | DOCCI/Red | PPV5  | F1@50 | Ex40-T | NoWM Ex40-T
+    Raw_Pool                     | 71.24 |  33.25 | 15.0/ 55.0% |  0.0/30.0 |  16.2 |  64.7 | 35.57% |      39.47%
+    Raw_Grp                      | 71.24 |  33.25 | 12.0/ 50.0% |  0.0/24.0 |  18.0 |  61.7 | 35.57% |      39.47%
+    SaySee_Pool                  | 68.02 |  13.50 |  5.0/ 25.0% |  0.0/10.0 |  20.8 |  38.5 | 20.08% |      24.39%
+    SaySee_Grp                   | 68.02 |  13.50 |  5.0/ 21.0% |  0.0/10.0 |  18.1 |  33.3 | 20.08% |      24.39%
+    ZSaySee_Grp                  | 70.26 |  21.50 |  5.0/ 23.0% |  0.0/10.0 |  19.5 |  35.9 | 26.16% |      32.08%
+    SaySee_2ViewLSE_Grp          | 68.47 |  26.25 |  5.0/ 41.0% |  0.0/10.0 |  30.1 |  56.2 | 31.60% |      35.13%
+    PosTail_q75_Grp              | 70.33 |  27.25 |  5.0/ 31.0% |  0.0/10.0 |  24.6 |  45.6 | 30.84% |      33.39%
+    PosTail_q75_2ViewLSE_Grp     | 72.68 |  39.75 |  8.0/ 47.0% |  0.0/16.0 |  23.6 |  60.6 | 41.98% |      43.83%
+    PosTail_q75_5cPatchLSE50_Grp | 72.08 |  37.25 |  5.0/ 41.0% |  0.0/10.0 |  30.1 |  56.2 | 39.55% |      41.87%
+    PosTail_q75_4cNoBR_LSE50_Grp | 72.33 |  38.50 |  5.0/ 42.0% |  0.0/10.0 |  30.7 |  57.1 | 41.02% |      44.15%
+
+  [3. SigLIP2-L (Say Zero-Shot)]
+    Variant                      | AUC   | pAUC   | Frz F/T     | DOCCI/Red | PPV5  | F1@50 | Ex40-T | NoWM Ex40-T
+    Raw_Pool                     | 57.72 |  14.75 |  0.0/  7.0% |  0.0/ 0.0 | 100.0 |  13.1 | 16.19% |      16.19%
+    Raw_Grp                      | 57.72 |  14.75 |  0.0/  2.0% |  0.0/ 0.0 | 100.0 |   3.9 | 16.19% |      16.19%
+    SaySee_Pool                  | 61.52 |   7.00 |  2.0/  1.0% |  0.0/ 4.0 |   2.6 |   1.9 | 11.28% |      13.01%
+    SaySee_Grp                   | 61.52 |   7.00 |  0.0/  0.0% |  0.0/ 0.0 |   0.0 |   0.0 | 11.28% |      13.01%
+    ZSaySee_Grp                  | 61.88 |   9.75 |  0.0/  0.0% |  0.0/ 0.0 |   0.0 |   0.0 | 13.07% |      14.43%
+    SaySee_2ViewLSE_Grp          | 63.27 |  13.75 |  0.0/  4.0% |  0.0/ 0.0 | 100.0 |   7.7 | 15.71% |      13.59%
+    PosTail_q75_Grp              | 59.17 |  14.00 |  1.0/  6.0% |  0.0/ 2.0 |  24.0 |  11.2 | 16.32% |      15.76%
+    PosTail_q75_2ViewLSE_Grp     | 60.64 |  14.25 |  3.0/ 13.0% |  0.0/ 6.0 |  18.6 |  22.4 | 16.96% |      15.59%
+    PosTail_q75_5cPatchLSE50_Grp | 61.65 |  13.25 |  3.0/ 11.0% |  0.0/ 6.0 |  16.2 |  19.3 | 16.20% |      11.74%
+    PosTail_q75_4cNoBR_LSE50_Grp | 63.31 |  13.00 |  2.0/ 13.0% |  0.0/ 4.0 |  25.5 |  22.6 | 16.68% |      12.91%
+
+  [4. DINOv3-L (Sup. OpenFake)]
+    Variant                      | AUC   | pAUC   | Frz F/T     | DOCCI/Red | PPV5  | F1@50 | Ex40-T | NoWM Ex40-T
+    Raw_Pool                     | 52.81 |   7.00 |  7.0/ 10.0% |  4.0/10.0 |   7.0 |  17.1 |  7.95% |       9.00%
+    Raw_Grp                      | 52.81 |   7.00 |  6.0/ 10.0% |  2.0/10.0 |   8.1 |  17.2 |  7.95% |       9.00%
+    SaySee_Pool                  | 51.03 |   7.25 |  6.0/  8.0% |  4.0/ 8.0 |   6.6 |  14.0 |  7.93% |       8.92%
+    SaySee_Grp                   | 51.03 |   7.25 |  5.0/  8.0% |  2.0/ 8.0 |   7.8 |  14.2 |  7.93% |       8.92%
+    ZSaySee_Grp                  | 50.92 |   6.75 |  5.0/  9.0% |  2.0/ 8.0 |   8.7 |  15.8 |  7.74% |       8.86%
+    SaySee_2ViewLSE_Grp          | 54.11 |  13.00 |  3.0/ 13.0% |  2.0/ 4.0 |  18.6 |  22.4 | 13.70% |      14.73%
+    PosTail_q75_Grp              | 51.98 |   8.00 |  5.0/  8.0% |  2.0/ 8.0 |   7.8 |  14.2 |  8.42% |       8.57%
+    PosTail_q75_2ViewLSE_Grp     | 53.94 |  12.50 |  1.0/ 12.0% |  0.0/ 2.0 |  38.7 |  21.2 | 13.03% |      13.97%
+    PosTail_q75_5cPatchLSE50_Grp | 51.37 |  12.00 |  1.0/ 10.0% |  0.0/ 2.0 |  34.5 |  18.0 | 12.50% |      11.69%
+    PosTail_q75_4cNoBR_LSE50_Grp | 51.66 |  11.00 |  1.0/ 11.0% |  0.0/ 2.0 |  36.7 |  19.6 | 11.76% |      12.50%
+
+  [5. PE-Core-L (Sup. OpenFake)]
+    Variant                      | AUC   | pAUC   | Frz F/T     | DOCCI/Red | PPV5  | F1@50 | Ex40-T | NoWM Ex40-T
+    Raw_Pool                     | 59.13 |  19.50 | 20.0/ 39.0% | 10.0/30.0 |   9.3 |  49.1 | 22.23% |      22.95%
+    Raw_Grp                      | 59.13 |  19.50 | 12.0/ 33.0% |  4.0/20.0 |  12.6 |  45.5 | 22.23% |      22.95%
+    SaySee_Pool                  | 57.07 |  15.50 | 10.0/ 27.0% |  4.0/16.0 |  12.4 |  39.4 | 18.53% |      20.26%
+    SaySee_Grp                   | 57.07 |  15.50 |  3.0/ 15.0% |  0.0/ 6.0 |  20.8 |  25.4 | 18.53% |      20.26%
+    ZSaySee_Grp                  | 59.01 |   8.50 |  4.0/ 10.0% |  2.0/ 6.0 |  11.6 |  17.5 | 13.49% |      20.06%
+    SaySee_2ViewLSE_Grp          | 57.20 |  22.50 |  4.0/ 25.0% |  2.0/ 6.0 |  24.8 |  38.8 | 24.05% |      26.01%
+    PosTail_q75_Grp              | 57.77 |  21.50 |  2.0/ 18.0% |  0.0/ 4.0 |  32.1 |  30.0 | 23.77% |      21.58%
+    PosTail_q75_2ViewLSE_Grp     | 59.59 |  25.50 |  1.0/ 23.0% |  0.0/ 2.0 |  54.8 |  37.1 | 27.35% |      27.55%
+    PosTail_q75_5cPatchLSE50_Grp | 60.27 |  27.75 |  1.0/ 16.0% |  0.0/ 2.0 |  45.7 |  27.4 | 29.31% |      28.81%
+    PosTail_q75_4cNoBR_LSE50_Grp | 59.23 |  26.00 |  1.0/ 17.0% |  0.0/ 2.0 |  47.2 |  28.8 | 27.80% |      29.97%
+
+  [6. SigLIP2-L (Sup. OpenFake)]
+    Variant                      | AUC   | pAUC   | Frz F/T     | DOCCI/Red | PPV5  | F1@50 | Ex40-T | NoWM Ex40-T
+    Raw_Pool                     | 62.25 |   1.75 |  7.0/  6.0% |  4.0/10.0 |   4.3 |  10.6 |  3.87% |       3.95%
+    Raw_Grp                      | 62.25 |   1.75 |  2.0/  1.0% |  4.0/ 0.0 |   2.6 |   1.9 |  3.87% |       3.95%
+    SaySee_Pool                  | 64.79 |  11.00 |  2.0/  7.0% |  2.0/ 2.0 |  15.6 |  12.8 | 13.39% |      11.49%
+    SaySee_Grp                   | 64.79 |  11.00 |  1.0/  2.0% |  0.0/ 2.0 |   9.5 |   3.9 | 13.39% |      11.49%
+    ZSaySee_Grp                  | 63.38 |   0.50 |  1.0/  0.0% |  2.0/ 0.0 |   0.0 |   0.0 |  4.80% |       5.97%
+    SaySee_2ViewLSE_Grp          | 68.58 |   9.75 |  2.0/  8.0% |  0.0/ 4.0 |  17.4 |  14.5 | 13.47% |      10.74%
+    PosTail_q75_Grp              | 59.81 |   4.00 |  0.0/  2.0% |  0.0/ 0.0 | 100.0 |   3.9 |  5.11% |       4.64%
+    PosTail_q75_2ViewLSE_Grp     | 63.15 |   9.75 |  3.0/  7.0% |  2.0/ 4.0 |  10.9 |  12.7 | 11.92% |       8.17%
+    PosTail_q75_5cPatchLSE50_Grp | 62.63 |   7.75 |  0.0/  4.0% |  0.0/ 0.0 | 100.0 |   7.7 |  9.39% |       5.47%
+    PosTail_q75_4cNoBR_LSE50_Grp | 62.70 |   7.50 |  1.0/  4.0% |  0.0/ 2.0 |  17.4 |   7.6 |  9.36% |       5.18%
+
+### PART 2: 6 PUBLISHED END-TO-END SOTA DETECTORS ON REAL XIAOHONGSHU (n=200, Native t=0 vs +Grp-CP@5% vs +5cPatchLSE)
+  Detector                   | Variant       | AUC   | pAUC   | Frz F/T     | DOCCI/Red | PPV5  | F1@50 | Ex40-T | 5cLSE Ex40 | NoWM Ex40
+  DRCT-ConvNeXt-B (ICML'24)  | Native (t=0)  | 63.63 |   6.25 | 12.0/ 18.0% | 10.0/14.0 |   7.3 |  27.7 |  8.33% |     16.23% |     9.51%
+  DRCT-ConvNeXt-B (ICML'24)  | +Grp-CP@5%    | 63.63 |   6.25 |  2.0/  6.0% |  2.0/ 2.0 |  13.6 |  11.1 |  8.33% |     16.23% |     9.51%
+  DRCT-CLIP-ViT-L (ICML'24)  | Native (t=0)  | 47.10 |   2.00 | 84.0/ 85.0% | 86.0/82.0 |   5.1 |  63.2 |  2.55% |      1.09% |     2.04%
+  DRCT-CLIP-ViT-L (ICML'24)  | +Grp-CP@5%    | 47.10 |   2.00 | 11.0/  7.0% | 10.0/12.0 |   3.2 |  11.9 |  2.55% |      1.09% |     2.04%
+  RINE (ECCV'24)             | Native (t=0)  | 45.78 |   1.25 |  3.0/  1.0% |  2.0/ 4.0 |   1.7 |   1.9 |  2.62% |      4.11% |     4.32%
+  RINE (ECCV'24)             | +Grp-CP@5%    | 45.78 |   1.25 |  5.0/  4.0% |  6.0/ 4.0 |   4.0 |   7.3 |  2.62% |      4.11% |     4.32%
+  FatFormer (CVPR'24)        | Native (t=0)  | 35.09 |   3.00 |  0.0/  1.0% |  0.0/ 0.0 | 100.0 |   2.0 |  3.64% |      7.43% |     2.68%
+  FatFormer (CVPR'24)        | +Grp-CP@5%    | 35.09 |   3.00 |  3.0/  2.0% |  4.0/ 2.0 |   3.4 |   3.8 |  3.64% |      7.43% |     2.68%
+  B-Free (CVPR'25)           | Native (t=0)  | 57.37 |   9.75 |  4.0/ 14.0% |  6.0/ 2.0 |  15.6 |  23.7 | 13.89% |      (n/a) |    13.85%
+  B-Free (CVPR'25)           | +Grp-CP@5%    | 57.37 |   9.75 |  1.0/  3.0% |  0.0/ 2.0 |  13.6 |   5.8 | 13.89% |      (n/a) |    13.85%
+  DDA (NeurIPS'25)           | Native (t=0)  | 62.90 |  16.25 | 13.0/ 32.0% | 16.0/10.0 |  11.5 |  44.1 | 19.72% |      (n/a) |    17.81%
+  DDA (NeurIPS'25)           | +Grp-CP@5%    | 62.90 |  16.25 |  2.0/ 14.0% |  4.0/ 0.0 |  26.9 |  24.1 | 19.72% |      (n/a) |    17.81%
+
+### PART 3: HIGH-RECALL ALPHA SWEEP (alpha in {5%, 10%, 15%}) ON PE-Core-bigG — XIAOHONGSHU (n=200)
+
+  [alpha = 5%] Variant                      | Frz F/T     | DOCCI/Red | Ex40-T  | NoWM Ex40-T
+               SaySee_Grp                   |  1.0/ 31.0% |  0.0/ 2.0 |  46.81% |      47.00%
+               SaySee_2ViewLSE_Grp          |  2.0/ 40.0% |  2.0/ 2.0 |  47.61% |      48.68%
+               PosTail_q75_Grp              |  3.0/ 53.0% |  0.0/ 6.0 |  53.54% |      51.94%
+               PosTail_q75_2ViewLSE_Grp     |  5.0/ 58.0% |  0.0/10.0 |  56.45% |      54.43%
+               PosTail_q75_5cPatchLSE50_Grp |  5.0/ 59.0% |  0.0/10.0 |  56.69% |      53.48%
+
+  [alpha = 10%] Variant                      | Frz F/T     | DOCCI/Red | Ex40-T  | NoWM Ex40-T
+               SaySee_Grp                   |  3.0/ 46.0% |  2.0/ 4.0 |  57.81% |      57.79%
+               SaySee_2ViewLSE_Grp          |  5.0/ 47.0% |  6.0/ 4.0 |  60.67% |      59.42%
+               PosTail_q75_Grp              | 20.0/ 62.0% |  4.0/36.0 |  58.26% |      55.24%
+               PosTail_q75_2ViewLSE_Grp     | 18.0/ 64.0% |  8.0/28.0 |  60.79% |      58.30%
+               PosTail_q75_5cPatchLSE50_Grp | 20.0/ 63.0% |  4.0/36.0 |  61.07% |      58.86%
+
+  [alpha = 15%] Variant                      | Frz F/T     | DOCCI/Red | Ex40-T  | NoWM Ex40-T
+               SaySee_Grp                   |  6.0/ 49.0% |  6.0/ 6.0 |  62.66% |      63.46%
+               SaySee_2ViewLSE_Grp          |  6.0/ 55.0% |  8.0/ 4.0 |  65.99% |      65.17%
+               PosTail_q75_Grp              | 26.0/ 63.0% |  8.0/44.0 |  59.97% |      58.90%
+               PosTail_q75_2ViewLSE_Grp     | 27.0/ 66.0% | 12.0/42.0 |  63.03% |      60.75%
+               PosTail_q75_5cPatchLSE50_Grp | 28.0/ 69.0% | 10.0/46.0 |  62.68% |      62.63%
+
+### PART 4: MODE B — 20%-BUDGET ONLINE GRAY-ZONE CASCADE ON REAL XIAOHONGSHU (All 11 Stage-1 Hosts -> PE-bigG + PosTail_2ViewLSE)
+
+  [4A. Paired VFM Cascade: PE-Core-L -> PE-Core-bigG (SaySee vs PosTail_q75, Target B=20%, alpha=5%)]
+    Cascade Config                   | Call  | Frz F/T     | DOCCI/Red | F1@50  | PPV5
+    SaySee-Static-M20                | 43.0% |  1.0/ 31.0% |  0.0/ 2.0 |  47.0% |  62.0%
+    SaySee-OnlineB20                 | 21.1% |  2.2/ 27.0% |  0.0/ 4.4 |  41.8% |  39.0%
+    SaySee_2ViewLSE-OnlineB20        | 21.3% |  3.3/ 38.1% |  0.0/ 6.5 |  53.9% |  38.1%
+    PosTail_q75-OnlineB20            | 21.6% |  6.9/ 49.1% |  0.1/13.7 |  62.9% |  27.3%
+    PosTail_q75_2ViewLSE-OnlineB20   | 21.5% | 11.2/ 59.2% |  0.8/21.6 |  69.5% |  21.8%
+
+  [4B. Modular Unpaired Mode B OnlineB20 Cascade (50-seed mean) across ALL 11 Stage-1 Hosts -> PE-bigG]
+    Stage-1 Host Detector        | Alone F/T (DOCCI)  | +OnlineB20 F/T (DOCCI) | dTPR   | Call
+    2. PE-Core-L (Say Zero-Shot) |  8.0/ 47.0% ( 0.0%) |  5.0/ 55.2% ( 0.0%)   |  +8.2 | 21.5%
+    3. SigLIP2-L (Say Zero-Shot) |  0.0/  2.0% ( 0.0%) |  1.5/ 21.6% ( 0.0%)   | +19.6 | 19.4%
+    4. DINOv3-L (Sup. OpenFake)  |  6.0/ 10.0% ( 2.0%) |  1.7/ 17.5% ( 0.0%)   |  +7.5 | 20.1%
+    5. PE-Core-L (Sup. OpenFake) | 12.0/ 33.0% ( 4.0%) |  6.4/ 41.3% ( 1.1%)   |  +8.3 | 21.6%
+    6. SigLIP2-L (Sup. OpenFake) |  2.0/  1.0% ( 4.0%) |  1.4/ 17.8% ( 0.0%)   | +16.8 | 20.5%
+    DRCT-ConvNeXt-B (ICML'24)    |  2.0/  6.0% ( 2.0%) |  1.0/ 16.6% ( 0.0%)   | +10.6 | 20.0%
+    DRCT-CLIP-ViT-L (ICML'24)    | 11.0/  7.0% (10.0%) |  4.4/ 14.3% ( 3.2%)   |  +7.3 | 21.5%
+    RINE (ECCV'24)               |  5.0/  4.0% ( 6.0%) |  0.9/  6.3% ( 0.0%)   |  +2.3 | 19.5%
+    FatFormer (CVPR'24)          |  3.0/  2.0% ( 4.0%) |  1.8/  7.6% ( 2.0%)   |  +5.6 | 18.8%
+    B-Free (CVPR'25)             |  1.0/  3.0% ( 0.0%) |  0.0/ 21.2% ( 0.0%)   | +18.2 | 19.9%
+    DDA (NeurIPS'25)             |  2.0/ 14.0% ( 4.0%) |  0.9/ 22.9% ( 1.9%)   |  +8.9 | 20.8%
+
+### PART 5: STRICTLY PAIRED 199-PHOTO COMPARISON (Pre-Platform -> Real Mobile WeChat -> Real Xiaohongshu -> XHS-NoWM)
+  Model & Method                     | Pre AUC/Ex40 | WeChat AUC/Ex40 | XHS AUC/Ex40  | NoWM AUC/Ex40 | Frz DOCCI (Pre/Wx/XHS)
+  PE-bigG Raw (Pool@5%)              |  88.3/ 59.3% |  77.0/ 48.9%    |  81.3/ 56.4%  |  80.8/ 55.7%  |  0.0 /  0.0 /  0.0%
+  PE-bigG SaySee (Grp@5%)            |  85.0/ 61.6% |  76.4/ 42.9%    |  80.0/ 46.7%  |  80.2/ 46.9%  |  0.0 /  2.0 /  0.0%
+  PE-bigG PosTail_q75 (Grp@5%)       |  88.2/ 60.1% |  76.8/ 49.3%    |  77.0/ 53.5%  |  76.8/ 51.9%  |  2.0 /  0.0 /  0.0%
+  PE-bigG PosTail+2ViewLSE (Grp@5%)  |  88.4/ 60.1% |  76.8/ 50.1%    |  77.5/ 56.4%  |  78.7/ 54.4%  |  2.0 /  4.0 /  0.0%
+  PE-bigG PosTail+5cPatchLSE50       |  88.3/ 58.9% |  77.9/ 51.8%    |  79.5/ 56.6%  |  78.8/ 53.4%  |  2.0 /  2.0 /  0.0%
+  PE-Core-L PosTail+2ViewLSE         |  78.2/ 62.2% |  70.8/ 33.0%    |  72.7/ 41.9%  |  72.3/ 43.8%  |  0.0 /  0.0 /  0.0%
+  SigLIP2-L (Say ZS) Raw+Grp         |  58.0/ 17.2% |  46.8/  4.3%    |  58.0/ 16.1%  |  60.0/ 16.1%  |  4.0 /  2.0 /  0.0%
+  DINOv3-L (Sup Probe) Raw+Grp       |  54.0/  8.7% |  49.3/  3.1%    |  53.2/  7.9%  |  54.4/  9.0%  |  0.0 /  4.0 /  2.0%
+  PE-Core-L (Sup Probe) Raw+Grp      |  69.9/ 36.6% |  60.7/ 13.9%    |  59.1/ 22.1%  |  59.5/ 22.8%  |  0.0 /  0.0 /  4.0%
+  SigLIP2-L (Sup Probe) Raw+Grp      |  46.9/  2.4% |  56.3/  7.2%    |  62.0/  3.8%  |  61.6/  3.9%  |  6.0 / 16.0 /  4.0%
+  B-Free (CVPR'25) +Grp@5%           |  62.3/ 16.8% |  49.6/  3.1%    |  57.5/ 13.8%  |  59.4/ 13.7%  |  0.0 /  8.0 /  0.0%
+  DDA (NeurIPS'25) +Grp@5%           |  79.8/ 35.3% |  45.1/  3.6%    |  62.9/ 19.6%  |  62.5/ 17.7%  |  6.0 / 10.0 /  4.0%
+  DRCT-ConvNeXt-B +Grp@5%            |  52.7/ 20.1% |  54.8/  4.5%    |  63.5/  8.3%  |  62.5/  9.5%  |  0.0 /  4.0 /  2.0%
+  DRCT-CLIP-ViT-L +Grp@5%            |  27.0/  0.3% |  42.3/  2.7%    |  47.1/  2.5%  |  49.6/  2.0%  | 50.0 /  2.0 / 10.0%
+  RINE (ECCV'24) +Grp@5%             |  62.7/  1.8% |  43.9/  2.0%    |  45.5/  2.6%  |  43.6/  4.3%  | 12.0 / 22.0 /  6.0%
+  FatFormer (CVPR'24) +Grp@5%        |  58.2/ 13.3% |  42.0/  1.4%    |  34.8/  3.6%  |  36.2/  2.6%  |  4.0 /  4.0 /  4.0%
+
+### PART 6: WATERMARK CORNER DIAGNOSTIC — MEAN SCORE SHIFT ON CROP 4 (BOTTOM-RIGHT WATERMARK) vs CORNERS 1-3
+  PE-Core-bigG (Say ZS)    | Real BR-Other3: XHS=+0.0040, NoWM=+0.0003 (net=+0.13 sigma) | Crop AUCs (C,TL,TR,BL,BR)=[79.76, 76.33, 77.08, 79.03, 80.19]
+  PE-Core-L (Say ZS)       | Real BR-Other3: XHS=+0.0051, NoWM=+0.0030 (net=+0.07 sigma) | Crop AUCs (C,TL,TR,BL,BR)=[73.73, 66.01, 68.46, 67.86, 64.44]
+  DINOv3-L (Sup Probe)     | Real BR-Other3: XHS=+0.0039, NoWM=+0.0017 (net=+0.06 sigma) | Crop AUCs (C,TL,TR,BL,BR)=[57.62, 49.23, 55.3, 49.94, 51.96]
+  DRCT-ConvNeXt-B          | Real BR-Other3: XHS=-0.7643, NoWM=-0.9055 (net=+0.04 sigma) | Crop AUCs (C,TL,TR,BL,BR)=[63.63, 68.88, 66.28, 72.46, 68.57]
+  DRCT-CLIP-ViT-L          | Real BR-Other3: XHS=-0.4145, NoWM=+0.5325 (net=-0.57 sigma) | Crop AUCs (C,TL,TR,BL,BR)=[47.1, 44.3, 46.31, 50.78, 44.2]
+  RINE                     | Real BR-Other3: XHS=-0.6975, NoWM=+0.4490 (net=-0.09 sigma) | Crop AUCs (C,TL,TR,BL,BR)=[45.78, 58.86, 60.81, 63.41, 57.29]
+  FatFormer                | Real BR-Other3: XHS=-0.2460, NoWM=-0.2757 (net=+0.01 sigma) | Crop AUCs (C,TL,TR,BL,BR)=[35.09, 49.43, 54.24, 50.45, 45.06]
+
+### PART 7: NON-STATIONARY 4-PHASE BURST (pi: 5%->50%->30%->5%, N=400 stream sampled from XHS-200) & PREVALENCE PPV
+  Static-M20   | Total Call=52.50% | Phase Calls=[55.0, 44.0, 60.0, 51.0] | F/T=10.6/ 67.8%
+  OnlineB20    | Total Call=21.00% | Phase Calls=[22.0, 22.0, 19.0, 21.0] | F/T= 9.0/ 64.4%

@@ -1,0 +1,26 @@
+{
+  "pebigg_Half-DiffCal": {
+    "ex40_tpr": 0.5633998739413759,
+    "ex40_fpr": 0.048780487804878044,
+    "frz_docci_fpr": 0.0,
+    "frz_tpr": 0.58
+  },
+  "pebigg_DiffCal": {
+    "ex40_tpr": 0.5354165938637477,
+    "ex40_fpr": 0.048780487804878044,
+    "frz_docci_fpr": 0.0,
+    "frz_tpr": 0.53
+  },
+  "pe_Half-DiffCal": {
+    "ex40_tpr": 0.3422862210404881,
+    "ex40_fpr": 0.048780487804878044,
+    "frz_docci_fpr": 0.0,
+    "frz_tpr": 0.43
+  },
+  "pe_DiffCal": {
+    "ex40_tpr": 0.308373170334127,
+    "ex40_fpr": 0.048780487804878044,
+    "frz_docci_fpr": 0.0,
+    "frz_tpr": 0.27
+  }
+}

@@ -1,0 +1,944 @@
+{
+  "total_xhs_files": 239,
+  "total_pre_images": 200,
+  "matched_unique_images": 200,
+  "matched_real": 100,
+  "matched_fake": 100,
+  "overlap_with_wechat_199": 199,
+  "missing_pre_count": 0,
+  "missing_pre": [],
+  "low_sim_unmatched_xhs_count": 0,
+  "low_sim_unmatched_xhs": [],
+  "duplicate_pre_count": 38,
+  "duplicate_extra_files": 39,
+  "duplicate_groups": [
+    {
+      "pre_filename": "img_0001.jpg",
+      "count": 2,
+      "unique_sha256": 2,
+      "xhs_names": [
+        "_2_xhs_account_redacted_来自小红书网页版.jpg",
+        "_1_xhs_account_redacted_来自小红书网页版.jpg"
+      ],
+      "bytes": [
+        378112,
+        377916
+      ],
+      "sims": [
+        0.999925,
+        0.999922
+      ]
+    },
+    {
+      "pre_filename": "img_0002.jpg",
+      "count": 2,
+      "unique_sha256": 1,
+      "xhs_names": [
+        "_3_xhs_account_redacted_来自小红书网页版.jpg",
+        "_4_xhs_account_redacted_来自小红书网页版.jpg"
+      ],
+      "bytes": [
+        101259,
+        101259
+      ],
+      "sims": [
+        0.999948,
+        0.999948
+      ]
+    },
+    {
+      "pre_filename": "img_0017.jpg",
+      "count": 2,
+      "unique_sha256": 2,
+      "xhs_names": [
+        "_1_xhs_account_redacted_来自小红书网页版 (1).jpg",
+        "_2_xhs_account_redacted_来自小红书网页版 (1).jpg"
+      ],
+      "bytes": [
+        248065,
+        248269
+      ],
+      "sims": [
+        0.999929,
+        0.999928
+      ]
+    },
+    {
+      "pre_filename": "img_0018.jpg",
+      "count": 2,
+      "unique_sha256": 1,
+      "xhs_names": [
+        "_3_xhs_account_redacted_来自小红书网页版 (1).jpg",
+        "_4_xhs_account_redacted_来自小红书网页版 (1).jpg"
+      ],
+      "bytes": [
+        123209,
+        123209
+      ],
+      "sims": [
+        0.999956,
+        0.999956
+      ]
+    },
+    {
+      "pre_filename": "img_0019.jpg",
+      "count": 2,
+      "unique_sha256": 2,
+      "xhs_names": [
+        "_6_xhs_account_redacted_来自小红书网页版 (1).jpg",
+        "_5_xhs_account_redacted_来自小红书网页版 (1).jpg"
+      ],
+      "bytes": [
+        187244,
+        187296
+      ],
+      "sims": [
+        0.999957,
+        0.999956
+      ]
+    },
+    {
+      "pre_filename": "img_0020.jpg",
+      "count": 2,
+      "unique_sha256": 1,
+      "xhs_names": [
+        "_7_xhs_account_redacted_来自小红书网页版 (1).jpg",
+        "_8_xhs_account_redacted_来自小红书网页版 (1).jpg"
+      ],
+      "bytes": [
+        89074,
+        89074
+      ],
+      "sims": [
+        0.999958,
+        0.999958
+      ]
+    },
+    {
+      "pre_filename": "img_0021.jpg",
+      "count": 2,
+      "unique_sha256": 2,
+      "xhs_names": [
+        "_10_xhs_account_redacted_来自小红书网页版 (1).jpg",
+        "_9_xhs_account_redacted_来自小红书网页版 (1).jpg"
+      ],
+      "bytes": [
+        127275,
+        126963
+      ],
+      "sims": [
+        0.999965,
+        0.999964
+      ]
+    },
+    {
+      "pre_filename": "img_0023.jpg",
+      "count": 2,
+      "unique_sha256": 2,
+      "xhs_names": [
+        "_12_xhs_account_redacted_来自小红书网页版 (1).jpg",
+        "_13_xhs_account_redacted_来自小红书网页版 (1).jpg"
+      ],
+      "bytes": [
+        356749,
+        356909
+      ],
+      "sims": [
+        0.999891,
+        0.999885
+      ]
+    },
+    {
+      "pre_filename": "img_0024.jpg",
+      "count": 2,
+      "unique_sha256": 1,
+      "xhs_names": [
+        "_14_xhs_account_redacted_来自小红书网页版 (1).jpg",
+        "_15_xhs_account_redacted_来自小红书网页版 (1).jpg"
+      ],
+      "bytes": [
+        207979,
+        207979
+      ],
+      "sims": [
+        0.999819,
+        0.999818
+      ]
+    },
+    {
+      "pre_filename": "img_0025.jpg",
+      "count": 2,
+      "unique_sha256": 1,
+      "xhs_names": [
+        "_16_xhs_account_redacted_来自小红书网页版 (1).jpg",
+        "_17_xhs_account_redacted_来自小红书网页版 (1).jpg"
+      ],
+      "bytes": [
+        128570,
+        128570
+      ],
+      "sims": [
+        0.999926,
+        0.999926
+      ]
+    },
+    {
+      "pre_filename": "img_0026.jpg",
+      "count": 2,
+      "unique_sha256": 1,
+      "xhs_names": [
+        "_18_xhs_account_redacted_来自小红书网页版 (1).jpg",
+        "_1_xhs_account_redacted_来自小红书网页版 (13).jpg"
+      ],
+      "bytes": [
+        126044,
+        126044
+      ],
+      "sims": [
+        0.99952,
+        0.99952
+      ]
+    },
+    {
+      "pre_filename": "img_0027.jpg",
+      "count": 2,
+      "unique_sha256": 1,
+      "xhs_names": [
+        "_2_xhs_account_redacted_来自小红书网页版 (13).jpg",
+        "_3_xhs_account_redacted_来自小红书网页版 (13).jpg"
+      ],
+      "bytes": [
+        85755,
+        85755
+      ],
+      "sims": [
+        0.999959,
+        0.999959
+      ]
+    },
+    {
+      "pre_filename": "img_0121.jpg",
+      "count": 2,
+      "unique_sha256": 1,
+      "xhs_names": [
+        "_7_xhs_account_redacted_来自小红书网页版 (7).jpg",
+        "_7_xhs_account_redacted_来自小红书网页版 (8).jpg"
+      ],
+      "bytes": [
+        150277,
+        150277
+      ],
+      "sims": [
+        0.999515,
+        0.999515
+      ]
+    },
+    {
+      "pre_filename": "img_0127.jpg",
+      "count": 2,
+      "unique_sha256": 1,
+      "xhs_names": [
+        "_2_xhs_account_redacted_来自小红书网页版 (6).jpg",
+        "_1_xhs_account_redacted_来自小红书网页版 (6).jpg"
+      ],
+      "bytes": [
+        153528,
+        153528
+      ],
+      "sims": [
+        0.999939,
+        0.999938
+      ]
+    },
+    {
+      "pre_filename": "img_0128.jpg",
+      "count": 2,
+      "unique_sha256": 1,
+      "xhs_names": [
+        "_3_xhs_account_redacted_来自小红书网页版 (6).jpg",
+        "_4_xhs_account_redacted_来自小红书网页版 (6).jpg"
+      ],
+      "bytes": [
+        332156,
+        332156
+      ],
+      "sims": [
+        0.999941,
+        0.999941
+      ]
+    },
+    {
+      "pre_filename": "img_0129.jpg",
+      "count": 2,
+      "unique_sha256": 1,
+      "xhs_names": [
+        "_5_xhs_account_redacted_来自小红书网页版 (6).jpg",
+        "_6_xhs_account_redacted_来自小红书网页版 (6).jpg"
+      ],
+      "bytes": [
+        151502,
+        151502
+      ],
+      "sims": [
+        0.999959,
+        0.999959
+      ]
+    },
+    {
+      "pre_filename": "img_0130.jpg",
+      "count": 2,
+      "unique_sha256": 1,
+      "xhs_names": [
+        "_7_xhs_account_redacted_来自小红书网页版 (6).jpg",
+        "_8_xhs_account_redacted_来自小红书网页版 (6).jpg"
+      ],
+      "bytes": [
+        199488,
+        199488
+      ],
+      "sims": [
+        0.999926,
+        0.999926
+      ]
+    },
+    {
+      "pre_filename": "img_0131.jpg",
+      "count": 2,
+      "unique_sha256": 1,
+      "xhs_names": [
+        "_10_xhs_account_redacted_来自小红书网页版 (6).jpg",
+        "_9_xhs_account_redacted_来自小红书网页版 (6).jpg"
+      ],
+      "bytes": [
+        266512,
+        266512
+      ],
+      "sims": [
+        0.999928,
+        0.999928
+      ]
+    },
+    {
+      "pre_filename": "img_0132.jpg",
+      "count": 2,
+      "unique_sha256": 1,
+      "xhs_names": [
+        "_11_xhs_account_redacted_来自小红书网页版 (6).jpg",
+        "_12_xhs_account_redacted_来自小红书网页版 (6).jpg"
+      ],
+      "bytes": [
+        246999,
+        246999
+      ],
+      "sims": [
+        0.999959,
+        0.999959
+      ]
+    },
+    {
+      "pre_filename": "img_0133.jpg",
+      "count": 2,
+      "unique_sha256": 2,
+      "xhs_names": [
+        "_14_xhs_account_redacted_来自小红书网页版 (6).jpg",
+        "_13_xhs_account_redacted_来自小红书网页版 (6).jpg"
+      ],
+      "bytes": [
+        199186,
+        199108
+      ],
+      "sims": [
+        0.999888,
+        0.999885
+      ]
+    },
+    {
+      "pre_filename": "img_0134.jpg",
+      "count": 2,
+      "unique_sha256": 2,
+      "xhs_names": [
+        "_15_xhs_account_redacted_来自小红书网页版 (6).jpg",
+        "_16_xhs_account_redacted_来自小红书网页版 (6).jpg"
+      ],
+      "bytes": [
+        210209,
+        210151
+      ],
+      "sims": [
+        0.999977,
+        0.999977
+      ]
+    },
+    {
+      "pre_filename": "img_0135.jpg",
+      "count": 2,
+      "unique_sha256": 1,
+      "xhs_names": [
+        "_17_xhs_account_redacted_来自小红书网页版 (6).jpg",
+        "_18_xhs_account_redacted_来自小红书网页版 (6).jpg"
+      ],
+      "bytes": [
+        180898,
+        180898
+      ],
+      "sims": [
+        0.999906,
+        0.999906
+      ]
+    },
+    {
+      "pre_filename": "img_0136.jpg",
+      "count": 2,
+      "unique_sha256": 1,
+      "xhs_names": [
+        "_1_xhs_account_redacted_来自小红书网页版 (8).jpg",
+        "_2_xhs_account_redacted_来自小红书网页版 (8).jpg"
+      ],
+      "bytes": [
+        214531,
+        214531
+      ],
+      "sims": [
+        0.99992,
+        0.99992
+      ]
+    },
+    {
+      "pre_filename": "img_0137.jpg",
+      "count": 2,
+      "unique_sha256": 2,
+      "xhs_names": [
+        "_3_xhs_account_redacted_来自小红书网页版 (8).jpg",
+        "_4_xhs_account_redacted_来自小红书网页版 (8).jpg"
+      ],
+      "bytes": [
+        292410,
+        292521
+      ],
+      "sims": [
+        0.999923,
+        0.99992
+      ]
+    },
+    {
+      "pre_filename": "img_0143.jpg",
+      "count": 2,
+      "unique_sha256": 1,
+      "xhs_names": [
+        "_10_xhs_account_redacted_来自小红书网页版 (8).jpg",
+        "_11_xhs_account_redacted_来自小红书网页版 (8).jpg"
+      ],
+      "bytes": [
+        87421,
+        87421
+      ],
+      "sims": [
+        0.999937,
+        0.999937
+      ]
+    },
+    {
+      "pre_filename": "img_0150.jpg",
+      "count": 3,
+      "unique_sha256": 2,
+      "xhs_names": [
+        "_2_xhs_account_redacted_来自小红书网页版 (9).jpg",
+        "_18_xhs_account_redacted_来自小红书网页版 (7).jpg",
+        "_1_xhs_account_redacted_来自小红书网页版 (9).jpg"
+      ],
+      "bytes": [
+        209694,
+        209677,
+        209677
+      ],
+      "sims": [
+        0.999889,
+        0.999887,
+        0.999887
+      ]
+    },
+    {
+      "pre_filename": "img_0151.jpg",
+      "count": 2,
+      "unique_sha256": 2,
+      "xhs_names": [
+        "_3_xhs_account_redacted_来自小红书网页版 (9).jpg",
+        "_4_xhs_account_redacted_来自小红书网页版 (9).jpg"
+      ],
+      "bytes": [
+        218452,
+        218338
+      ],
+      "sims": [
+        0.999895,
+        0.999895
+      ]
+    },
+    {
+      "pre_filename": "img_0152.jpg",
+      "count": 2,
+      "unique_sha256": 2,
+      "xhs_names": [
+        "_5_xhs_account_redacted_来自小红书网页版 (9).jpg",
+        "_6_xhs_account_redacted_来自小红书网页版 (9).jpg"
+      ],
+      "bytes": [
+        158542,
+        158452
+      ],
+      "sims": [
+        0.99979,
+        0.999786
+      ]
+    },
+    {
+      "pre_filename": "img_0153.jpg",
+      "count": 2,
+      "unique_sha256": 2,
+      "xhs_names": [
+        "_7_xhs_account_redacted_来自小红书网页版 (10).jpg",
+        "_8_xhs_account_redacted_来自小红书网页版 (9).jpg"
+      ],
+      "bytes": [
+        397438,
+        397078
+      ],
+      "sims": [
+        0.999841,
+        0.999838
+      ]
+    },
+    {
+      "pre_filename": "img_0154.jpg",
+      "count": 2,
+      "unique_sha256": 1,
+      "xhs_names": [
+        "_10_xhs_account_redacted_来自小红书网页版 (9).jpg",
+        "_9_xhs_account_redacted_来自小红书网页版 (9).jpg"
+      ],
+      "bytes": [
+        99550,
+        99550
+      ],
+      "sims": [
+        0.999953,
+        0.999953
+      ]
+    },
+    {
+      "pre_filename": "img_0155.jpg",
+      "count": 2,
+      "unique_sha256": 2,
+      "xhs_names": [
+        "_11_xhs_account_redacted_来自小红书网页版 (9).jpg",
+        "_12_xhs_account_redacted_来自小红书网页版 (9).jpg"
+      ],
+      "bytes": [
+        141488,
+        141319
+      ],
+      "sims": [
+        0.999931,
+        0.999931
+      ]
+    },
+    {
+      "pre_filename": "img_0156.jpg",
+      "count": 2,
+      "unique_sha256": 1,
+      "xhs_names": [
+        "_13_xhs_account_redacted_来自小红书网页版 (8).jpg",
+        "_14_xhs_account_redacted_来自小红书网页版 (8).jpg"
+      ],
+      "bytes": [
+        236877,
+        236877
+      ],
+      "sims": [
+        0.999952,
+        0.999952
+      ]
+    },
+    {
+      "pre_filename": "img_0157.jpg",
+      "count": 2,
+      "unique_sha256": 1,
+      "xhs_names": [
+        "_15_xhs_account_redacted_来自小红书网页版 (8).jpg",
+        "_16_xhs_account_redacted_来自小红书网页版 (8).jpg"
+      ],
+      "bytes": [
+        129342,
+        129342
+      ],
+      "sims": [
+        0.999924,
+        0.999924
+      ]
+    },
+    {
+      "pre_filename": "img_0158.jpg",
+      "count": 2,
+      "unique_sha256": 2,
+      "xhs_names": [
+        "_17_xhs_account_redacted_来自小红书网页版 (8).jpg",
+        "_18_xhs_account_redacted_来自小红书网页版 (8).jpg"
+      ],
+      "bytes": [
+        100522,
+        100541
+      ],
+      "sims": [
+        0.999972,
+        0.999972
+      ]
+    },
+    {
+      "pre_filename": "img_0159.jpg",
+      "count": 2,
+      "unique_sha256": 1,
+      "xhs_names": [
+        "_1_xhs_account_redacted_来自小红书网页版 (10).jpg",
+        "_2_xhs_account_redacted_来自小红书网页版 (10).jpg"
+      ],
+      "bytes": [
+        268678,
+        268678
+      ],
+      "sims": [
+        0.999961,
+        0.999961
+      ]
+    },
+    {
+      "pre_filename": "img_0162.jpg",
+      "count": 2,
+      "unique_sha256": 2,
+      "xhs_names": [
+        "_5_xhs_account_redacted_来自小红书网页版 (10).jpg",
+        "_6_xhs_account_redacted_来自小红书网页版 (10).jpg"
+      ],
+      "bytes": [
+        101605,
+        100857
+      ],
+      "sims": [
+        0.999962,
+        0.999962
+      ]
+    },
+    {
+      "pre_filename": "img_0163.jpg",
+      "count": 2,
+      "unique_sha256": 2,
+      "xhs_names": [
+        "_7_xhs_account_redacted_来自小红书网页版 (11).jpg",
+        "_8_xhs_account_redacted_来自小红书网页版 (10).jpg"
+      ],
+      "bytes": [
+        321073,
+        321307
+      ],
+      "sims": [
+        0.999955,
+        0.999954
+      ]
+    },
+    {
+      "pre_filename": "img_0164.jpg",
+      "count": 2,
+      "unique_sha256": 2,
+      "xhs_names": [
+        "_9_xhs_account_redacted_来自小红书网页版 (10).jpg",
+        "_10_xhs_account_redacted_来自小红书网页版 (10).jpg"
+      ],
+      "bytes": [
+        54134,
+        53434
+      ],
+      "sims": [
+        0.998837,
+        0.998833
+      ]
+    }
+  ],
+  "source_counts": {
+    "reddit": 50,
+    "docci": 50,
+    "GPT Image 2/Texture Images": 25,
+    "FLUX.2/Texture Images": 25,
+    "Qwen Image 2.1/Texture Images": 25,
+    "Nano Banana 2/Texture Images": 25
+  },
+  "forensics_xhs": {
+    "format_counts": {
+      "JPEG": 200
+    },
+    "chroma_counts": {
+      "((2, 2), (1, 1), (1, 1))": 200
+    },
+    "q_dc_luma_counts": {
+      "3": 200
+    },
+    "q_dc_chroma_counts": {
+      "3": 200
+    },
+    "progressive_counts": {
+      "False": 200
+    },
+    "sha256_changed_count": 200,
+    "size_changed_count": 0,
+    "pre_med_kb": 468.98,
+    "xhs_med_kb": 183.25,
+    "xhs_min_kb": 52.87,
+    "xhs_max_kb": 464.54,
+    "compression_ratio_median": 2.692,
+    "compression_ratio_mean": 2.671,
+    "compression_ratio_range": [
+      1.695,
+      4.726
+    ],
+    "xhs_long_side_counts": {
+      "1024": 200
+    },
+    "xhs_short_side_counts": {
+      "768": 116,
+      "1024": 29,
+      "683": 10,
+      "576": 6,
+      "682": 4,
+      "771": 3,
+      "718": 3,
+      "819": 2,
+      "769": 2,
+      "674": 2
+    },
+    "max_aspect_ratio_delta": 0.0,
+    "aspect_cropped_gt_0p02_count": 0,
+    "top_size_transitions": [
+      [
+        [
+          768,
+          1024
+        ],
+        [
+          768,
+          1024
+        ],
+        78
+      ],
+      [
+        [
+          1024,
+          768
+        ],
+        [
+          1024,
+          768
+        ],
+        38
+      ],
+      [
+        [
+          1024,
+          1024
+        ],
+        [
+          1024,
+          1024
+        ],
+        29
+      ],
+      [
+        [
+          683,
+          1024
+        ],
+        [
+          683,
+          1024
+        ],
+        7
+      ],
+      [
+        [
+          576,
+          1024
+        ],
+        [
+          576,
+          1024
+        ],
+        3
+      ],
+      [
+        [
+          1024,
+          718
+        ],
+        [
+          1024,
+          718
+        ],
+        3
+      ],
+      [
+        [
+          1024,
+          683
+        ],
+        [
+          1024,
+          683
+        ],
+        3
+      ],
+      [
+        [
+          1024,
+          576
+        ],
+        [
+          1024,
+          576
+        ],
+        3
+      ],
+      [
+        [
+          1024,
+          771
+        ],
+        [
+          1024,
+          771
+        ],
+        2
+      ],
+      [
+        [
+          819,
+          1024
+        ],
+        [
+          819,
+          1024
+        ],
+        2
+      ],
+      [
+        [
+          682,
+          1024
+        ],
+        [
+          682,
+          1024
+        ],
+        2
+      ],
+      [
+        [
+          1024,
+          769
+        ],
+        [
+          1024,
+          769
+        ],
+        2
+      ]
+    ],
+    "exif_present_count": 0,
+    "icc_present_count": 200
+  },
+  "matching_quality": {
+    "min_sim_comb": 0.998837,
+    "median_sim_comb": 0.999942,
+    "min_sim_gap": 0.104419,
+    "max_dhash_hamming": 7,
+    "median_dhash_hamming": 0.0,
+    "worst_5_matches": [
+      {
+        "filename": "img_0164.jpg",
+        "xhs_filename": "_9_xhs_account_redacted_来自小红书网页版 (10).jpg",
+        "sim_comb": 0.998837,
+        "sim_gap": 0.365639,
+        "dhash_hamming": 7,
+        "export_size": [
+          1024,
+          768
+        ],
+        "xhs_size": [
+          1024,
+          768
+        ]
+      },
+      {
+        "filename": "img_0061.jpg",
+        "xhs_filename": "_1_xhs_account_redacted_来自小红书网页版 (3).jpg",
+        "sim_comb": 0.999125,
+        "sim_gap": 0.44174,
+        "dhash_hamming": 0,
+        "export_size": [
+          1024,
+          768
+        ],
+        "xhs_size": [
+          1024,
+          768
+        ]
+      },
+      {
+        "filename": "img_0060.jpg",
+        "xhs_filename": "_18_xhs_account_redacted_来自小红书网页版 (2).jpg",
+        "sim_comb": 0.999188,
+        "sim_gap": 0.558134,
+        "dhash_hamming": 4,
+        "export_size": [
+          791,
+          1024
+        ],
+        "xhs_size": [
+          791,
+          1024
+        ]
+      },
+      {
+        "filename": "img_0113.jpg",
+        "xhs_filename": "_17_xhs_account_redacted_来自小红书网页版 (5).jpg",
+        "sim_comb": 0.999475,
+        "sim_gap": 0.397574,
+        "dhash_hamming": 0,
+        "export_size": [
+          768,
+          1024
+        ],
+        "xhs_size": [
+          768,
+          1024
+        ]
+      },
+      {
+        "filename": "img_0121.jpg",
+        "xhs_filename": "_7_xhs_account_redacted_来自小红书网页版 (7).jpg",
+        "sim_comb": 0.999515,
+        "sim_gap": 0.639347,
+        "dhash_hamming": 3,
+        "export_size": [
+          474,
+          1024
+        ],
+        "xhs_size": [
+          474,
+          1024
+        ]
+      }
+    ]
+  },
+  "watermark_audit": {
+    "br_corner_mean_diff_median": 2.646,
+    "tl_corner_mean_diff_median": 1.781,
+    "br_corner_max_ge_20_count": 160
+  }
+}

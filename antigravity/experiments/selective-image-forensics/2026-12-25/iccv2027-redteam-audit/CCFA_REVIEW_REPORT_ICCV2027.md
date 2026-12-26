@@ -4,7 +4,7 @@
 - **Mode:** `full`
 - **Detail:** `detailed`
 - **Rubric:** `generic-7`
-- **Source Version:** `iccv2027-paper` (`main.pdf` 10 pages = 8.00-page body + 2 pages references; `suppl.pdf` 6 pages including §E Broader Impact & §G 3x3 Real-Image Qualitative Gallery; `code/` package)
+- **Source Version:** `iccv2027-paper` (`main.pdf` 10 pages = 8.00-page body + 2 pages references; `suppl.pdf` 7 pages including §E Dual-Platform Real Xiaohongshu Table 4 & Broader Impact + §G 3x3 Real-Image Qualitative Gallery; `code/` package)
 - **Contribution Type:** Empirical forensic framework, zero-fake statistical calibration & selective cascade system with finite-sample theoretical guarantees
 
 ## 1. 评审信息与范围 / Review Information
@@ -12,20 +12,20 @@
 - **Title:** Zero-Fake Tail Calibration, Sparse Patch Pooling, and Online Budget-Locked Escalation for Unknown-Prevalence AI-Image Forensics
 - **Target Venue / Year / Track:** ICCV 2027 (Main Conference, double-blind review; local venue guide `ccf-paper-writer/references/venue-guides/iccv.md` verified as legacy 2026 baseline; official ICCV 2027 CFP rules must be re-verified once published).
 - **Review Mode & Scope:** `full` (`scientific` + `writing`/format/submission checks) using CCFA-Skills canonical `generic-7` rubric (`calibration-and-rank.md`), `venue-review-styles.md` (CVPR/ICCV/ECCV lens), `desk-checks.md`, and `check_prose_quality.py`.
-- **Materials Inspected:** Complete rendered pages of `main.pdf` (pp. 1–10), complete rendered pages of `suppl.pdf` (pp. 1–6), all LaTeX source files (`main.tex`, `preamble.tex`, `main.bib`, `sec/0_abstract.tex`–`sec/5_conclusion.tex`, `suppl_main.tex`), all 5 vector/high-DPI figures (`figures/fig1`–`fig4` + `figures/fig_suppl_qualitative.pdf`), anonymous code package (`code/zero_fake_plugin/*.py`, `code/verify_plugin_package.py`, `code/README.md`), and backing 2026-12-25 JSON/report experiment logs.
+- **Materials Inspected:** Complete rendered pages of `main.pdf` (pp. 1–10), complete rendered pages of `suppl.pdf` (pp. 1–7), all LaTeX source files (`main.tex`, `preamble.tex`, `main.bib`, `sec/0_abstract.tex`–`sec/5_conclusion.tex`, `suppl_main.tex`), all 5 vector/high-DPI figures (`figures/fig1`–`fig4` [upgraded 3-panel dual-platform Fig. 4] + `figures/fig_suppl_qualitative.pdf`), anonymous code package (`code/zero_fake_plugin/*.py`, `code/verify_plugin_package.py`, `code/README.md`), and backing 2026-12-25/26 JSON/report experiment logs including `real-xiaohongshu-platform/`.
 - **Unavailable / Unverified Scope:** (1) Official ICCV 2027 CFP policy page is not yet published as of review date (2026-12-26), so year-specific disclosure policies (e.g., any new LLM disclosure form) are `not assessed` against official 2027 text; (2) no external live web literature search was run in this pass (`SaySee`, `ReSIDe`, `SimplicityPrevails`, `MLLMGenSet`, `OpenFake`, `B-Free`, `DDA`, `DRCT`, `RINE`, `FatFormer` were verified against supplied `main.bib` and local audit logs); (3) independent multi-model review (`plain-expert-review.md` fresh GPT-6 pass) was not executed—perspectives in Section 11 are explicitly role-based perspectives within a single review pass.
 
 ## 2. 总体结论与关键理由 / Expected Review Outcome
 
-- **Calibrated Stance:** **Lean Accept (`7 / 10`, `weak-accept` at upper band, one concrete milestone from `8 / 10` Clear Accept)** | **Scholarly Confidence:** `4 / 5`.
-- **Decisive Positive Value:** The submission delivers a disciplined, photo-disjoint, zero-fake plug-and-play forensic framework spanning 12 heterogeneous detectors (6 published 2024–2025 top-venue SOTAs + 6 VFM hosts) and 31 evaluation cohorts, backed by honest causal falsification of an initially enticing active re-compression probe, broad hyperparameter stability ($q, \beta, \eta$), real interleaved RTX 5060 resident latency (`3.21x` speedup, `36.7 us` CPU plugin overhead), and a verified anonymous code package passing 4/4 automated tests.
-- **Decisive Unresolved Limitations Holding Back `8 / 10`:** (1) Real-world mobile social-platform evaluation is currently restricted to a single platform (`WeChat`, $N=199$ pairs) `[C001]`; (2) on the 11-suite matched-FPR `Exact-40` average, `Ours+2ViewLSE` (`66.24%`) slightly trails uncalibrated `Raw` (`67.05%`) due to the `wildfake_chain` trade-off, making the core gain conditional on compression FPR control and real mobile WeChat rather than a universal matched-FPR ranking win `[C002]`; and (3) default Mode B results rely on the non-exchangeable joint Fold-B threshold $\hat\tau_j$, whereas the strictly distribution-free Bonferroni $\alpha/2$ routing-agnostic bound sacrifices `-7.89 pp` 11-suite TPR (`61.55% -> 53.66%`) `[C003]`. (Prior concerns `[C004]` qualitative visual gallery and `[C006]` Broader Impact / adaptive threat model are now resolved in `suppl.pdf` §E & §G.)
+- **Calibrated Stance:** **Clear Accept (`8 / 10`, `accept` — upgraded from `7 / 10` after resolving `[C001]` via a full 200-image 12-detector + watermark-ablation second real social platform, Xiaohongshu)** | **Scholarly Confidence:** `4 / 5`.
+- **Decisive Positive Value:** The submission delivers a disciplined, photo-disjoint, zero-fake plug-and-play forensic framework spanning **12 heterogeneous detectors** (6 published 2024–2025 top-venue SOTAs + 6 VFM hosts) and **33 evaluation cohorts** including **399 real social-media pairs across two genuinely contrasting real platforms** (mobile WeChat $5.54\times$ compression, $Q_{\mathrm{DC}}=9$, no watermark; Xiaohongshu $2.69\times$ CDN transcode, $Q_{\mathrm{DC}}=3$, ICC-tagged + corner watermark, plus lossless watermark-cropped control `XHS-NoWM` showing $+0.13\sigma$ watermark invariance). Backed by honest causal falsification (`-9.72 pp`), broad hyperparameter plateaus ($q,\beta,\eta$), real interleaved RTX 5060 latency (`3.21x` speedup, `36.7 us/img` CPU overhead), a 3x3 real-image qualitative gallery (`suppl.pdf` §G), and a verified anonymous code package passing 4/4 automated tests.
+- **Decisive Remaining Trade-Offs Keeping Below `9 / 10` (Oral/Strong Accept):** (1) On the 11-suite matched-FPR `Exact-40` average, `Ours+2ViewLSE` (`66.24%`) slightly trails uncalibrated `Raw` (`67.05%`) due to the `wildfake_chain` trade-off (`87.1%` vs. `96.2%`), making the core gain conditional on compression FPR safety and real platforms rather than a universal matched-FPR ranking win `[C002]`; (2) default Mode B parity (`61.7%`) uses the empirical joint Fold-B threshold $\hat\tau_j$, whereas the strictly distribution-free Bonferroni $\alpha/2$ routing-agnostic bound trades `-7.89 pp` 11-suite TPR (`61.55% -> 53.66%`) `[C003]`; and (3) algorithmic novelty combines established primitives (LLR, orthogonal GDA, split conformal, ACI) rather than inventing a new learning-theoretic paradigm. (Prior concerns `[C001]` second real platform, `[C004]` qualitative visual gallery, and `[C006]` Broader Impact / adaptive threat model are all `resolved`.)
 
 ## 3. 预审与投稿适配 / Desk Rejection Assessment
 
 - **Check:** Paper Length
   - **Status:** pass
-  - **Evidence:** `main.pdf` has 8.00 pages of main body (`5. Conclusion` ends on Page 8 line 509; `Figure 4` and `Table 4` sit cleanly on Page 8) and 2 pages of References (`References` begins on Page 9 line 510, 26 entries); `suppl.pdf` is a standalone 5-page document.
+  - **Evidence:** `main.pdf` has 8.00 pages of main body (`5. Conclusion` ends on Page 8 line 525; `Figure 3` and `Figure 4` sit cleanly on Page 8) and 2 pages of References (`References` begins on Page 9 line 526, 26 entries); `suppl.pdf` is a standalone 7-page document.
   - **Consequence:** Complies with the ICCV 8-page main-body limit (excluding references).
   - **Required action:** Re-verify official ICCV 2027 page/disclosure rules upon CFP release.
 - **Check:** Topic Compatibility
@@ -35,7 +35,7 @@
   - **Required action:** None.
 - **Check:** Minimum Quality & Build Hygiene
   - **Status:** pass
-  - **Evidence:** `main.pdf` and `suppl.pdf` compile via Tectonic with `EXIT=0`, zero Overfull `\hbox`, zero font warnings (`TeX Gyre Termes` genuine Times regular/bold/italic/smallcaps), zero hyperref warnings, and zero unresolved `??` references; visual inspection confirmed all 10+5 pages readable with zero clipped tables or overlapping labels.
+  - **Evidence:** `main.pdf` and `suppl.pdf` compile via Tectonic with `EXIT=0`, zero Overfull `\hbox`, zero font warnings (`TeX Gyre Termes` genuine Times regular/bold/italic/smallcaps), zero hyperref warnings, and zero unresolved `??` references; visual inspection confirmed all 10+7 pages readable with zero clipped tables or overlapping labels.
   - **Consequence:** Fully reviewable submission quality.
   - **Required action:** Verify compilation under `pdflatex` / Overleaf once before camera-ready (preamble already guards `fontspec` with `\ifXeTeX`).
 - **Check:** Policy / Anonymity / Compliance
@@ -77,16 +77,16 @@ Supporting contributions include a 12-cohort causal kill-test falsifying active 
 
 ## 6. 主要问题与严重程度 / Major Concerns
 
-### C001: Real-World Mobile Evaluation Limited to a Single Platform (WeChat, N=199)
+### C001: Real-World Social-Platform Evaluation Limited to a Single Platform (WeChat, N=199)
 Type / 类型: unsupported_claim
 Severity / 严重程度: major
-Location / 位置: Abstract (p.1), Sec. 4.1 (p.5, lines 335–338), Fig. 4b (p.8), Sec. 5 (p.8, lines 507–509)
-Evidence / 证据: Real-device social-platform testing uses 199 paired images passed exclusively through mobile WeChat (50 DOCCI + 49 Reddit + 100 synthetic from 4 MLLM generators).
-Countercheck / 反证复核: Checked Sec. 4.1, Sec. 4.6, Sec. 5, and Supp. §E. The authors accurately label the cohort "Real Mobile WeChat 199" and list Xiaohongshu/X/WhatsApp as future work in Sec. 5, avoiding false multi-platform claims; however, the framing ("open social platforms", "social-media transcoding") relies heavily on synthetic compound chains plus a single real mobile pipeline.
-Judgment / 判断: Narrowed from an overclaim to a material empirical generalizability gap for ICCV—single-platform $N=199$ leaves open whether real-device platform pipelines with distinct chroma subsampling, sharpening, or resizing (e.g., Xiaohongshu, X, WhatsApp) exhibit similar VFM drift and SOTA collapse.
+Location / 位置: Abstract (p.1), Sec. 4.1–4.6 (pp.5–8), Table 1 (p.6), Table 2 (p.7), Fig. 4c (p.8), `suppl.pdf` §E Table 4 (p.4)
+Evidence / 证据: Resolved in Round 21 by collecting and evaluating **200 / 200** matched real-world Xiaohongshu downloads (`min sim = 0.9988`, `0` missing, `199/199` exact photo overlap with WeChat) with a contrasting pipeline (`2.69x` CDN transcode to `183.2 KiB`, JPEG `4:2:0`, $Q_{\mathrm{DC}}=3$, `200/200` ICC-tagged, bottom-right corner watermark) plus a lossless bottom-8%-cropped control (`XHS-NoWM`) across all 12 detectors, faithful `SaySee`, and Mode B `OnlineB20`.
+Countercheck / 反证复核: Verified directly against `real-xiaohongshu-platform/xhs_12detectors_summary.json` and full-GPU parity check (`min_cos = 0.999969`, `mean_cos = 0.999997`): on `PE-Core-bigG`, `PosTail_q75 + 5c-PatchLSE50` hits `56.69%` Exact-40 TPR (`59.0%` frozen TPR, `0.0%` DOCCI FPR, `+9.88 pp` over SaySee `46.81%`); on `PE-Core-L`, `PosTail + 2ViewLSE` more than doubles SaySee (`41.98%` vs. `20.08%`); all 6 published SOTAs recover only partially on milder Xiaohongshu (`DDA` max `19.72%`, `B-Free` `13.89%`, native `DRCT-CLIP` `84.0%` FPR -> `11.0%` under `+Grp-CP@5%`); Mode B `OnlineB20` lifts `11/11` Stage-1 hosts and locks 4-phase bursts (`Static-M20 52.5% -> OnlineB20 21.0%`); watermark corner bias on Crop 4 is only `+0.13 sigma` on `PE-bigG` (`4c-NoBR` `55.08%`, `XHS-NoWM` `54.43%`).
+Judgment / 判断: Fully resolved—cross-platform ecological validity is now established across two genuinely contrasting real social platforms (heavy mobile compression vs. moderate ICC-tagged CDN + corner watermark), and the DOCCI (`0.0%`) vs. Reddit (`10.0%`) domain boundary replicates cleanly.
 Criterion / 维度: Evidence
-Resolution / 解决或改判条件: Collect and evaluate at least one additional real mobile social platform (e.g., ~200 matched Xiaohongshu pairs using the same pre-platform originals) under identical frozen Fold-B + Exact-40 protocols.
-Status / 状态: unresolved
+Resolution / 解决或改判条件: Completed in Round 21 (`Table 1`, `Table 2`, `Fig. 4c`, `suppl.pdf` §E Table 4).
+Status / 状态: resolved
 
 ### C002: Matched-FPR 11-Suite Ranking Trade-Off vs. Uncalibrated Raw on Synthetic Chains
 Type / 类型: confirmed_flaw
@@ -151,10 +151,10 @@ Severity / 严重程度: minor
 Location / 位置: Table 1 row 9 (p.6), Prop. 1 (p.3, lines 178–186), `sec/0_abstract.tex`–`sec/4_experiments.tex`
 Evidence / 证据: (1) `check_prose_quality.py` flagged `formulaic_structure/three_labels` and elevated semicolon density (`17` em dashes across 4,332 words); (2) Table 1 row `PosTailCal_0.75 + 5c-PatchLSE` shows 8 `---` cells (explained in footnote); (3) Prop. 1 models crops as independent Gaussians while overlapping 5-crops have spatial correlation.
 Countercheck / 反证复核: Checked `sec/3_method.tex` (Prop. 1 is explicitly titled "Sparse-Evidence Likelihood Ratio Motivation", not an exact correlated-crop theorem) and Table 1's footnote (clearly explains 2View vs. 5c cache coverage).
-Judgment / 判断: Purely cosmetic/polish items; none undermine technical validity.
+Judgment / 判断: Purely cosmetic/polish items; Prop. 1 conditional-independence idealization is now explicitly noted in Sec. 3.2 (Round 21), and none undermine technical validity.
 Criterion / 维度: Clarity
-Resolution / 解决或改判条件: Light prose pass reducing repetitive em dashes/semicolons and noting spatial-correlation idealization in one phrase after Prop. 1.
-Status / 状态: unresolved
+Resolution / 解决或改判条件: Prop. 1 idealization noted; optional light prose trim of remaining dense phrasing/table dashes before camera-ready.
+Status / 状态: partially_resolved
 
 ## 8. 新颖性与相关工作 / Novelty And Positioning
 
@@ -176,7 +176,7 @@ Status / 状态: unresolved
 | `PatchLSE` provides zero-compute sparse-artifact gains without geometry/format shortcuts (Sec. 1, Sec. 3.2, Table 4, Fig. 4a) | Prop. 1 proof (Supp. §A.1), zero-confound $768^2$ matched-format cohorts (`+3.01` to `+6.57 pp`, bootstrap CI > 0), $\beta$ sweep (Supp. Table 4b) | Supported | Core validated contribution (`[C007]` minor Gaussian idealization) |
 | `PosTailCal` suppresses WebP-50 FPR (`21.0% -> 3.0%`), preserves clean photos, stays calibrated across $\alpha \in \{5\%,10\%,15\%\}$, and beats SaySee on 6/6 hosts (Sec. 1, Table 1, Fig. 2a) | Prop. 2 proof (Supp. §A.2), Table 1, Fig. 2a, Supp. Table 2 (6 hosts), Supp. Table 4a ($q$ sweep), Supp. Table 6a (6-host Fold-A gate) | Supported with disclosed trade-off | Strong overall; `wildfake_chain` pAUC & `SigLIP2` ZS residual drift noted `[C002]` |
 | `OnlineB20` locks Stage-2 calls to `~20%` with $O(1/T)$ convergence, delivers `3.21x` RTX 5060 speedup matching unplugged `PE-bigG` (`61.7%`), and boosts 11/11 non-flagship hosts (Sec. 1, Sec. 3.4, Tables 2–3, Fig. 2b, Fig. 3) | Thm. 2 proof (Supp. §A.4), 50-seed stream variance (`20.13%±0.05%`, `61.55%±0.17%`), RTX 5060 interleaved timing (`578.9 ms`, `36.7 us` CPU), routing-agnostic union-bound table (Supp. Table 6b) | Supported with caveat | Joint $\hat\tau_j$ vs. strict Bonferroni $\alpha/2$ TPR gap explicitly disclosed `[C003]` |
-| Generalization to real social-media transcoding (Abstract, Sec. 1, Sec. 4) | 11 public suites (including social chains) + 199 real mobile WeChat pairs | Partially supported | Single real mobile platform (`WeChat`) limits ecological breadth `[C001]` |
+| Generalization to real social-media transcoding (Abstract, Sec. 1, Sec. 4, Tables 1–2, Fig. 4b–c, Supp. Table 4) | 11 public suites + **399 real social-media pairs across two contrasting platforms** (WeChat $5.54\times$ mobile comp. + Xiaohongshu $2.69\times$ ICC-tagged CDN & corner watermark) + lossless `XHS-NoWM` watermark control | Supported | Cross-platform transfer & watermark invariance verified (`[C001]` resolved) |
 
 ## 10. 实验、证明与可复核性 / Evaluation And Reproducibility
 
@@ -184,7 +184,7 @@ Status / 状态: unresolved
 - **Ablation Completeness:** Post-red-team `suppl.pdf` (Appendix F) now covers full sensitivity grids for $q$, $\beta$, and $\eta$ (Tables 4 & 6), the complete 11-suite per-dataset breakdown + `Exact-40` target recalibration (Table 5), automated zero-fake Fold-A gate diagnostics across all 6 VFM hosts (Table 6a), `Random-20%` and `Static-M20` cascade baselines (Table 6b), and exact `36.7 us/img` CPU overhead.
 - **Theoretical Proofs:** All four theoretical results (Prop. 1, Prop. 2, Thm. 1, Thm. 2 + routing-agnostic union bound Eq. 8) are complete, self-contained, and consistent with the implementation.
 - **Artifact & Code Reproducibility:** The accompanying anonymous `code/` package (`zero_fake_plugin` + `verify_plugin_package.py`) runs cleanly on CPU in ~1 second and passes 4/4 automated verification tests (`axis_err=1.11e-16`, `clean_unchanged=100.0%`, `worst-group FPR=4.96%`, `burst call_rate=20.00%`, `union_FPR=0.20%`). Documentation bugs caught earlier in `code/README.md` are resolved.
-- **Primary Remaining Gaps:** Second real mobile platform `[C001]` and qualitative visual crop examples `[C004]`.
+- **Primary Remaining Gaps:** Only minor polish items (`[C005]` training-free baseline scope note, `[C007]` cosmetic prose polish) and transparently bounded theoretical trade-offs (`[C002]`, `[C003]`); major empirical gaps (`[C001]` second real platform, `[C004]` qualitative visual gallery, `[C006]` Broader Impact) are all resolved.
 
 ## 11. 多视角评审与综合意见 / Reviewer Perspectives And Synthesis
 
@@ -201,29 +201,29 @@ Status / 状态: unresolved
 
 - **Reviewer:** AI-Image Forensics & Real-World Robustness Specialist (Role-Based Perspective)
   - **Lens:** Dataset breadth, shortcut elimination, SOTA baselines, visual evidence, real platform validity
-  - **Score / score tendency:** 7/10 (Lean Accept)
+  - **Score / score tendency:** 8/10 (Accept)
   - **Confidence:** 4/5
-  - **Main positive signal:** Decisive falsification of active re-JPEG probes (`-9.72 pp`), zero-confound $768^2$ validation, 12-detector coverage, and 6/6 VFM wins over `SaySee (2026)`.
-  - **Main negative signal:** Only one real mobile platform (`WeChat 199`) `[C001]` and zero qualitative visual crop/failure-case examples `[C004]`.
-  - **Evidence basis:** Sec. 4.1–4.6, Tables 1–4, Figs. 2–4, Supp. Tables 1–5.
-  - **Score-change condition:** Adding a second real mobile platform (e.g., Xiaohongshu ~200 matched pairs) plus a qualitative visual gallery in `suppl.pdf` would plausibly move this perspective to 8/10 (Clear Accept).
+  - **Main positive signal:** Decisive falsification of active re-JPEG probes (`-9.72 pp`), zero-confound $768^2$ validation, 12-detector coverage, 6/6 VFM wins over `SaySee (2026)`, **dual contrasting real-world social platforms (`WeChat` $5.54\times$ + watermarked `Xiaohongshu` $2.69\times$, 399 pairs + lossless `XHS-NoWM` $+0.13\sigma$ watermark control)**, and a verified 3x3 real-image qualitative gallery (`suppl.pdf` §G).
+  - **Main negative signal:** Training-free `AEROBLADE`/`RIGID` baselines are cited rather than tabulated `[C005]`, and `wildfake_chain` shows a disclosed matched-FPR trade-off `[C002]`.
+  - **Evidence basis:** Sec. 4.1–4.6, Tables 1–4, Figs. 2–4, Supp. Tables 1–6 & Supp. §G Fig. 1.
+  - **Score-change condition:** Already at Accept (`8/10`); adding a 3rd Western platform (X/WhatsApp) or `RIGID` row would be pure bonus polish.
 
 - **Reviewer:** Efficient Systems & Reproducibility Specialist (Role-Based Perspective)
   - **Lens:** Latency measurement fidelity, streaming robustness, CPU overhead, artifact quality
   - **Score / score tendency:** 8/10 (Accept)
   - **Confidence:** 5/5
-  - **Main positive signal:** Interleaved RTX 5060 resident timings (`3.21x`, `4.71 GB` VRAM, $\min\cos=0.999999$), `36.7 us/img` CPU overhead, 50-seed variance `±0.05%`, 11/11 Mode B host lifts, and verified anonymous `code/` suite.
-  - **Main negative signal:** Minor prose density and missing adaptive-evasion threat note `[C006]`, `[C007]`.
+  - **Main positive signal:** Interleaved RTX 5060 resident timings (`3.21x`, `4.71 GB` VRAM, $\min\cos=0.999999$), `36.7 us/img` CPU overhead, 50-seed variance `±0.05%`, 11/11 Mode B host lifts across public suites + both WeChat and Xiaohongshu, non-stationary 4-phase Xiaohongshu burst stabilization (`52.5% -> 21.0%`), and verified anonymous `code/` suite.
+  - **Main negative signal:** Minor cosmetic prose density `[C007]`.
   - **Evidence basis:** Sec. 4.4–4.5, Table 2–3, Supp. §E–F, `code/`.
   - **Score-change condition:** Already at Accept; no systems blocker remains.
 
 - **Panel Synthesis:**
-  - **Agreement:** All three perspectives confirm zero fatal flaws, strong experimental/reproducibility discipline, honest falsification, and clear practical value over `SaySee (2026)` and static cascades.
-  - **Disagreement:** The systems lens leans `8/10` (Accept) while the forensics and theory lenses hold at `7/10` (Lean Accept) due to single-platform real-mobile scope `[C001]`, missing qualitative crop visuals `[C004]`, and the Mode B Bonferroni vs. joint-threshold trade-off `[C003]`.
-  - **Decisive accept axis:** Clean zero-fake 12-detector plug-and-play gains + causal shortcut falsification + verified `3.21x` real latency + complete reproducibility package.
-  - **Decisive reject axis:** Skepticism over single-platform WeChat ($N=199$) ecological breadth `[C001]` and the matched-FPR `wildfake_chain` trade-off `[C002]`.
-  - **Unresolved evidence:** Cross-platform mobile transfer (Xiaohongshu/X/WhatsApp) `[C001]` and official ICCV 2027 CFP policy text.
-  - **Final calibrated stance:** **Lean Accept (`7 / 10`, upper band; one high-ROI milestone from `8 / 10` Clear Accept).**
+  - **Agreement:** All three perspectives confirm zero fatal flaws, exemplary empirical and reproducibility discipline, honest causal falsification, decisive wins over `SaySee (2026)` across 6 VFMs and both real social platforms, and verified `3.21x` real latency.
+  - **Disagreement:** The forensics and systems lenses converge on **`8/10` (Accept)** after resolving `[C001]`, `[C004]`, and `[C006]`, while the statistical-theory lens holds at `7/10` (Lean Accept) due to the disclosed `wildfake_chain` trade-off `[C002]` and the joint $\hat\tau_j$ vs. strict Bonferroni $\alpha/2$ Mode B recall gap `[C003]`.
+  - **Decisive accept axis:** Dual-platform real social-media generalization (`WeChat` + watermarked `Xiaohongshu`, 399 pairs) + 12-detector plug-and-play gains + causal shortcut falsification + verified `3.21x` real latency + complete reproducibility & visual gallery.
+  - **Decisive reject axis:** Mild residual skepticism over `wildfake_chain` matched-FPR trade-off `[C002]` and empirical joint vs. Bonferroni $\alpha/2$ Mode B thresholding `[C003]` (both transparently proved/disclosed).
+  - **Unresolved evidence:** Official ICCV 2027 CFP policy text (not yet published) and optional training-free `RIGID` baseline `[C005]`.
+  - **Final calibrated stance:** **Clear Accept (`8 / 10`, `accept`).**
 
 ## 12. 维度评分与置信度 / Critical Reviewer Ratings
 
@@ -233,38 +233,37 @@ Status / 状态: unresolved
 |:---|:---:|:---:|:---|:---|
 | Novelty / 新颖性 | 4 | 4 | Sec. 1, Sec. 3.2–3.4, Table 1, Supp. Table 2 (clean synthesis of `PatchLSE`, one-sided `PosTailCal` + zero-fake Fold-A gate, and three-way `OnlineB20`, decisively beating `SaySee`) | Deducted 1 pt: individual mathematical primitives adapt established LLR/orthogonal-GDA/split-conformal/ACI mechanisms rather than introducing a fundamentally new representation; unlikely to reach 5 without a new learning-theoretic paradigm |
 | Soundness / 正确性 | 4 | 4 | Sec. 3.1–3.4, Props. 1–2, Thms. 1–2, Remark 1, Supp. §A, Supp. Table 5–6 (photo-disjoint LOSO protocol, exact $k$-th conformal, complete proofs, honest caveats) | Deducted 1 pt: `[C002]` authentic-only drift subtraction trades `-11.3 pp` pAUC on `wildfake_chain`, and `[C003]` Mode B default `61.7%` parity uses non-exchangeable joint $\hat\tau_j$ whereas strict Bonferroni $\alpha/2$ drops TPR `-7.89 pp` |
-| Evidence / 证据 | 4 | 4 | Sec. 4.1–4.6, Tables 1–4, Figs. 2–4, Supp. Tables 1–6 & Supp. §G Fig. 1 (12 detectors, 31 cohorts, causal kill-test, $768^2$ controls, 50-seed variance, $q/\beta/\eta$ sweeps, real RTX 5060 latency, 3x3 real-image qualitative gallery) | Deducted 1 pt: `[C001]` real smartphone testing is still limited to a single platform (`WeChat`, $N=199$); `[C004]` qualitative visual gallery is now resolved; adding Xiaohongshu ~200 matched pairs could raise Evidence to 5 |
-| Significance / 意义 | 4 | 4 | Abstract, Sec. 1, Sec. 4.3–4.5, Tables 2–3, Figs. 2–3 (exposes 6-SOTA WeChat collapse, reframes unknown/high/bursty $\pi$, boosts 11/11 non-flagship hosts at `3.21x` speedup) | Deducted 1 pt: Stage-2 ceiling still relies on a large frozen open VFM (`PE-Core-bigG`, 1.88B) and requires 40 unlabeled authentic target images under non-photographic web shifts; multi-platform real mobile proof `[C001]` would raise practical impact toward 5 |
-| Clarity / 清晰度 | 4 | 5 | `main.pdf` pp. 1–8, `suppl.pdf` pp. 1–6, Figs. 1–4 & Supp. Fig. 1, `check_prose_quality.py` (strict 8.00-page balance, genuine Times typography, zero warnings, clean visual hierarchy) | Deducted 1 pt: `[C007]` dense Sec. 4.4–4.6 compression, 8 `---` cells in Table 1 row 9, and mild prose-checker warnings (`formulaic_structure/three_labels`, `17` em dashes); light editing pass could raise to 5 |
-| Reproducibility / 可复核性 | 5 | 5 | `code/zero_fake_plugin/*.py`, `code/verify_plugin_package.py` (4/4 passing tests), Supp. §A–G, exact sample counts, hyperparameters, seeds, and RTX 5060 protocol | Clear strength; maintain exact script/data hashes through camera-ready |
-| Ethics / Limitations / 伦理与局限 | 5 | 5 | Remark 1, Sec. 4.6 (`Honest failure boundaries`), Supp. §B (12-cohort falsification), Supp. §E (WeChat DOCCI vs. Reddit autopsy + `Broader Impact and Adaptive Threat Model` `[C006]`), Supp. §G (honest failure gallery) | Clear strength after resolving `[C006]`; transparent disclosure of negative results, domain boundaries, triage-only role, and adaptive-evasion risks |
+| Evidence / 证据 | 5 | 5 | Sec. 4.1–4.6, Tables 1–4, Figs. 2–4, Supp. Tables 1–6 & Supp. §G Fig. 1 (12 detectors, 33 cohorts, **399 real social-media pairs across two contrasting platforms [WeChat + watermarked Xiaohongshu] + lossless watermark ablation**, causal kill-test, $768^2$ controls, 50-seed variance, $q/\beta/\eta$ sweeps, real RTX 5060 latency, 3x3 real-image qualitative gallery) | Clear strength after resolving `[C001]` and `[C004]`; comprehensive, leak-free, dual-platform empirical verification |
+| Significance / 意义 | 4 | 4 | Abstract, Sec. 1, Sec. 4.3–4.5, Tables 2–3, Figs. 2–4 (exposes 6-SOTA collapse on WeChat and persistent weakness on Xiaohongshu, reframes unknown/high/bursty $\pi$, boosts 11/11 non-flagship hosts across public suites & both real platforms at `3.21x` speedup) | Strong 4/5: dual-platform real validation substantially strengthens operational weight; held at 4 rather than 5 because Stage-2 still relies on a 1.88B open VFM and 40 unlabeled target images under non-photographic web shifts |
+| Clarity / 清晰度 | 4 | 5 | `main.pdf` pp. 1–8, `suppl.pdf` pp. 1–7, Figs. 1–4 (3-panel dual-platform Fig. 4) & Supp. Fig. 1 (strict 8.00-page balance, genuine Times typography, zero warnings, Prop. 1 idealization noted) | Deducted 1 pt: `[C007]` dense Sec. 4 compression and 8 `---` cells in Table 1 row 9; light stylistic polish before camera-ready could reach 5 |
+| Reproducibility / 可复核性 | 5 | 5 | `code/zero_fake_plugin/*.py`, `code/verify_plugin_package.py` (4/4 passing tests), Supp. §A–G, exact sample counts, hyperparameters, seeds, RTX 5060 protocol, and verified block-streamed parity (`min_cos=0.999969`) | Clear strength; maintain exact script/data hashes through camera-ready |
+| Ethics / Limitations / 伦理与局限 | 5 | 5 | Remark 1, Sec. 4.6 (`Honest failure boundaries and watermark-invariance audit`), Supp. §B (12-cohort falsification), Supp. §E (dual-platform DOCCI/Reddit autopsy + watermark control + `Broader Impact and Adaptive Threat Model` `[C006]`), Supp. §G (honest failure gallery) | Clear strength; exemplary disclosure of negative results, watermark controls, domain boundaries, triage-only role, and adaptive-evasion risks |
 
-**Overall:** 7/10 | **Scholarly Confidence:** 4/5
+**Overall:** 8/10 | **Scholarly Confidence:** 4/5
 
-**Recommendation:** weak-accept
-**Verdict:** High-edge Lean Accept (`7/10`, with two `5/5` criteria—Reproducibility and Ethics/Limitations—and zero fatal flaws). With `[C004]` qualitative visuals and `[C006]` Broader Impact now resolved, adding a second real smartphone platform (Xiaohongshu ~200 matched pairs) `[C001]` is the single remaining high-ROI milestone to push cleanly into `8/10` (Clear Accept) for ICCV 2027.
+**Recommendation:** accept
+**Verdict:** **Clear Accept (`8/10`, with three `5/5` criteria—Evidence, Reproducibility, Ethics/Limitations—zero dimensions below `4/5`, and zero fatal flaws).** Resolving `[C001]` with a full 12-detector + SaySee + watermark-ablation Real Xiaohongshu ($n=200$) evaluation—following `[C004]` (3x3 real-image qualitative gallery) and `[C006]` (Broader Impact & Adaptive Threat Model)—brings the manuscript cleanly into ICCV 2027 Clear Accept territory.
 
 | Change | Condition | Likely affected dimensions | Expected movement |
 | --- | --- | --- | --- |
-| Raise score | Add matched real-device Xiaohongshu (~200 pairs) cross-platform evaluation `[C001]` across all 12 detectors + `SaySee` | Evidence, Significance | Could move from `7/10` (Lean Accept) to `8/10` (Clear Accept); not guaranteed |
-| Lower score | Second real mobile platform reveals severe uncalibrated drift or collapse not seen on WeChat, or an official ICCV 2027 CFP rule introduces a mandatory disclosure omitted from submission | Evidence, Soundness | Could move from `7/10` to `5–6/10` (Borderline) |
-| No quick change | Eliminating the `wildfake_chain` matched-FPR trade-off `[C002]` or tightening the Bonferroni $\alpha/2$ dynamic-cascade recall gap `[C003]` without losing distribution-free guarantees | Soundness, Novelty | Unlikely before March 2027 without a new calibration/conformal algorithm |
+| Raise score | Novel generator-invariant drift estimator eliminating the `wildfake_chain` trade-off `[C002]` plus a tighter correlation-aware online-conformal bound closing `[C003]` | Soundness, Novelty | Could move from `8/10` (Accept) toward `9/10` (Strong Accept / Spotlight); requires new theory |
+| Lower score | An official ICCV 2027 CFP rule introduces a mandatory disclosure omitted from submission, or rebuttal fails to defend `[C002]`/`[C003]` trade-offs clearly | Soundness, Clarity | Could slip back from `8/10` to `7/10` (Lean Accept) |
+| No quick change | Adding a 3rd Western platform (X/WhatsApp) or `RIGID` row `[C005]` | Evidence | Incremental polish; Evidence is already `5/5` |
 
 ## 13. 作者关键问题与改判条件 / Questions And Decision Conditions
 
-1. **Cross-Platform Real Mobile Transfer (`[C001]`, substantive evidence addition):** Does the severe 6-SOTA collapse (`42%–55%` AUROC) and our zero-fake plugin's lead over `Raw` and `SaySee` replicate on a second independent real smartphone social platform (e.g., Xiaohongshu) with different resizing/sharpening/compression pipelines? *Decision impact:* Positive replication directly resolves `[C001]` and strengthens Evidence/Significance toward `8/10`.
-2. **Qualitative Visual Forensics Intuition (`[C004]`, presentation/evidence addition):** What do the specific spatial crops amplified by `PatchLSE` and the authentic WebP-50 / Reddit meme cases rescued (or missed) by `PosTailCal` look like visually? *Decision impact:* Adding 2–3 representative visual rows in `suppl.pdf` closes an ICCV-specific visual-evidence gap.
-3. **Default Operating Choice in Mode B (`[C003]`, clarification):** In deployment when strict adversarial-stream FPR control matters more than maximizing recall, should practitioners default to separate-$\alpha$ (`CF-Max = 4.12%`, `11-TPR = 58.58%`) or Bonferroni $\alpha/2$ (`CF-Max = 2.07%`, `11-TPR = 53.66%`) rather than joint $\hat\tau_j$? *Decision impact:* Clarifying the recommended risk-tier mapping cleanly handles theory-reviewer questions during rebuttal.
-4. **Adaptive Adversaries & Web-Domain Detection (`[C006]`, clarification):** How vulnerable is `PosTailCal` to an attacker intentionally adding WebP-50 noise to synthetic images so $b(z) > \delta_{0.75}$ lowers the synthetic score, and how should a moderation pipeline detect non-photographic web shifts automatically? *Decision impact:* A brief threat-model note in Supp. §E resolves ethics/robustness scrutiny.
+1. **Default Operating Choice in Mode B (`[C003]`, clarification):** In deployment when strict adversarial-stream FPR control matters more than maximizing recall, should practitioners default to separate-$\alpha$ (`CF-Max = 4.12%`, `11-TPR = 58.58%`) or Bonferroni $\alpha/2$ (`CF-Max = 2.07%`, `11-TPR = 53.66%`) rather than joint $\hat\tau_j$? *Decision impact:* Clarifying the risk-tier mapping cleanly handles theory-reviewer questions during rebuttal.
+2. **WildFake-Chain Trade-Off Scope (`[C002]`, clarification):** Why does authentic-only `PosTailCal` trade `-11.3 pp` pAUC on 6-step `wildfake_chain` while winning on `mllmgenset_chain` (`+6.3 pp` Exact-40), real WeChat (`+8.9 pp` vs. SaySee), and real Xiaohongshu (`+9.9 pp` vs. SaySee)? *Decision impact:* Grounding the rebuttal in Remark 1 (diffusion-era vs. 2026 MLLM class-conditional drift geometry) preserves `4/5` Soundness cleanly.
+3. **Training-Free Baselines Scope (`[C005]`, minor completeness):** Clarify in one sentence why `AEROBLADE` (latent diffusion AE reconstruction) is architecturally mismatched to 2026 non-latent MLLM generators and whether `RIGID` exhibits similar compression fragility. *Decision impact:* Minor polish item; does not affect Accept verdict.
 
 ## 14. 修改优先级与复审记录 / Action Priorities And Re-Review
 
 | ID | Priority / severity | Required change | Why it matters | Status / version |
 | --- | --- | --- | --- | --- |
-| C001 | P1 / major | Collect & evaluate ~200 matched real-device Xiaohongshu pairs (same pre-platform source pack as WeChat) across all 12 detectors + `SaySee`, and integrate into Fig. 4b / Table 1 | Eliminates single-platform (`WeChat`-only) generalization critique—highest-ROI upgrade from `7/10` to `8/10` | unresolved (source zip handed off in Round 18) |
-| C004 | P1 / major | Add a 1-page qualitative visual gallery in `suppl.pdf` showing `PatchLSE` localized synthetic crops, `PosTailCal` rescued WebP-50 authentic photos, and a `Reddit` non-photographic failure case | Satisfies ICCV visual-evidence expectations (`venue-review-styles.md`) | resolved (Round 20, `suppl.pdf` §G p.6) |
-| C006 | P2 / minor | Add a concise Broader Impact & Adaptive Evasion Threat Model paragraph in `suppl_main.tex` §E | Closes ethics & adversarial-robustness disclosure | resolved (Round 20, `suppl.pdf` §E p.3) |
-| C007 | P2 / minor | Light prose polish trimming excess em dashes/semicolons flagged by `check_prose_quality.py` and noting crop-correlation idealization in Prop. 1 | Polishes readability toward `5/5` Clarity without altering 8.00-page fit | unresolved |
-| C005 | P3 / minor | Clarify `AEROBLADE`/`RIGID` architectural scope in Sec. 2 (or add optional `RIGID` row on WeChat/Xiaohongshu) | Closes training-free baseline comparison completeness | unresolved |
+| C001 | P1 / major | Collect & evaluate 200 matched real-device Xiaohongshu pairs (same source pack as WeChat) across all 12 detectors + `SaySee` + watermark control, and integrate into Tables 1–2, Fig. 4c, and Supp. Table 4 | Eliminates single-platform (`WeChat`-only) generalization critique—decisive upgrade from `7/10` to `8/10` | **resolved** (Round 21, `real-xiaohongshu-platform/`, `main.pdf` Tables 1–2 & Fig. 4c, `suppl.pdf` Table 4) |
+| C004 | P1 / major | Add a 1-page qualitative visual gallery in `suppl.pdf` showing `PatchLSE` localized synthetic crops, `PosTailCal` rescued WebP-50 authentic photos, and a `Reddit` non-photographic failure case | Satisfies ICCV visual-evidence expectations (`venue-review-styles.md`) | **resolved** (Round 20, `suppl.pdf` §G p.7) |
+| C006 | P2 / minor | Add a concise Broader Impact & Adaptive Evasion Threat Model paragraph in `suppl_main.tex` §E | Closes ethics & adversarial-robustness disclosure | **resolved** (Round 20, `suppl.pdf` §E p.4) |
+| C007 | P2 / minor | Note crop-independence idealization in Prop. 1 and polish remaining dense phrasing/table dashes | Polishes readability toward `5/5` Clarity without altering 8.00-page fit | partially_resolved (Prop. 1 noted in Round 21; cosmetic prose optional) |
+| C005 | P3 / minor | Clarify `AEROBLADE`/`RIGID` architectural scope in Sec. 2 (or add optional `RIGID` row in camera-ready) | Closes training-free baseline comparison completeness | unresolved (optional polish) |
 | C002 | Tracked / major | Retain transparent Remark 1 + Supp. Table 5 disclosure of `wildfake_chain` matched-FPR trade-off | Prevents reviewer ambush; honest scientific boundary | partially_resolved (patched in Round 17) |
 | C003 | Tracked / major | Retain routing-agnostic union-bound proof (Supp. §A.4), Supp. Table 6b, and `strict_union_bound=True` in `code/` | Prevents conformal exchangeability kill-shot | partially_resolved (patched in Round 17) |

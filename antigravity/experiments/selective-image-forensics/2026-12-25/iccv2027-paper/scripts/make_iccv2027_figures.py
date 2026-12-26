@@ -453,70 +453,54 @@ def make_fig3_pareto_and_multihost():
 
 
 # =============================================================================
-# FIGURE 4: Zero-Confound Patch Pooling Verification + Real WeChat Prevalence Curves
+# FIGURE 4: Zero-Confound Patch Pooling + Dual Real Social-Media Platforms (WeChat & Xiaohongshu)
 # =============================================================================
 def make_fig4_causal_and_wechat():
     st2 = json.loads((EXP_ROOT / "prehistory-format-killtest/stage2_sq768_patch_summary.json").read_text(encoding="utf-8"))
     prev_d = json.loads((EXP_ROOT / "prevalence-and-operating-point-audit/prevalence_audit_summary.json").read_text(encoding="utf-8"))
     s6_d = json.loads((EXP_ROOT / "sota-6detectors-plugin-benchmark/sota_6detectors_summary.json").read_text(encoding="utf-8"))
+    xhs_d = json.loads((EXP_ROOT / "real-xiaohongshu-platform/xhs_12detectors_summary.json").read_text(encoding="utf-8"))
 
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11.8, 4.05), gridspec_kw={"wspace": 0.26})
+    fig, (ax1, ax2, ax3) = plt.subplots(1, 3, figsize=(14.4, 3.85), gridspec_kw={"width_ratios": [1.05, 1.0, 1.0], "wspace": 0.25})
 
-    # Panel (a): Zero-Confound 768x768 ExactConformal TPR gains (Patch_LSE50 & Patch_Top2 vs Raw_5Mean)
-    # Plus inset/highlight of falsified -ds_jpeg50 (-9.72 pp on of_reddit_jpeg_q75)
+    # Panel (a): Zero-Confound 768x768 & WeChat ExactConformal TPR gains (Patch_LSE50 & Patch_Top2 vs Raw_5Mean)
     cohorts = [
-        ("PE-bigG\nReddit 768", "PE-Core-bigG-14-448", "of_reddit_sq768_jpeg"),
-        ("PE-bigG\nAIVR-PNG", "PE-Core-bigG-14-448", "aivr_sq768_png"),
-        ("PE-bigG\nWeChat", "PE-Core-bigG-14-448", "wx_post_real_mobile"),
-        ("PE-L\nReddit 768", "PE-Core-L-14-336", "of_reddit_sq768_jpeg"),
-        ("PE-L\nWildFake", "PE-Core-L-14-336", "wildfake_sq768_jpeg"),
+        ("bigG\nRed768", "PE-Core-bigG-14-448", "of_reddit_sq768_jpeg"),
+        ("bigG\nAIVR", "PE-Core-bigG-14-448", "aivr_sq768_png"),
+        ("bigG\nWeChat", "PE-Core-bigG-14-448", "wx_post_real_mobile"),
+        ("PE-L\nRed768", "PE-Core-L-14-336", "of_reddit_sq768_jpeg"),
+        ("PE-L\nWildF.", "PE-Core-L-14-336", "wildfake_sq768_jpeg"),
     ]
     cx = np.arange(len(cohorts))
-    bw = 0.34
-    dlse = []
-    dtop = []
+    bw = 0.35
+    dlse, dtop = [], []
     for _, bk, ck in cohorts:
         base_t = st2[bk][ck]["Raw_5MeanEmb"]["exact_tpr"] * 100
         dlse.append(st2[bk][ck]["Patch_LSE50"]["exact_tpr"] * 100 - base_t)
         dtop.append(st2[bk][ck]["Patch_Top2"]["exact_tpr"] * 100 - base_t)
 
     b1 = ax1.bar(cx - bw/2, dlse, bw, label="Patch_LSE50 ($\\beta=50$)", color="#7AC2B8", edgecolor=C_TEAL, lw=0.95)
-    b2 = ax1.bar(cx + bw/2, dtop, bw, label="Patch_Top2 (top-2 mean)", color="#9AC5E6", edgecolor=C_BLUE, lw=0.95)
+    b2 = ax1.bar(cx + bw/2, dtop, bw, label="Patch_Top2 (top-2)", color="#9AC5E6", edgecolor=C_BLUE, lw=0.95)
     ax1.axhline(0, color=C_INK, lw=0.9)
-    for bars, col, xshift in [(b1, C_TEAL, -0.055), (b2, C_BLUE, +0.055)]:
+    for bars, col, xshift in [(b1, C_TEAL, -0.05), (b2, C_BLUE, +0.05)]:
         for bar in bars:
             h = bar.get_height()
-            ax1.text(bar.get_x() + bar.get_width()/2 + xshift, h + 0.16, f"+{h:.2f}", ha="center", va="bottom", fontsize=6.9, color=col, fontweight="bold")
+            ax1.text(bar.get_x() + bar.get_width()/2 + xshift, h + 0.16, f"+{h:.1f}", ha="center", va="bottom", fontsize=6.8, color=col, fontweight="bold")
 
     ax1.set_xticks(cx)
-    ax1.set_xticklabels([c[0] for c in cohorts], fontsize=7.9)
-    ax1.set_ylabel("Exact-Conformal TPR Gain vs. 5-Crop Mean (pp)", fontsize=8.6)
+    ax1.set_xticklabels([c[0] for c in cohorts], fontsize=7.6)
+    ax1.set_ylabel("Exact-Conformal TPR Gain (pp)", fontsize=8.4)
     ax1.set_ylim(0, 9.8)
-    ax1.set_title("(a) Zero-Confound 768$\\times$768 & WeChat Patch Pooling Gains", fontsize=9.5, fontweight="bold", pad=8)
+    ax1.set_title("(a) Zero-Confound $768^2$ Patch Pooling", fontsize=9.2, fontweight="bold", pad=7)
     ax1.grid(axis="y", color=C_GRID, lw=0.7)
     ax1.set_axisbelow(True)
     ax1.spines["top"].set_visible(False)
     ax1.spines["right"].set_visible(False)
-    ax1.legend(frameon=True, facecolor="#FFFFFF", edgecolor=C_GRID, fontsize=7.4, loc="upper left")
-    ax1.text(0.98, 0.97, "Falsified Control: active re-JPEG\nflips to $-9.72$ pp on Reddit",
-             transform=ax1.transAxes, ha="right", va="top", fontsize=7.1, color=C_CORAL,
-             bbox=dict(boxstyle="round,pad=0.32", facecolor=C_CORAL_LT, edgecolor=C_CORAL, lw=0.8))
+    ax1.legend(frameon=True, facecolor="#FFFFFF", edgecolor=C_GRID, fontsize=7.0, loc="upper left")
+    ax1.text(0.98, 0.97, "Falsified Control:\nre-JPEG $-9.72$ pp",
+             transform=ax1.transAxes, ha="right", va="top", fontsize=6.9, color=C_CORAL,
+             bbox=dict(boxstyle="round,pad=0.28", facecolor=C_CORAL_LT, edgecolor=C_CORAL, lw=0.8))
 
-    # Panel (b): Real Mobile WeChat 199 F1 across Prevalence Spectrum pi in [5%, 70%]
-    pis = [5, 10, 20, 30, 50, 70]
-    wx_p = prev_d["part1_prevalence_spectrum"]["wechat_exact40_bigG"]
-    curves = [
-        ("5c_PatchLSE50_PosTail_q75", "Ours: PE-bigG + PosTail + 5c-LSE", C_TEAL, "o", "-", 2.3),
-        ("Raw_Grp", "PE-bigG Raw (Unplugged)", C_BLUE, "s", "--", 1.5),
-        ("SaySee_Grp", "PE-bigG + SaySee (2026)", C_AMBER, "^", "-.", 1.6),
-    ]
-    for key, lbl, col, mk, ls, lw in curves:
-        ys = [wx_p[key]["by_pi"][str(p)]["f1"] * 100 for p in pis]
-        ax2.plot(pis, ys, marker=mk, color=col, lw=lw, ls=ls, markersize=5.5, label=lbl, zorder=4)
-        ax2.text(71.2, ys[-1], f"{ys[-1]:.1f}%", va="center", ha="left", fontsize=7.3, color=col, fontweight="bold")
-
-    # Best & worst of ALL 6 Published 2024-2025 Supervised SOTAs on Real Mobile WeChat!
-    # DRCT-ConvB (4.51% TPR @ 4.88% FPR) is the highest of the 6, FatFormer (1.36%) is the lowest
     def f1_vec(tpr, fpr=0.0488):
         out = []
         for p in pis:
@@ -525,23 +509,72 @@ def make_fig4_causal_and_wechat():
             out.append(2 * tp / (2 * tp + fp + fn) * 100)
         return out
 
-    sota_hi = f1_vec(s6_d["mode_a_risk_and_patch"]["DRCT-ConvNeXt-B (ICML'24)"]["+Grp-CP@5%"]["wx_exact40_tpr"])
-    sota_lo = f1_vec(s6_d["mode_a_risk_and_patch"]["FatFormer (CVPR'24)"]["+Grp-CP@5%"]["wx_exact40_tpr"])
-    ax2.fill_between(pis, sota_lo, sota_hi, color=C_CORAL_LT, alpha=0.85, edgecolor=C_CORAL, lw=0.9,
-                     label="All 6 Published 2024–25 SOTAs\n(DRCT / RINE / FatFormer / B-Free / DDA)")
-    ax2.text(50, 12.0, "6 Supervised SOTAs collapse:\nF1 = 2.6%–8.4% (TPR 1.4%–4.5%)", ha="center", va="bottom",
-             fontsize=7.5, color=C_CORAL, fontweight="bold")
+    pis = [5, 10, 20, 30, 50, 70]
 
-    ax2.set_xlabel("Real-World Fake Image Prevalence $\\pi$ (%)", fontsize=8.8)
-    ax2.set_ylabel("F1 Score on Real Mobile WeChat (FPR = 4.88%, %)", fontsize=8.6)
-    ax2.set_xlim(2, 81)
-    ax2.set_ylim(0, 76)
-    ax2.set_title("(b) Real Mobile WeChat Across Prevalence $\\pi \\in [5\\%, 70\\%]$", fontsize=9.5, fontweight="bold", pad=8)
+    # Panel (b): Real Mobile WeChat 199 (5.54x mobile compression, Q_DC=9, no watermark)
+    wx_p = prev_d["part1_prevalence_spectrum"]["wechat_exact40_bigG"]
+    curves_wx = [
+        ("5c_PatchLSE50_PosTail_q75", "Ours: PosTail+5c-LSE", C_TEAL, "o", "-", 2.2),
+        ("Raw_Grp", "PE-bigG Raw", C_BLUE, "s", "--", 1.45),
+        ("SaySee_Grp", "SaySee (2026)", C_AMBER, "^", "-.", 1.55),
+    ]
+    for key, lbl, col, mk, ls, lw in curves_wx:
+        ys = [wx_p[key]["by_pi"][str(p)]["f1"] * 100 for p in pis]
+        ax2.plot(pis, ys, marker=mk, color=col, lw=lw, ls=ls, markersize=5.0, label=lbl, zorder=4)
+        dy_t = 1.6 if key == "5c_PatchLSE50_PosTail_q75" else (-1.8 if key == "Raw_Grp" else 0.0)
+        ax2.text(71.2, ys[-1] + dy_t, f"{ys[-1]:.1f}%", va="center", ha="left", fontsize=7.0, color=col, fontweight="bold")
+
+    wx_sota_hi = f1_vec(s6_d["mode_a_risk_and_patch"]["DRCT-ConvNeXt-B (ICML'24)"]["+Grp-CP@5%"]["wx_exact40_tpr"])
+    wx_sota_lo = f1_vec(s6_d["mode_a_risk_and_patch"]["FatFormer (CVPR'24)"]["+Grp-CP@5%"]["wx_exact40_tpr"])
+    ax2.fill_between(pis, wx_sota_lo, wx_sota_hi, color=C_CORAL_LT, alpha=0.85, edgecolor=C_CORAL, lw=0.9,
+                     label="6 Published 2024–25 SOTAs")
+    ax2.text(44, 11.5, "6 SOTAs collapse:\nF1 2.6–8.4% (TPR 1.4–4.5%)", ha="center", va="bottom",
+             fontsize=7.0, color=C_CORAL, fontweight="bold")
+
+    ax2.set_xlabel("Fake Prevalence $\\pi$ (%)", fontsize=8.4)
+    ax2.set_ylabel("F1 @ Exact-40 (FPR = 4.88%, %)", fontsize=8.4)
+    ax2.set_xlim(2, 83)
+    ax2.set_ylim(0, 82)
+    ax2.set_title("(b) Real WeChat ($n{=}199$, $5.54\\times$ Comp.)", fontsize=9.2, fontweight="bold", pad=7)
     ax2.grid(True, color=C_GRID, lw=0.7)
     ax2.set_axisbelow(True)
     ax2.spines["top"].set_visible(False)
     ax2.spines["right"].set_visible(False)
-    ax2.legend(frameon=True, facecolor="#FFFFFF", edgecolor=C_GRID, fontsize=7.2, loc="center right", bbox_to_anchor=(0.99, 0.42))
+    ax2.legend(frameon=True, facecolor="#FFFFFF", edgecolor=C_GRID, fontsize=6.8, loc="upper left")
+
+    # Panel (c): Real Xiaohongshu 200 (2.69x CDN, Q_DC=3, ICC-tagged + corner watermark)
+    bg_xhs = xhs_d["part1_vfm_6hosts"]["1. PE-Core-bigG (Say Zero-Shot)"]
+    xhs_curves = [
+        ("PosTail_q75_5cPatchLSE50_Grp", "Ours: PosTail+5c-LSE", C_TEAL, "o", "-", 2.2),
+        ("Raw_Grp", "PE-bigG Raw", C_BLUE, "s", "--", 1.45),
+        ("SaySee_Grp", "SaySee (2026)", C_AMBER, "^", "-.", 1.55),
+    ]
+    for key, lbl, col, mk, ls, lw in xhs_curves:
+        ys = f1_vec(bg_xhs[key]["ex40_tpr"], bg_xhs[key]["ex40_fpr"])
+        ax3.plot(pis, ys, marker=mk, color=col, lw=lw, ls=ls, markersize=5.0, label=lbl, zorder=4)
+        dy_t = 2.2 if key == "PosTail_q75_5cPatchLSE50_Grp" else (-2.6 if key == "Raw_Grp" else 0.0)
+        ax3.text(71.2, ys[-1] + dy_t, f"{ys[-1]:.1f}%", va="center", ha="left", fontsize=7.0, color=col, fontweight="bold")
+
+    xhs_sotas = xhs_d["part2_sota_6detectors"]
+    sota_ex40 = [xhs_sotas[k]["+Grp-CP@5%"]["ex40_tpr"] for k in xhs_sotas]
+    xhs_sota_hi = f1_vec(max(sota_ex40), 0.0488)
+    xhs_sota_lo = f1_vec(min(sota_ex40), 0.0488)
+    ax3.fill_between(pis, xhs_sota_lo, xhs_sota_hi, color=C_CORAL_LT, alpha=0.85, edgecolor=C_CORAL, lw=0.9,
+                     label="6 Published 2024–25 SOTAs")
+    ax3.text(44, 15.0, "6 SOTAs max 19.7% TPR\n(DDA; B-Free 13.9%, others <9%)", ha="center", va="center",
+             fontsize=6.8, color=C_CORAL, fontweight="bold")
+    ax3.text(0.03, 0.96, "Watermark corner\nshift: $+0.13\\sigma$ only",
+             transform=ax3.transAxes, ha="left", va="top", fontsize=6.9, color=C_TEAL, fontweight="bold",
+             bbox=dict(boxstyle="round,pad=0.28", facecolor=C_TEAL_LT, edgecolor=C_TEAL, lw=0.8))
+
+    ax3.set_xlabel("Fake Prevalence $\\pi$ (%)", fontsize=8.4)
+    ax3.set_xlim(2, 83)
+    ax3.set_ylim(0, 82)
+    ax3.set_title("(c) Real Xiaohongshu ($n{=}200$, $2.69\\times$+WM)", fontsize=9.2, fontweight="bold", pad=7)
+    ax3.grid(True, color=C_GRID, lw=0.7)
+    ax3.set_axisbelow(True)
+    ax3.spines["top"].set_visible(False)
+    ax3.spines["right"].set_visible(False)
 
     save_fig(fig, "fig4_causal_and_wechat")
 

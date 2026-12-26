@@ -7,11 +7,11 @@
 | 路径 | 说明 | 核验状态 |
 |---|---|---|
 | `main.pdf` / `main.tex` | ICCV 2027 匿名双栏主论文（**严格 8.00 页正文** + 第 9–10 页共 26 条参考文献） | Tectonic 零报错编译，零 Overfull / 字体 / 引用警告，全 10 页逐页目视过关 |
-| `suppl.pdf` / `suppl_main.tex` | 独立补充材料（6 页：完整定理/命题与联合界证明 + 12 组因果证伪全表 + 6 宿主 SaySee 完整横评表 + 全流行率与三路路由分解表 + §E Broader Impact 与对抗逃逸说明 + §F 超参/11 套件/自动门控/50 种子表 + §G 3×3 真实图片定性可视化与失败案例图） | Tectonic 零报错编译，零警告，全 6 页逐页目视过关 |
+| `suppl.pdf` / `suppl_main.tex` | 独立补充材料（7 页：完整定理/命题与联合界证明 + 12 组因果证伪全表 + 6 宿主 SaySee 完整横评表 + 全流行率与三路路由分解表 + §E 微信/小红书双真实平台 12 鉴伪器与水印消融全表 Table 4 及 Broader Impact + §F 超参/11 套件/自动门控/50 种子表 + §G 3×3 真实图片定性可视化与失败案例图） | Tectonic 零报错编译，零警告，全 7 页逐页目视过关 |
 | `figures/fig1_pipeline.pdf` | 图 1：离线双阶段零假图准备 + 在线 Mode A / Mode B 三路在线预算级联总流程 | 矢量 PDF，零重叠，已目视复核 |
 | `figures/fig2_prevalence_and_alpha.pdf` | 图 2：高假图率 $\alpha \in \{5\%,10\%,15\%\}$ 切档对比 + 非平稳突发假图潮（$5\%\to 50\%\to 30\%\to 5\%$）级联稳定性 | 矢量 PDF，直接从 JSON 读取数据绘制 |
 | `figures/fig3_pareto_and_multihost.pdf` | 图 3：RTX 5060 实测速度–精度帕累托曲线 vs 纯旗舰 `PE-bigG` + 全 11 个非旗舰宿主（含 6 大 2024–2025 顶会 SOTA）Mode B 提点哑铃图 | 矢量 PDF，直接从 JSON 读取数据绘制 |
-| `figures/fig4_causal_and_wechat.pdf` | 图 4：严格 `768×768` 零捷径图块汇聚增益 + 真实手机微信全流行率 $\pi \in [5\%,70\%]$ 曲线（vs SaySee 与 6 大监督 SOTA） | 矢量 PDF，直接从 JSON 读取数据绘制 |
+| `figures/fig4_causal_and_wechat.pdf` | 图 4（三联图）：(a) 严格 `768×768` 零捷径图块汇聚增益 + (b) 真实手机微信（$n{=}199$，$5.54\times$）全流行率曲线 + (c) 真实小红书（$n{=}200$，$2.69\times$+水印）全流行率曲线 | 矢量 PDF，直接从 JSON 读取数据绘制 |
 | `figures/fig_suppl_qualitative.pdf` | 补充材料图 1：3×3 真实图片定性可视化案例图（WeChat 局部假块 `PatchLSE` 救回 + WebP-50 真图 `PosTailCal` 救回 + Reddit 域偏移误报与 DOCCI 对照） | 高清图，零重叠，已目视复核 |
 | `scripts/make_iccv2027_figures.py` / `make_suppl_qualitative_figure.py` | 主文 4 张矢量主图 + 补充材料 3×3 定性图一键复现脚本 | 可重复运行 |
 | `code/` | 干净、自包含、100% 双盲匿名的插件参考代码包（`zero_fake_plugin` + `verify_plugin_package.py`） | 4/4 单元测试与定理验证全部 PASS |
