@@ -260,3 +260,19 @@
 1. 只读定位并核验了本机 D 盘现成的原始未压缩上传源图包 `D:\research\vfm-risk-forensics\export_real_platform_200\real_platform_200_input.zip`（`101.2 MB`，共 200 张图 `img_0001.jpg`–`img_0200.jpg`，与微信 199 对实测同源，100 张未见真图 + 100 张 2026 四大 MLLM 假图，全部统一 1024px 长边 JPEG Q98 4:4:4，未做重复拷贝以节省磁盘）。
 2. 提供小红书手机端实测采集的标准化操作要点（私密笔记分批发布、关滤镜/裁剪、尽量在设置中关闭保存水印、回传 D 盘无需手动重命名，后端将通过感知哈希与视觉相似度自动 1-to-1 对齐）。
 3. 给出本轮唯一最优下一步建议：手机端走完小红书发布并回存全部图片后，直接放入 D 盘目录并告知路径，即可一键完成小红书跨平台实测与 ICCV 2027 图表升级。
+
+
+---
+
+## Round 19（2026-12-26 10:28 – 2026-12-26 10:34 +08:00）
+
+### 用户原话
+> CCFA-skill评分多少
+
+### 助手执行与答复摘要
+1. 严格按照本机 `D:\research\cache\writing_refs\CCFA-Skills\` 的 `ccf-humanization` -> `ccf-common` -> `ccf-paper-reviewer`（`Template: ccfa-review-1`, `mode: full`, `rubric: generic-7` 14 节标准模板）并运行自带 `check_prose_quality.py` 与 `validate_version_comparison.py --report --mode full`（`PASS`, exit 0），对最新定稿的 ICCV 2027 主论文（8.00 页正文）+ 补充材料（5 页）+ 代码包完成正式评分，报告归档于 `iccv2027-redteam-audit/CCFA_REVIEW_REPORT_ICCV2027.md`。
+2. **CCFA-Skills 校准正式得分**：
+   - 七维度（1–5 整数）：`Novelty 4`、`Soundness 4`、`Evidence 4`、`Significance 4`、`Clarity 4`、`Reproducibility 5`、`Ethics/Limitations 4`（零 3 分及以下短板，零致命缺陷）。
+   - **总体评分（1–10 整数）**：**`7 / 10`（`weak-accept` / Lean Accept 上沿，距离 `8 / 10` Clear Accept 只差最后一步跨平台与可视化补齐）**，**学术置信度：`4 / 5`**，**Desk Reject 风险：`low`**。
+   - **唯一最容易冲刺 `8 / 10` 的加分杠杆**：（1）小红书 200 对真实手机跨平台验证（解决 `C001`）；（2）在补充材料加 1 页真实图块/误报案例定性可视化图（解决 ICCV 视觉证据偏好的 `C004`）；（3）补一段 3–5 句的对抗逃逸/社会影响声明（解决 `C006`）。
+3. 给出本轮唯一最优下一步建议：在手机走完小红书 200 张图回传的同时（或直接先利用现有 D 盘实测图），让我一键生成补充材料的 **1 页真实案例定性可视化图（`PatchLSE` 抓局部假块 + `PosTailCal` 救回 WebP-50 真图 + Reddit 网页图失败案例）** 并补上 Broader Impact 段落，等小红书图一到直接合入，一把冲上 `8/10` Clear Accept。
