@@ -58,13 +58,13 @@ s_{\mathrm{PosTail}}(x) = s_{\mathrm{LSE}}(x) - \max\!\bigl(0,\; b(z(x)) - \delt
 \end{equation}
 Clean and sharp images with $b(z) \le \delta_{0.75}$ experience \textbf{zero modification}, while heavily compressed images with large positive drift $b(z) > \delta_{0.75}$ are pulled back cleanly.
 Furthermore, supervised probes trained with strong compression augmentation often already resist WebP drift.
-We therefore attach a \textbf{zero-fake Fold-A drift gate}: \postail is enabled only when Fold-A photo-grouped validation satisfies $R^2 \ge 0.45$ and degraded authentic photos exhibit substantial upward FPR drift; otherwise \postail cleanly turns off while preserving \patchlse and conformal control.
+We therefore attach a \textbf{zero-fake Fold-A drift gate}: \postail is enabled automatically only when Fold-A photo-grouped validation satisfies $R^2 \ge 0.45$ and Fold-A compound-degraded authentic photos exceed $\alpha$ under \texttt{Raw+Grp-CP} (verified across all 6 VFM hosts in Supp.~\S F); otherwise \postail cleanly turns off while preserving \patchlse and conformal control.
 
 \begin{proposition}[Axis Invariance, Clean Preservation, and Boundedness]
 \label{prop:postail}
-Let $p(z)$ satisfy $\Omega_\perp w = 0$ and $b(z) = p(z)^\top \hat{o}$.
+Let $p(z)$ be evaluated via linear projection $\Omega_\perp z$ satisfying $\Omega_\perp w = 0$ (on unit-normalized encoder outputs) and $b(z) = p(z)^\top \hat{o}$.
 Then for any scalar shift $\gamma \in \R$:
-(1) $b(z + \gamma w) = b(z)$ (invariance along the forensic decision axis);
+(1) $b(z + \gamma w) = b(z)$ (exact invariance along the forensic decision axis);
 (2) $0 \le [b(z) - \delta_q]_+ \le \max(0, \max_k \hat{o}_k - \delta_q)$ (strictly non-negative, bounded correction); and
 (3) on the fraction $q$ of clean authentic photos with $b(z) \le \delta_q$, $s_{\mathrm{PosTail}}(x) \equiv s_{\mathrm{LSE}}(x)$.
 \end{proposition}
@@ -127,4 +127,4 @@ Then for \textbf{any} deterministic or adversarial sequence $(x_1,\dots,x_T)$ wi
 \end{equation}
 whenever $w_t$ remains strictly positive (and strictly $\le B + \frac{w_0}{\eta T}$ unconditionally).
 \end{theorem}
-\noindent\emph{Proof sketch.} By Eq.~\eqref{eq:online_budget}, $w_{t+1} \ge w_t + \eta(B - c_t)$; telescoping from $t{=}1$ to $T$ yields $\sum_{t=1}^T (c_t - B) \le (w_0 - w_{T+1})/\eta \le w_0/\eta$, proving the unconditional upper bound. Full proof including the two-sided bound is in Supp.~\S A. \hfill$\square$
+\noindent\emph{Proof sketch.} By Eq.~\eqref{eq:online_budget}, $w_{t+1} \ge w_t + \eta(B - c_t)$; telescoping from $t{=}1$ to $T$ yields $\sum_{t=1}^T (c_t - B) \le (w_0 - w_{T+1})/\eta \le w_0/\eta$ (full proof in Supp.~\S A). Note that while adaptive $w_t$ breaks strict Fold-B exchangeability for joint $\hat\tau_j$, using separate Stage-1/Stage-2 thresholds at $\alpha/2$ guarantees routing-agnostic FPR $\le \alpha$ for \emph{any} $w_t$ (Supp.~\S A.4, \S F). \hfill$\square$

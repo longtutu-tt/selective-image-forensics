@@ -1,0 +1,71 @@
+============================================================================================================================
+ICCV 2027 RED-TEAM PRE-EMPTIVE PATCH ABLATIONS (PHOTO-DISJOINT FOLD-A/B, EXACT STANDARD k-TH SPLIT CONFORMAL)
+============================================================================================================================
+
+### [PATCH 1A] PosTailCal Clean-Quantile q Sensitivity Sweep (PE-Core-bigG, alpha=5%, no 2ViewLSE)
+  q (clean pct)  | CF-W50 | CF-Max | 11-AUC | 11-pAUC | 11-F / 11-T | 11-F1@50 | OF-Red pAUC | Wx-Ex40
+  q=0.00 (DiffCal) |  2.75% |  5.25% | 88.33% |  60.61% |  6.6/ 65.2% |   74.45% |      46.85% |  48.86%
+  q=0.25         |  2.75% |  5.00% | 88.40% |  60.75% |  6.5/ 65.3% |   74.49% |      46.86% |  49.10%
+  q=0.50         |  2.75% |  4.75% | 88.44% |  60.87% |  6.5/ 65.3% |   74.53% |      47.03% |  49.40%
+  q=0.65         |  2.75% |  4.50% | 88.49% |  60.96% |  6.4/ 65.3% |   74.53% |      47.10% |  49.54%
+  q=0.75 *       |  2.75% |  4.50% | 88.52% |  61.00% |  6.4/ 65.2% |   74.51% |      47.14% |  49.33%
+  q=0.85         |  2.75% |  4.50% | 88.57% |  61.12% |  6.5/ 65.7% |   74.85% |      47.34% |  48.77%
+  q=0.90         |  2.75% |  4.75% | 88.61% |  61.22% |  6.6/ 66.0% |   75.05% |      47.58% |  48.78%
+  q=0.95         |  2.75% |  4.25% | 88.67% |  61.40% |  6.5/ 66.1% |   75.16% |      48.19% |  48.25%
+  q=1.00 (Raw)   | 21.00% | 21.00% | 89.41% |  64.38% |  2.6/ 61.7% |   73.61% |      56.28% |  48.93%
+
+### [PATCH 1B] PatchLSE Inverse Temperature beta Sweep (PE-Core-bigG: 2ViewLSE on 11 Suites + 5c-PatchLSE on 768^2 & WeChat)
+  beta         | 11-AUC | 11-pAUC | 11-T@Grp5 | CF-Max | 5c-OF-Red768 | 5c-AIVR-PNG | 5c-Wx-Ex40
+  0 (Mean)     | 89.09% |  62.15% |    66.19% |  6.00% |       45.51% |      34.04% |     49.05%
+  5            | 89.16% |  62.30% |    66.74% |  6.00% |       45.47% |      34.92% |     48.53%
+  10           | 89.21% |  62.46% |    67.03% |  6.00% |       46.31% |      35.98% |     48.81%
+  25           | 89.35% |  62.89% |    67.53% |  6.00% |       48.51% |      38.09% |     50.49%
+  50 *         | 89.50% |  63.18% |    68.54% |  6.00% |       50.30% |      39.26% |     51.81%
+  100          | 89.64% |  63.39% |    69.35% |  6.25% |       51.72% |      39.28% |     50.89%
+  200          | 89.73% |  63.56% |    70.61% |  6.25% |       52.29% |      39.11% |     51.25%
+  inf (Max)    | 89.79% |  63.76% |    72.14% |  6.75% |       51.45% |      39.38% |     50.77%
+
+### [PATCH 2] Full 11-Suite Per-Dataset Breakdown (PE-Core-bigG, alpha=5%) + Unlabeled 40-Image Target Recalibration
+  Suite (Domain)             | Raw F/T (pAUC)     | SaySee F/T  | PosTail F/T | Ours+2VLSE F/T (pAUC) | Exact-40 Target F/T
+  wildfake_clean [Cam]       |  2.4/98.8% ( 98.8) |  6.4/96.8% |  7.8/100.0% |  7.0/100.0% ( 98.3)  | 4.88/ 98.1% (Raw 98.4)
+  wildfake_chain [Cam]       |  3.2/96.8% ( 95.6) |  2.0/79.0% |  5.4/91.0% |  4.8/90.0% ( 84.2)  | 4.88/ 87.1% (Raw 96.2)
+  ai_vs_real [Cam]           |  1.2/58.0% ( 67.4) |  2.5/66.2% |  3.8/64.2% |  3.5/67.8% ( 64.8)  | 4.88/ 69.3% (Raw 71.2)
+  openfake_core [Cam]        |  0.5/70.5% ( 88.0) |  0.5/75.5% |  0.8/70.5% |  1.0/73.8% ( 84.5)  | 4.88/ 86.9% (Raw 89.5)
+  openfake_reddit [Web]      |  1.3/47.0% ( 56.3) |  5.3/45.8% |  3.8/49.5% |  8.0/62.5% ( 53.6)  | 4.88/ 56.4% (Raw 59.3)
+  mllmgenset_clean [Cam]     |  1.7/66.2% ( 70.3) |  6.7/65.5% |  5.6/77.7% |  5.6/74.8% ( 67.6)  | 4.88/ 72.9% (Raw 74.6)
+  mllmgenset_chain [Cam]     |  3.6/54.7% ( 53.0) |  2.0/47.5% |  1.7/47.5% |  2.0/51.1% ( 59.2)  | 4.88/ 62.4% (Raw 56.1)
+  openfake_reddit_cap1024 [Web] |  1.3/47.2% ( 52.2) |  6.3/44.0% |  5.3/50.7% |  9.8/62.5% ( 53.2)  | 4.88/ 55.2% (Raw 55.0)
+  mllml_clean [Web]          |  4.9/49.7% ( 45.3) | 17.7/54.2% | 14.8/66.7% | 15.2/67.4% ( 48.1)  | 4.88/ 51.7% (Raw 49.1)
+  mllml_matched768 [Web]     |  5.5/51.9% ( 43.8) | 14.9/59.7% | 18.8/67.0% | 19.0/66.9% ( 43.6)  | 4.88/ 47.5% (Raw 47.5)
+  mllml_chain [Cam]          |  2.9/38.3% ( 37.6) |  2.7/33.6% |  2.5/32.5% |  2.5/37.2% ( 37.8)  | 4.88/ 41.2% (Raw 40.7)
+  --> 7 Camera/Chain Suites Mean: Raw FPR/TPR=2.22%/69.04% | Ours+2VLSE FPR/TPR=3.77%/70.66%
+  --> 4 Web-Domain Suites Mean  : Frozen Raw FPR=3.23% | Frozen Ours FPR=13.01% | Exact-40 Target Ours FPR=4.88%, TPR=52.71% (vs Raw Ex40 TPR=52.73%)
+  --> All-11 Matched-FPR Exact-40 Mean: Ours+2VLSE TPR=66.24% vs Raw TPR=67.05% (at exact FPR=4.88%)
+
+### [PATCH 3] Automated Zero-Fake Fold-A Drift Gate Audit Across ALL 6 VFM Hosts
+  VFM Host Detector            | Fold-A Val-R2 | FA Clean->Deg FPR | FA Raw-Grp W50/Deg | Test CF-W50 (Raw->PT) | Auto Gate
+  PE-Core-bigG (ZS)            |         0.642 |  14.18% (c2: 14.7) |              7.27% | 21.00% ->  2.75%      | ON
+  PE-Core-L (ZS)               |         0.577 |   8.61% (c2:  9.6) |              7.64% | 10.50% ->  2.75%      | ON
+  SigLIP2-L (ZS)               |         0.556 |   7.15% (c2:  6.4) |              4.00% |  8.50% ->  6.50%      | OFF
+  DINOv3-L (Sup.)              |         0.348 |   6.36% (c2:  5.8) |              3.09% |  4.50% ->  4.25%      | OFF
+  PE-Core-L (Sup.)             |         0.597 |  11.33% (c2: 10.5) |              2.73% |  1.00% ->  0.25%      | OFF
+  SigLIP2-L (Sup.)             |         0.316 |   9.52% (c2:  8.2) |              1.45% |  0.25% ->  0.00%      | OFF
+
+### [PATCH 4A] OnlineB20 Step-Size eta Sweep (PE-L -> PE-bigG, Target B=20%, 11 Suites + Non-Stationary WeChat Burst)
+  eta        | 11-Call (min..max) | 11-F / 11-T | CF-Max | Burst Ph1/Ph2/Ph3/Ph4 Call
+  eta=0.05   | 20.4% (19.4..21.1%) |  7.5/ 61.5% |  5.50% | 28.4 / 24.1 / 18.7 / 18.4%
+  eta=0.10   | 20.2% (19.6..20.4%) |  7.5/ 61.6% |  5.25% | 24.5 / 21.9 / 19.0 / 19.3%
+  eta=0.25 * | 20.1% (19.9..20.3%) |  7.8/ 61.7% |  5.25% | 21.8 / 21.0 / 19.4 / 19.7%
+  eta=0.50   | 20.4% (19.9..21.2%) |  8.1/ 61.7% |  5.25% | 21.4 / 21.7 / 20.3 / 20.6%
+  eta=1.00   | 21.7% (20.3..23.8%) |  8.4/ 62.2% |  6.25% | 22.8 / 24.2 / 23.1 / 22.2%
+
+### [PATCH 4B] 50-Seed Stream-Order Robustness, Random-20% Baseline & Routing-Agnostic Union-Bound Audit
+  Cascade Variant (50 seeds)             | 11-Call (mean±std) | CF-Max   | 11-FPR (mean±std) | 11-TPR (mean±std) | Theory FPR Bound
+  Static-M20 (Joint tau_j)               | 28.60% ± 0.00%    |   6.00%  |  9.33% ± 0.00%   | 64.58% ± 0.00%   | Exch. <= 5%
+  Random-20% (Joint tau_j)               | 20.18% ± 0.96%    |   9.90%  | 10.25% ± 0.20%   | 61.77% ± 0.39%   | Exch. <= 5%
+  OnlineB20 (Joint tau_j, Main Paper)    | 20.13% ± 0.05%    |   5.55%  |  7.73% ± 0.11%   | 61.55% ± 0.17%   | Emp. ~5% (non-exch)
+  OnlineB20 (Sep. tau1_5% / tau2_5%)     | 20.13% ± 0.05%    |   4.12%  |  5.22% ± 0.10%   | 58.58% ± 0.19%   | Union <= 10% (any w_t)
+  OnlineB20 (Bonf. tau1_2.5% / tau2_2.5%) | 20.13% ± 0.05%    |   2.07%  |  2.72% ± 0.08%   | 53.66% ± 0.19%   | Union <= 5% (strict!)
+
+### [PATCH 4C] Exact CPU Plugin Runtime Overhead (PatchLSE + PosTailCal + OnlineB20, single-image stream, N=2000):
+  Mean CPU overhead = 36.7 us/img (0.037 ms/img), i.e., 0.016% of PE-Core-L (230 ms)!

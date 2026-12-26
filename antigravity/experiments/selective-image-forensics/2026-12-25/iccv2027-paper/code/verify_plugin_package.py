@@ -131,7 +131,15 @@ def test_thm2_online_budget_burst():
     assert cr <= upper_bound + 1e-9, f"Unconditional Theorem 2 upper bound violated: {cr} > {upper_bound}"
     assert abs(cr - 0.20) < 0.015, f"Expected tight convergence near 20%, got {cr*100:.2f}%"
     n_ff = sum(r == "fast_fake" for r in routes)
-    print(f"[PASS] Thm. 2 OnlineB20 Burst: call_rate={cr*100:.2f}% (bound<={upper_bound*100:.2f}%), fast_fake={n_ff}/{len(routes)}")
+
+    # Also verify strict routing-agnostic Bonferroni alpha/2 union-bound mode on authentic stream
+    casc_u = OnlineBudgetCascade(target_budget=0.20, eta=0.25, alpha=0.05).calibrate_fold_b(
+        s1_fb, s2_fb, tags, paired=True, strict_union_bound=True
+    )
+    fps = [casc_u.step(rng.normal(0.0, 1.0), stage2_fn=lambda: rng.normal(0.0, 1.0))[0] for _ in range(1000)]
+    fpr_u = float(np.mean(fps))
+    assert fpr_u <= 0.06, f"Strict union-bound FPR exceeded bound: {fpr_u:.4f}"
+    print(f"[PASS] Thm. 2 OnlineB20 Burst: call_rate={cr*100:.2f}% (bound<={upper_bound*100:.2f}%), fast_fake={n_ff}/{len(routes)}, union_FPR={fpr_u*100:.2f}%")
 
 
 if __name__ == "__main__":

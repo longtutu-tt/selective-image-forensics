@@ -70,11 +70,11 @@ cascade.calibrate_fold_b(s1_fold_b, s2_fold_b, tags1=fb_tags, tags2=fb_tags, pai
 # Streaming online inference (arbitrary unknown/bursty prevalence pi_t; ZERO labels needed!)
 for x in stream:
     s1 = run_stage1_host(x)
-    decision, called_stage2 = cascade.step(s1, stage2_fn=lambda: run_flagship_stage2(x))
+    decision, called_stage2, route = cascade.step(s1, stage2_fn=lambda: run_flagship_stage2(x))
 ```
 
 ## Mapping to Paper Sections & Tables
 
-- **Prop. 1 & Table 4 / Fig. 4a (`PatchLSE`)**: `zero_fake_plugin/patch_pooling.py` (`patch_lse`, `two_view_lse`, `patch_topk_mean`, `extract_five_crops`).
+- **Prop. 1 & Table 4 / Fig. 4a (`PatchLSE`)**: `zero_fake_plugin/patch_pooling.py` (`patch_lse`, `two_view_lse`, `patch_top_k`, `extract_5crops_pil`).
 - **Prop. 2 & Table 1 / Supp. Table 2 (`PosTailCal` & Fold-A Gate)**: `zero_fake_plugin/postail_calibrator.py` (`PosTailCalibrator`).
 - **Thm. 1, Thm. 2 & Tables 2–3 / Figs. 2–3 (`Group-CP` & `OnlineB20`)**: `zero_fake_plugin/conformal_and_cascade.py` (`std_group_conformal_quantile`, `exact_conformal_tpr_subsets`, `OnlineBudgetCascade`).

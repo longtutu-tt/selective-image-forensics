@@ -89,8 +89,15 @@ class OnlineBudgetCascade:
         tags1: np.ndarray,
         tags2: np.ndarray | None = None,
         paired: bool = True,
+        strict_union_bound: bool = False,
     ) -> "OnlineBudgetCascade":
-        """Calibrate standardization, gray-zone center c1, initial half-width w0, and conformal thresholds."""
+        """
+        Calibrate standardization, gray-zone center c1, initial half-width w0, and conformal thresholds.
+
+        If ``strict_union_bound=True``, sets independent Stage-1/Stage-2 thresholds at alpha/2 so that
+        the routing-agnostic union bound P(FP_t) <= alpha/2 + alpha/2 = alpha holds unconditionally for
+        ANY adaptive online sequence w_t without requiring stream exchangeability.
+        """
         s1_fb = np.asarray(s1_fb, dtype=np.float64)
         s2_fb = np.asarray(s2_fb, dtype=np.float64)
         tags1 = np.asarray(tags1)
@@ -105,7 +112,10 @@ class OnlineBudgetCascade:
         self.w0 = float(np.quantile(np.abs(s1n - self.c1), self.B))
         self.w_t = self.w0
 
-        if paired:
+        if strict_union_bound:
+            self.tau1_n = std_group_conformal_quantile(s1n, tags1, 0.5 * self.alpha)
+            self.tau2_n = std_group_conformal_quantile(s2n, tags2, 0.5 * self.alpha)
+        elif paired:
             sc_joint = np.where(np.abs(s1n - self.c1) <= self.w0, s2n, s1n)
             tau_j = std_group_conformal_quantile(sc_joint, tags2, self.alpha)
             self.tau1_n = tau_j

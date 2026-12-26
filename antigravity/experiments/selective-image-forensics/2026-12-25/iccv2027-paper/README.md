@@ -7,7 +7,7 @@
 | 路径 | 说明 | 核验状态 |
 |---|---|---|
 | `main.pdf` / `main.tex` | ICCV 2027 匿名双栏主论文（**严格 8.00 页正文** + 第 9–10 页共 26 条参考文献） | Tectonic 零报错编译，零 Overfull / 字体 / 引用警告，全 10 页逐页目视过关 |
-| `suppl.pdf` / `suppl_main.tex` | 独立补充材料（3 页：完整定理/命题证明 + 12 组因果证伪全表 + 6 宿主 SaySee 完整横评表 + 全流行率与三路路由分解表 + 硬件/代码说明） | Tectonic 零报错编译，零警告，全 3 页逐页目视过关 |
+| `suppl.pdf` / `suppl_main.tex` | 独立补充材料（5 页：完整定理/命题证明 + 动态 $w_t$ 联合界证明 + 12 组因果证伪全表 + 6 宿主 SaySee 完整横评表 + 全流行率与三路路由分解表 + Appendix F 超参 $q/\beta/\eta$ 敏感性 + 11 套件逐数据集拆分与 Exact-40 + 6 宿主 Fold-A 自动门控 + 50 种子流顺序/联合界与 CPU 开销） | Tectonic 零报错编译，零警告，全 5 页逐页目视过关 |
 | `figures/fig1_pipeline.pdf` | 图 1：离线双阶段零假图准备 + 在线 Mode A / Mode B 三路在线预算级联总流程 | 矢量 PDF，零重叠，已目视复核 |
 | `figures/fig2_prevalence_and_alpha.pdf` | 图 2：高假图率 $\alpha \in \{5\%,10\%,15\%\}$ 切档对比 + 非平稳突发假图潮（$5\%\to 50\%\to 30\%\to 5\%$）级联稳定性 | 矢量 PDF，直接从 JSON 读取数据绘制 |
 | `figures/fig3_pareto_and_multihost.pdf` | 图 3：RTX 5060 实测速度–精度帕累托曲线 vs 纯旗舰 `PE-bigG` + 全 11 个非旗舰宿主（含 6 大 2024–2025 顶会 SOTA）Mode B 提点哑铃图 | 矢量 PDF，直接从 JSON 读取数据绘制 |

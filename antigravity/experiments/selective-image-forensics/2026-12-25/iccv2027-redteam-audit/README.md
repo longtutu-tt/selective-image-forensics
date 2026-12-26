@@ -1,0 +1,10 @@
+# ICCV 2027 Adversarial Red-Team Audit & Pre-Submission Patches
+
+本目录归档面向 ICCV 2027 投稿包的模拟 3 位领域审稿人 + Area Chair 红队毒舌预审报告，以及针对全部 P0/P1 高危攻击点的本地 CPU 实证补丁实验（100% 照片隔离 Fold-A/B 缓存，零测试集偷看）。
+
+## 文件清单
+
+- [REDTEAM_REVIEW_ICCV2027.md](REDTEAM_REVIEW_ICCV2027.md)：3 位模拟审稿人（理论保形 / 鉴伪鲁棒 / 效率系统）+ AC 汇总评语、P0/P1/P2 优先级矩阵与逐项修复闭环。
+- [run_redteam_ablation_patches.py](run_redteam_ablation_patches.py)：一键复现全部 4 组补丁消融实验（$q / \beta / \eta$ 超参敏感性、11 套件逐数据集拆分与 40 张目标域重校准、6 宿主 Fold-A 零假图自动门控诊断、50 种子流顺序鲁棒性 + 与路由无关的 Bonferroni 联合界 + CPU 微秒级开销）。
+- [redteam_ablation_patches_report.txt](redteam_ablation_patches_report.txt)：完整可读原始数值报表。
+- [redteam_ablation_patches_summary.json](redteam_ablation_patches_summary.json)：完整 JSON 结构化结果，已直接回填至 `iccv2027-paper/` 的 `main.pdf` 与 `suppl.pdf`。

@@ -80,7 +80,18 @@ Whenever $w_t > 0$ for all $t \le T$ (no truncation at zero), equality $w_{t+1} 
 \begin{equation}
 \left|\frac{1}{T}\sum_{t=1}^{T} c_t - B\right| \le \frac{w_{\max} + \eta}{\eta T} = O\!\left(\frac{1}{T}\right).
 \end{equation}
-Zero-truncation only occurs if the stream concentrates so heavily on $c_t = 1$ (samples right at $c_1$) that even $w_t = 0$ still triggers calls; in non-degenerate continuous streams $w_t > 0$ holds almost surely. \hfill$\square$
+Zero-truncation only occurs if the stream concentrates so heavily on $c_t = 1$ (samples right at $c_1$) that even $w_t = 0$ still triggers calls; in non-degenerate continuous streams $w_t > 0$ holds almost surely.
+
+\paragraph{Routing-agnostic finite-sample FPR bound under adaptive $w_t$.}
+Because $w_t$ adapts online, the joint routed score $S_{\mathrm{casc}}(x_t) = c_t s^{(2)}_t + (1-c_t) s^{(1)}_t$ is not strictly exchangeable with static-$w_0$ Fold-B calibration scores.
+However, when Stage-1 and Stage-2 apply independent Fold-B group-conformal thresholds $\hat\tau^{(1)}_{\alpha_1}, \hat\tau^{(2)}_{\alpha_2}$, for \emph{any} adaptive or adversarial routing indicator $c_t \in \{0,1\}$ the false-positive event satisfies
+\begin{equation}
+\begin{aligned}
+\bigl\{c_t{=}0, s^{(1)}_t{>}\hat\tau^{(1)}_{\alpha_1}\bigr\} &\cup \bigl\{c_t{=}1, s^{(2)}_t{>}\hat\tau^{(2)}_{\alpha_2}\bigr\} \\
+&\subseteq \bigl\{s^{(1)}_t{>}\hat\tau^{(1)}_{\alpha_1}\bigr\} \cup \bigl\{s^{(2)}_t{>}\hat\tau^{(2)}_{\alpha_2}\bigr\},
+\end{aligned}
+\end{equation}
+giving the routing-agnostic union bound $\mathbb{P}(\mathrm{FP}_t) \le \alpha_1 + \alpha_2$ by Theorem~1 (setting $\alpha_1{=}\alpha_2{=}\alpha/2$ guarantees $\le \alpha$ unconditionally; Table~\ref{tab:app_gate_online} compares all three thresholding rules empirically). \hfill$\square$
 
 \section{Full 12-Cohort Pre-History Format Kill-Test (Negative Evidence)}
 \label{app:killtest}
@@ -207,5 +218,100 @@ To eliminate laptop thermal-throttling bias, standalone and cascade timings are 
 Measured end-to-end latencies: standalone PE-Core-bigG $1{,}858.0\,\text{ms/img}$ vs.\ \onlineb $578.9\,\text{ms/img}$ mean ($240.0\,\text{ms}$ median, $18.75\%$ actual calls, \textbf{$3.21\times$} real speedup).
 
 \paragraph{Anonymous Reproducible Code Package.}
-The accompanying \texttt{code/} directory provides a clean, self-contained PyTorch/NumPy implementation (\texttt{zero\_fake\_plugin}) covering \texttt{patch\_lse} / \texttt{two\_view\_lse}, \texttt{PosTailCalibrator} (with photo-grouped CV and zero-fake Fold-A drift gate), \texttt{std\_group\_conformal\_quantile}, \texttt{OnlineBudgetCascade}, and an automated verification suite (\texttt{verify\_plugin\_package.py}) confirming Proposition~2 invariance, Theorem~1 exact split-conformal coverage, and Theorem~2 non-stationary $O(1/T)$ budget convergence.
+The accompanying \texttt{code/} directory provides a clean, self-contained PyTorch/NumPy implementation (\texttt{zero\_fake\_plugin}) covering \texttt{patch\_lse} / \texttt{two\_view\_lse}, \texttt{PosTailCalibrator} (with photo-grouped CV and zero-fake Fold-A drift gate), \texttt{std\_group\_conformal\_quantile}, \texttt{OnlineBudgetCascade} (including optional \texttt{strict\_union\_bound=True} Bonferroni $\alpha/2$ mode), and an automated verification suite (\texttt{verify\_plugin\_package.py}) confirming Proposition~2 invariance, Theorem~1 exact split-conformal coverage, and Theorem~2 non-stationary $O(1/T)$ budget convergence.
+
+\section{Hyperparameter Sensitivity, Per-Suite Breakdown, Gate Audit, and Online Robustness}
+\label{app:redteam_ablations}
+
+\paragraph{Hyperparameter stability ($q$, $\beta$, $\eta$).}
+Table~\ref{tab:app_hyperparam} demonstrates broad stability across all three global plugin constants without per-dataset tuning:
+(1) \postail clean quantile $q \in [0.50, 0.95]$ holds identical CF-W50 $=2.75\%$ and CF-Max $\le 4.75\%$, strictly avoiding both bidirectional DiffCal's CF-Max violation ($q{=}0$: $5.25\%$) and uncalibrated Raw's WebP collapse ($q{=}1$: $21.00\%$);
+(2) \patchlse inverse temperature $\beta \in [25, 100]$ consistently beats mean pooling ($\beta{=}0$) on all 11 suites, $768^2$ zero-confound cohorts, and WeChat, peaking at $\beta{=}50$ on WeChat ($51.81\%$) without hard-max outlier inflation ($\beta{=}\infty$: CF-Max $6.75\%$);
+(3) \onlineb step size $\eta \in [0.10, 0.50]$ tightly locks 11-suite calls to $20.1\%$--$20.4\%$ and stabilizes non-stationary bursts, whereas $\eta{=}0.05$ lags ($28.4\%$ in Phase~1) and $\eta{=}1.00$ oscillates (CF-Max $6.25\%$).
+
+\begin{table*}[t]
+\centering
+\caption{\textbf{Global hyperparameter sensitivity sweeps} on PE-Core-bigG (photo-disjoint Fold-A/B, $\alpha{=}5\%$). Default values marked with $^*$ sit comfortably inside broad, non-fragile performance plateaus.}
+\label{tab:app_hyperparam}
+\resizebox{\textwidth}{!}{%
+\setlength{\tabcolsep}{4.2pt}
+\begin{tabular}{@{}lccccccc|lcccccc@{}}
+\toprule
+\multicolumn{8}{@{}c|}{\textbf{(a) \postail Clean Quantile $q$ (no 2ViewLSE)}} & \multicolumn{7}{c}{\textbf{(b) \patchlse Temperature $\beta$ (2View 11-St + 5c $768^2$/WeChat)}} \\
+\midrule
+$q$ & CF-W50 & CF-Max & 11-AUC & 11-F/T & F1@50 & OF-R pA & Wx40 & $\beta$ & 11-AUC & 11-T & CF-Max & Red$768^2$ & AIVR & 5c-Wx40 \\
+\midrule
+0.00 (Diff) & 2.75\% & 5.25\% & 88.33\% & 6.6/65.2 & 74.5\% & 46.85\% & 48.86\% & 0 (Mean) & 89.09\% & 66.2\% & 6.00\% & 45.51\% & 34.04\% & 49.05\% \\
+0.50 & 2.75\% & 4.75\% & 88.44\% & 6.5/65.3 & 74.5\% & 47.03\% & 49.40\% & 10 & 89.21\% & 67.0\% & 6.00\% & 46.31\% & 35.98\% & 48.81\% \\
+0.65 & 2.75\% & 4.50\% & 88.49\% & 6.4/65.3 & 74.5\% & 47.10\% & \textbf{49.54\%} & 25 & 89.35\% & 67.5\% & 6.00\% & 48.51\% & 38.09\% & 50.49\% \\
+\cellcolor{tblhi}\textbf{0.75$^*$} & \cellcolor{tblhi}\textbf{2.75\%} & \cellcolor{tblhi}\textbf{4.50\%} & \cellcolor{tblhi}88.52\% & \cellcolor{tblhi}6.4/65.2 & \cellcolor{tblhi}74.5\% & \cellcolor{tblhi}47.14\% & \cellcolor{tblhi}49.33\% & \cellcolor{tblhi}\textbf{50$^*$} & \cellcolor{tblhi}89.50\% & \cellcolor{tblhi}68.5\% & \cellcolor{tblhi}\textbf{6.00\%} & \cellcolor{tblhi}50.30\% & \cellcolor{tblhi}39.26\% & \cellcolor{tblhi}\textbf{51.81\%} \\
+0.85 & 2.75\% & 4.50\% & 88.57\% & 6.5/65.7 & 74.9\% & 47.34\% & 48.77\% & 100 & 89.64\% & 69.4\% & 6.25\% & 51.72\% & 39.28\% & 50.89\% \\
+0.95 & 2.75\% & \textbf{4.25\%} & 88.67\% & 6.5/66.1 & 75.2\% & 48.19\% & 48.25\% & 200 & 89.73\% & 70.6\% & 6.25\% & \textbf{52.29\%} & 39.11\% & 51.25\% \\
+1.00 (Raw) & 21.00\% & 21.00\% & 89.41\% & 2.6/61.7 & 73.6\% & 56.28\% & 48.93\% & $\infty$ (Max) & \textbf{89.79\%} & \textbf{72.1\%} & 6.75\% & 51.45\% & \textbf{39.38\%} & 50.77\% \\
+\bottomrule
+\end{tabular}%
+}
+\end{table*}
+
+\paragraph{Per-suite 11-dataset breakdown and non-photographic Exact-40 recalibration.}
+Table~\ref{tab:app_persuite} dissects every single suite in Table~1 of the main paper.
+Crucially, across the \textbf{7 camera/social-chain suites}, our frozen camera-calibrated {\textsc{PosTailCal}}\textsubscript{0.75}+2ViewLSE maintains strict calibration (\textbf{mean FPR $= 3.77\% \le 5\%$}) while lifting recall above Raw ($70.66\%$ vs.\ $69.04\%$) and slashing WebP-50 FPR from $21.0\%$ to $3.0\%$.
+All excess frozen FPR concentrates solely on the \textbf{4 web-graphic suites} (\texttt{openfake\_reddit}, \texttt{openfake\_reddit\_cap1024}, \texttt{mllml\_clean}, \texttt{mllml\_matched768}; frozen mean FPR $13.01\%$), where recalibrating with just 40 unlabeled target-domain authentic images (Exact-40) immediately restores exact \textbf{FPR $= 4.88\%$} on every suite.
+
+\begin{table*}[t]
+\centering
+\caption{\textbf{Full 11-suite per-dataset breakdown on PE-Core-bigG ($\alpha{=}5\%$)} separating 7 camera/chain suites ([Cam]) from 4 non-photographic web-graphic suites ([Web]), alongside Exact-40 unlabeled target-domain recalibration.}
+\label{tab:app_persuite}
+\resizebox{\textwidth}{!}{%
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+\textbf{Benchmark Suite (Domain)} & \textbf{Raw F/T (pAUC)} & \textbf{SaySee F/T} & \textbf{\postailq F/T} & \textbf{Ours+2ViewLSE F/T (pAUC)} & \textbf{Exact-40 Target F/T (Raw T)} \\
+\midrule
+\texttt{wildfake\_clean} [Cam] & 2.4 / 98.8\% (98.8) & 6.4 / 96.8\% & 7.8 / 100.0\% & 7.0 / 100.0\% (98.3) & 4.88 / 98.1\% (98.4\%) \\
+\texttt{wildfake\_chain} [Cam] & 3.2 / 96.8\% (95.6) & 2.0 / 79.0\% & 5.4 / 91.0\% & 4.8 / 90.0\% (84.2) & 4.88 / 87.1\% (96.2\%) \\
+\texttt{ai\_vs\_real} [Cam] & 1.2 / 58.0\% (67.4) & 2.5 / 66.2\% & 3.8 / 64.2\% & 3.5 / 67.8\% (64.8) & 4.88 / 69.3\% (71.2\%) \\
+\texttt{openfake\_core} [Cam] & 0.5 / 70.5\% (88.0) & 0.5 / 75.5\% & 0.8 / 70.5\% & 1.0 / 73.8\% (84.5) & 4.88 / 86.9\% (89.5\%) \\
+\texttt{mllmgenset\_clean} [Cam] & 1.7 / 66.2\% (70.3) & 6.7 / 65.5\% & 5.6 / 77.7\% & 5.6 / 74.8\% (67.6) & 4.88 / 72.9\% (74.6\%) \\
+\texttt{mllmgenset\_chain} [Cam] & 3.6 / 54.7\% (53.0) & 2.0 / 47.5\% & 1.7 / 47.5\% & 2.0 / 51.1\% (\textbf{59.2}) & 4.88 / \textbf{62.4\%} (56.1\%) \\
+\texttt{mllml\_chain} [Cam] & 2.9 / 38.3\% (37.6) & 2.7 / 33.6\% & 2.5 / 32.5\% & 2.5 / 37.2\% (\textbf{37.8}) & 4.88 / \textbf{41.2\%} (40.7\%) \\
+\rowcolor{tblsub}\textit{Mean (7 Camera/Chain Suites)} & \textit{2.22 / 69.04\%} & \textit{3.26 / 66.30\%} & \textit{3.94 / 69.06\%} & \textit{\textbf{3.77} / \textbf{70.66\%}} & \textit{4.88 / 73.99\% (75.24\%)} \\
+\midrule
+\texttt{openfake\_reddit} [Web] & 1.3 / 47.0\% (56.3) & 5.3 / 45.8\% & 3.8 / 49.5\% & 8.0 / 62.5\% (53.6) & 4.88 / 56.4\% (59.3\%) \\
+\texttt{openfake\_reddit\_cap1024} [Web] & 1.3 / 47.2\% (52.2) & 6.3 / 44.0\% & 5.3 / 50.7\% & 9.8 / 62.5\% (\textbf{53.2}) & 4.88 / \textbf{55.2\%} (55.0\%) \\
+\texttt{mllml\_clean} [Web] & 4.9 / 49.7\% (45.3) & 17.7 / 54.2\% & 14.8 / 66.7\% & 15.2 / 67.4\% (\textbf{48.1}) & 4.88 / \textbf{51.7\%} (49.1\%) \\
+\texttt{mllml\_matched768} [Web] & 5.5 / 51.9\% (43.8) & 14.9 / 59.7\% & 18.8 / 67.0\% & 19.0 / 66.9\% (43.6) & 4.88 / 47.5\% (47.5\%) \\
+\rowcolor{tblsub}\textit{Mean (4 Web-Graphic Suites)} & \textit{3.23 / 48.95\%} & \textit{11.05 / 50.93\%} & \textit{10.68 / 58.48\%} & \textit{13.01 / 64.83\%} & \textit{\textbf{4.88} / 52.71\% (52.73\%)} \\
+\bottomrule
+\end{tabular}%
+}
+\end{table*}
+
+\paragraph{Automated zero-fake Fold-A drift gate, 50-seed stream-order invariance, and CPU cost.}
+Table~\ref{tab:app_gate_online}a shows that our purely zero-fake Fold-A gate (Val-$R^2 \ge 0.45$ and Fold-A \texttt{comp2} FPR under Raw+Grp-CP $> \alpha$) automatically turns ON for high-drift zero-shot hosts (PE-bigG, PE-L) and OFF for already compression-resilient probes and SigLIP2 without inspecting any test or synthetic image.
+Table~\ref{tab:app_gate_online}b confirms across 50 random stream permutations that \onlineb is virtually order-invariant ($20.13\%{\pm}0.05\%$ calls, $61.55\%{\pm}0.17\%$ TPR), sharply outperforms Random-20\% (CF-Max $9.90\%$) and Static-M20 ($28.60\%$ calls), and supports routing-agnostic separate-$\alpha$ (CF-Max $4.12\%$) or strict Bonferroni-$\alpha/2$ (CF-Max $2.07\%$) thresholds.
+Finally, benchmarking the full online plugin (\patchlse + \postail + \onlineb) over $N{=}2{,}000$ single-image stream steps yields a total CPU runtime overhead of just \textbf{$36.7\,\mu\text{s/img}$} ($0.037\,\text{ms}$, or $0.016\%$ of PE-Core-L's $230\,\text{ms}$ GPU latency).
+
+\begin{table*}[t]
+\centering
+\caption{\textbf{(a) Zero-fake Fold-A drift gate diagnostics across all 6 VFM hosts} and \textbf{(b) \onlineb 50-seed stream-order variance, $\eta$ sweep, Random-20\% baseline, and routing-agnostic union-bound thresholding} (PE-L$\to$PE-bigG, $B{=}20\%$, $\alpha{=}5\%$).}
+\label{tab:app_gate_online}
+\resizebox{\textwidth}{!}{%
+\setlength{\tabcolsep}{3.8pt}
+\begin{tabular}{@{}lcccc|lcccc@{}}
+\toprule
+\multicolumn{5}{@{}c|}{\textbf{(a) Automated Zero-Fake Fold-A Gate (6 VFM Hosts)}} & \multicolumn{5}{c}{\textbf{(b) 50-Seed Stream Variance, Baselines \& Union-Bound Modes}} \\
+\midrule
+Host Detector & Val-$R^2$ & FA c2-F & Test W50 & Gate & Cascade Variant (50 seeds) & 11-Call ($\pm$sd) & CF-Max & 11-F ($\pm$sd) & 11-T ($\pm$sd) \\
+\midrule
+PE-Core-bigG (ZS) & 0.642 & 7.27\% & 21.0$\to$2.8\% & \textbf{ON} & Static-M20 (Joint $\hat\tau_j$) & 28.60$\pm$0.00\% & 6.00\% & 9.33$\pm$0.00\% & 64.58$\pm$0.00\% \\
+PE-Core-L (ZS) & 0.577 & 7.64\% & 10.5$\to$2.8\% & \textbf{ON} & Random-20\% (Joint $\hat\tau_j$) & 20.18$\pm$0.96\% & 9.90\% & 10.25$\pm$0.20\% & 61.77$\pm$0.39\% \\
+SigLIP2-L (ZS) & 0.556 & 4.00\% & 8.5$\to$6.5\% & OFF & \cellcolor{tblhi}\onlineb ($\eta{=}0.25$, Joint $\hat\tau_j$) & \cellcolor{tblhi}\textbf{20.13$\pm$0.05\%} & \cellcolor{tblhi}5.55\% & \cellcolor{tblhi}7.73$\pm$0.11\% & \cellcolor{tblhi}\textbf{61.55$\pm$0.17\%} \\
+DINOv3-L (Sup.) & 0.348 & 3.09\% & 4.5$\to$4.3\% & OFF & \onlineb (Sep.\ $\hat\tau^{(1)}_{5\%}/\hat\tau^{(2)}_{5\%}$, $\le 2\alpha$) & 20.13$\pm$0.05\% & \textbf{4.12\%} & \textbf{5.22$\pm$0.10\%} & 58.58$\pm$0.19\% \\
+PE-Core-L (Sup.) & 0.597 & 2.73\% & 1.0$\to$0.3\% & OFF & \onlineb (Bonf.\ $\alpha/2$, strict $\le \alpha$) & 20.13$\pm$0.05\% & \textbf{2.07\%} & \textbf{2.72$\pm$0.08\%} & 53.66$\pm$0.19\% \\
+SigLIP2-L (Sup.) & 0.316 & 1.45\% & 0.3$\to$0.0\% & OFF & $\eta \in \{0.05, 0.10, 0.50, 1.00\}$ & 20.2--21.7\% & 5.25--6.25\% & 7.5--8.4\% & 61.5--62.2\% \\
+\bottomrule
+\end{tabular}%
+}
+\end{table*}
 \end{document}
