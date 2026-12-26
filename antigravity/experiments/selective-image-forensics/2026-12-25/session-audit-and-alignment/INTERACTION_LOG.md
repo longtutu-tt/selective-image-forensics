@@ -318,3 +318,19 @@
    - 将主文 `Figure 4` 升级为三联双平台主图（零捷径 `768^2` + 真实微信 + 真实小红书），同步更新主文摘要、引言、实验表 1–2、结论（精调版面仍严格锁死 **8.00 页正文**、第 8 页第 525 行收尾、第 9 页顶格开始 `References`，零编译警告），补充材料升级至 7 页新增完整小红书 12 鉴伪器表 `Table 4`。
    - 原位更新官方 `CCFA_REVIEW_REPORT_ICCV2027.md`（彻底关闭唯一剩余主缺陷 `C001`，`Evidence` 由 `4/5` 升至 **`5/5`**，三项 `5/5` 维度且零短板，总分由 `7/10` 诚实升至 **`8/10` Clear Accept**），通过 `validate_version_comparison.py --report --mode full`（`PASS`）、全包双盲匿名扫描（`0` 泄露）与 `code/` 4/4 单测并推送 `origin/main`。
 4. 给出本轮唯一最优下一步建议：当前 ICCV 2027 投稿包已达到 CCFA-Skills **`8/10`（Clear Accept）**且全部核心实验、双真实平台、代码包与匿名检查均已闭环，建议先导出/备份这份 `iccv2027-paper/` 并在 Overleaf 上用原生 `pdflatex` 跑一次终检，其余留到 2027 年官方 CFP 公布后按官方格式微调即可直接投稿。
+
+
+---
+
+## Round 22（2026-12-26 15:14 – 15:18 +08:00）
+
+### 用户原话
+> 好
+
+### 助手执行与答复摘要
+1. 在 `iccv2027-paper/scripts/package_iccv2027_overleaf.py` 编写一键打包与双盲泄露扫描脚本，在 D 盘 `D:\research\iccv2027_submission_ready\` 生成完整投稿交付包（均 0 泄露）：
+   - `iccv2027_overleaf_latex.zip`（`2.31 MB`，17 个干净的 `.tex/.bib/.sty/.bst` 与矢量/高清 PDF 图，剔除一切本机脚本与缓存）；
+   - `iccv2027_code_anonymous.zip`（`11.8 KiB`，7 个干净匿名代码文件）；
+   - 直接可投的 `main.pdf` 与 `suppl.pdf`（已替换为原生 TeX Live 2025 `pdflatex` 编译产物）。
+2. 利用远端服务器原生 **TeX Live 2025 `pdflatex` + `bibtex`**（与 Overleaf 完全同引擎）直接对 `iccv2027_overleaf_latex.zip` 做解压实编终检，并顺手修掉两处原生 `pdflatex` 细节（`preamble.tex` 改为 `\textup{\textsc{...}}` 消除摘要斜体小型大写字体警告；`main.tex` 参考文献前加 `\clearpage` 消除第 8 页页底 `[1]` 孤行与 `lineno` 行号碰撞）。复编实测：主论文严格 **8.00 页正文**（第 8 页第 523 行收尾、第 9 页顶格 `References`、0 字体/溢出/引用警告），补充材料 **7 页 0 警告**，逐页目视过关并推送 `origin/main`。
+3. 给出本轮唯一最优下一步建议：直接保留 `D:\research\iccv2027_submission_ready\` 中的投稿包，待 ICCV 2027 官方 CFP 与 OpenReview/CMT 入口开放后，仅把 `main.tex` 与 `suppl_main.tex` 中的 `Paper ID *****` 替换为分配编号并按最新官方声明项核对一次即可直接提交。
