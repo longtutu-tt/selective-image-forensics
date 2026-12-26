@@ -432,3 +432,16 @@
    - 脱敏版 `PACKAGE_MANIFEST.json`（含全量文件 SHA-256 清单，已剔除所有本机路径）。
 2. 完成双盲 0 泄露复扫、`check_agent_scope.py --agent antigravity` 隔离范围核验并成功推送至 GitHub `origin/main`。
 3. 给出本轮唯一最优下一步建议：TeX 打包件与匿名源码包均已上云存档，最后只剩按需生成一页 **「ICCV Rebuttal 防弹问答手册」** 入库即可安心待投。
+
+
+---
+
+## Round 29（2026-12-26 15:52 – 15:55 +08:00）
+
+### 用户原话
+> 好
+
+### 助手执行与答复摘要
+1. 撰写并归档面向 OpenReview 审稿阶段可直接改写复用的 **ICCV 2027 Rebuttal 防弹问答手册**（`iccv2027-redteam-audit/ICCV2027_REBUTTAL_PLAYBOOK.md`），逐条覆盖审稿人最可能发难的 6 大核心问题（Q1 `wildfake_chain` 匹配 FPR 折中 `[C002]`、Q2 动态 $w_t$ 可交换性与三档风险/联合界映射 `[C003]`、Q3“经典统计组件组合”新颖性质疑、Q4 `AEROBLADE`/`RIGID` 与闭源 MLLM 边界 `[C005]`、Q5 双真实平台对比与小红书水印 `+0.13σ` 不变性及 Reddit 域偏移、Q6 超参宽平台 / 50 种子流方差 / 自适应对抗逃逸），所有引证数字与公式严格对齐终稿与补充材料。
+2. 完成 LF 换行符规范化、`check_agent_scope.py --agent antigravity` 隔离范围核验并提交推送至 GitHub `origin/main`，整个 ICCV 2027 投稿工程全链路正式封箱。
+3. 给出本轮唯一最优下一步建议：当前全套科研与投稿资产已全部封箱上云且异地备份完成，无需再做额外折腾；只需待 **ICCV 2027 官方 CFP 与 OpenReview 入口开放**后，将 `release/iccv2027_overleaf_latex.zip` 导入 Overleaf 替换分配的 `Paper ID` 并按最新官方声明项核对一次即可正式提交。

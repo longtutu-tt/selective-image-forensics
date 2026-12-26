@@ -15,7 +15,7 @@
 - [与 SaySee（Xu et al., 2026）全 6 宿主 + $\alpha$ 切档 + 级联正面横评（2026-12-25）](experiments/selective-image-forensics/2026-12-25/saysee-head-to-head/)
 - [真实小红书平台（n=200）12 鉴伪器 + SaySee + 水印消融跨平台实测（2026-12-26）](experiments/selective-image-forensics/2026-12-25/real-xiaohongshu-platform/)
 - [ICCV 2027 完整匿名投稿包（严格 8.00 页主论文 `main.pdf` + 7 页补充材料 `suppl.pdf` 含微信/小红书双真实平台、3×3 定性图与影响声明 + 4 张矢量主图 + 已验证匿名代码包 `code/`，2026-12-26）](experiments/selective-image-forensics/2026-12-25/iccv2027-paper/)
-- [ICCV 2027 红队模拟审稿、P0/P1 补丁消融与官方 CCFA-Skills 评审报告（8/10 Clear Accept，2026-12-26）](experiments/selective-image-forensics/2026-12-25/iccv2027-redteam-audit/)
+- [ICCV 2027 红队模拟审稿、P0/P1 补丁消融、官方 CCFA-Skills 评审报告（8/10 Clear Accept）与 Rebuttal 防弹手册（2026-12-26）](experiments/selective-image-forensics/2026-12-25/iccv2027-redteam-audit/)
 - [理论与方法](experiments/selective-image-forensics/2026-12-21/vfm-risk-forensics/docs/theory_and_method.md)
 - [主文 LaTeX](experiments/selective-image-forensics/2026-12-21/vfm-risk-forensics/paper/main.tex)
 - [跨智能体规则](../AGENTS.md)
