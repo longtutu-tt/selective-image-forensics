@@ -349,3 +349,20 @@
    - 综合推荐分：单人综合约 **`4.7–5.0 / 6`（5 = Accept/Weak Accept 档）**，模拟三位真实审稿人最可能组合为 **`5 / 5 / 4`（均分 `4.67/6`）**，遇严苛理论审稿人下限约 `5 / 4 / 3`（但 Rebuttal 弹药充足）；
    - 录用档位判断：**稳健 Poster Accept（保守估约 75%–85% 录用把握）**，冲 Highlight/Oral 概率偏低（约 10%–15%，受限于算法核心为经典统计/系统机制重构而非全新视觉范式）。
 2. 给出本轮唯一最优下一步建议：趁现在所有实验细节最清晰，提前整理一份 1 页 **ICCV Rebuttal 问答防弹手册**（针对 `[C002]` `wildfake_chain` 折中、`[C003]` 联合阈值 vs Bonferroni 界、`[C005]` `AEROBLADE/RIGID` 边界与“组合创新性”四类最可能被问到的问题），把 `5/4/3` 极端波动下的风险也彻底锁死。
+
+
+---
+
+## Round 24（2026-12-26 15:23 – 15:30 +08:00）
+
+### 用户原话
+> 把用过的数据集放一份在实验室数据集服务器上（地址与凭据省略不入库）
+
+### 助手执行与答复摘要
+1. 将 ICCV 2027 全部实验用到的完整数据集（严格去重、脱敏，零个人账号 ID 残留，不含任何账号/凭据）流式归档上传至实验室数据集服务器目录 `/home/datasets/datasets/selective-image-forensics-iccv2027/`（总计 **616 个数据文件 + `DATASET_README.md` + `SHA256SUMS.txt` = 618 个文件，4.338 GiB / 4.4G**）：
+   - `parquets/`：全部 12 个 Parquet 基准与校准数据集（`4.08 GiB`：`cal_real`、`cal_extra_reals`、`real_proto`、`openfake_train_sub`、`dino_train`、`cf_reals`、`wildfake`、`ai_vs_real`、`openfake_core`、`openfake_reddit`、`mllmgenset`、`mllmgenset_large`）；
+   - `real_platforms/pre_platform_200/`：200 张统一源图 + `manifest.json` + `real_platform_200_input.zip`；
+   - `real_platforms/real_wechat_199/`：199 张真实手机微信图 + `matched_manifest.json`；
+   - `real_platforms/real_xiaohongshu_200/`：200 张 1-to-1 去重对齐并重命名为 `img_0001.jpg`–`img_0200.jpg` 的小红书实测图 + 脱敏清单与法证审计 JSON。
+2. 远端执行 `sha256sum -c SHA256SUMS.txt` 全量逐文件校验通过（`ALL_SHA256_OK=1`, `rc=0`），确保 616/616 文件 100% 比特级一致。
+3. 给出本轮唯一最优下一步建议：数据集和投稿包都已经异地双备份妥当，下一步按需让我为你生成一页 **ICCV Rebuttal 防弹问答手册**（把 4 个最可能被审稿人问到的问题一次性备好标准回复即可封箱等投稿）。
