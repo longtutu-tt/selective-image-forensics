@@ -400,3 +400,19 @@
    - 同步清理引言第 2 段与结尾段的密集数字堆砌，只保留宏观评测范围与 `3.21× / 20%` 这一句点睛性能收尾，把全部细表留给第 4 节实验章节。
 2. 经 Tectonic 与远端原生 TeX Live 2025 `pdflatex` 双重复编与目视核验（第 1–2 页排版清爽舒展，主文严格保持 **8.00 页正文**、第 8 页第 518 行收尾、第 9 页顶格 `References`、0 字体/溢出/引用警告），同步刷新 D 盘 `D:\research\iccv2027_submission_ready\`（`iccv2027_overleaf_latex.zip` + `main.pdf`）与仓库 `iccv2027-paper/`，推送至 `origin/main`。
 3. 给出本轮唯一最优下一步建议：当前主文第 1–4 页已清爽凝练且全套投稿包均已同步，下一步可由我顺手整理一页 **「ICCV Rebuttal 防弹问答手册」** 存进仓库封箱，等 2027 官方系统开放即可直接投稿。
+
+
+---
+
+## Round 27（2026-12-26 15:39 – 15:44 +08:00）
+
+### 用户原话
+> 论文的主图ai生成就行,图片的内部细节有点乱
+
+### 助手执行与答复摘要
+1. 调用内置 Nano Banana 图像生成器将论文架构主图 **Figure 1**（`figures/fig1_pipeline.pdf`；定量实验曲线图 Fig. 2–4 继续保持严格数据驱动 Matplotlib 矢量绘图以确保零数值幻觉）彻底重绘为极简顶会风格双层框架图：
+   - 上层「Online Inference: Zero-Fake Plug-in Framework」清爽呈现 `Input Image -> Frozen Host Detector -> 1. Sparse Patch Pooling (PatchLSE) -> 2. One-Sided Calibration (PosTailCal) -> 3. Three-Way Gate (OnlineB20)`（含 `Fast-Real / Gray-Zone (~20%) / Fast-Fake -> Flagship VFM -> Final Decision` 与 `Label-Free Budget Loop (B = 20%)` 虚线回环）；
+   - 下层「Offline Authentic-Only Preparation (Zero Synthetic Images)」清爽对齐 `Split A: Paired Authentic Views`（直指 Module 2）与 `Split B: Photo-Disjoint Reals`（直指 Module 3）。
+2. 逐词目视核验生成图确认 0 拼写错误、0 乱码、0 重叠箭头，自动紧裁多余白边（`1344×756 -> 1313×564`, `2.33:1`）后以无元数据 300 DPI PDF 封装入 `figures/fig1_pipeline.pdf`，并在 `make_iccv2027_figures.py` 中保护避免误覆盖。
+3. 经原生 TeX Live 2025 `pdflatex` 复编与第 3 页/第 8 页目视核验：主论文仍**严格卡死 8.00 页正文**（第 8 页第 518 行收尾、第 9 页顶格 `References`、0 字体/溢出警告、0 双盲泄露），同步刷新 D 盘 `D:\research\iccv2027_submission_ready\`（`main.pdf` + `iccv2027_overleaf_latex.zip`）与仓库 `iccv2027-paper/` 并推送 `origin/main`。
+4. 给出本轮唯一最优下一步建议：现在从文字、公式、AI 主图到三张定量实验图和双真实平台数据都已达到终稿水准，接下来只剩按需生成一页 **「ICCV Rebuttal 防弹问答手册」** 存进仓库即可正式封箱待投。

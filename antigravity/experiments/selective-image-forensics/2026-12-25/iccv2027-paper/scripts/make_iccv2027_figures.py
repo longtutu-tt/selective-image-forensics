@@ -580,8 +580,9 @@ def make_fig4_causal_and_wechat():
 
 
 if __name__ == "__main__":
-    make_fig1_pipeline()
+    # Note: fig1_pipeline.pdf is the curated minimalist AI-rendered architecture diagram;
+    # run make_fig1_pipeline() explicitly only if regenerating the legacy schematic.
     make_fig2_prevalence_and_alpha()
     make_fig3_pareto_and_multihost()
     make_fig4_causal_and_wechat()
-    print("All 4 ICCV 2027 figures generated successfully!")
+    print("Quantitative ICCV 2027 figures (Figs. 2-4) generated successfully!")
