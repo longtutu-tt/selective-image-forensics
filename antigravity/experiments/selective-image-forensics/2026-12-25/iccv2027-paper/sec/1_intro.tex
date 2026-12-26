@@ -3,21 +3,21 @@
 
 % (1) Task and three coupled deployment challenges
 Detecting AI-generated images on social platforms is far harder than achieving high AUROC on static benchmarks.
-In practice, deployed detectors simultaneously face \emph{unseen generative models}, \emph{lossy platform transcoding} (re-encoding, color-profile rewriting, and corner watermarks), and \emph{unknown, often high or surging synthetic prevalence} ($\pi \in [5\%, 50\%+]$).
+In practice, deployed detectors simultaneously face \emph{unseen generative models}, \emph{lossy platform transcoding} (re-encoding, color-profile rewriting, and platform watermarks), and \emph{unknown, often high or surging synthetic prevalence} ($\pi \in [5\%, 50\%+]$).
 A reliable moderation layer must therefore bound authentic false alarms, sustain high recall, and enforce predictable runtime without retraining whenever new generators or traffic surges arrive.
 
 % (2) Existing paradigms and concrete shortcomings
-Current approaches fall into two paradigms, both of which break under these combined shifts.
-First, supervised detectors trained on historical generators~\cite{chen2024drct,koutlis2024rine,liu2024fatformer,guillaro2025bfree,chen2025dda} fail to anticipate newer architectures and platform codecs: across six published 2024--2025 detectors on 2026 multimodal generators~\cite{zhang2026mllmgenset}, every model collapses near chance on real mobile WeChat ($5.54\times$ compression; AUROC $42.0\%$--$54.8\%$, matched-FPR recall $1.4\%$--$4.5\%$) and remains weak even on milder watermarked Xiaohongshu ($2.69\times$; recall $2.6\%$--$19.7\%$), while native thresholds trigger up to $69.8\%$ WebP-50 and $84.0\%$ Xiaohongshu false alarms.
-Second, zero-shot Vision Foundation Models (VFMs)~\cite{bolya2025perception,xu2026saysee} generalize well to unseen generators without synthetic training data, yet exhibit three operational bottlenecks:
+Current approaches fall into two paradigms, both of which struggle under these combined shifts.
+First, supervised detectors trained on historical generators~\cite{chen2024drct,koutlis2024rine,liu2024fatformer,guillaro2025bfree,chen2025dda} overfit past synthesis artifacts and codec cues: on 2026 multimodal generators~\cite{zhang2026mllmgenset}, all six published 2024--2025 detectors collapse near chance under real mobile WeChat compression and remain weak even on milder watermarked Xiaohongshu downloads, while default thresholds suffer severe authentic false alarms.
+Second, zero-shot Vision Foundation Models (VFMs)~\cite{bolya2025perception,xu2026saysee} generalize much better across unseen generators without synthetic training data, yet exhibit three operational bottlenecks:
 (i) uniform multi-crop averaging dilutes sparse localized artifacts;
-(ii) lossy compression pushes authentic scores upward, causing WebP-50 false-alarm spikes ($21.0\%$ at $\alpha{=}5\%$, surging to $35.8\%$ and $52.5\%$ at $\alpha{=}10\%$ and $15\%$, Fig.~\ref{fig:prevalence_alpha}a), whereas bidirectional subtraction (SaySee~\cite{xu2026saysee}) over-corrects sharp or rescaled photos; and
-(iii) flagship VFMs are costly ($1.86\,\text{s/img}$ on a laptop GPU), while static cascade margins overflow to $45\%$--$65\%$ flagship calls during fake surges (Fig.~\ref{fig:prevalence_alpha}b).
+(ii) lossy compression shifts authentic scores upward, causing severe false-alarm spikes especially when sensitivity is relaxed under high fake prevalence (Fig.~\ref{fig:prevalence_alpha}a), whereas bidirectional drift subtraction such as SaySee~\cite{xu2026saysee} over-corrects sharp or rescaled photos; and
+(iii) flagship VFMs are expensive per image, while static cascade margins overflow their compute budget whenever fake traffic surges (Fig.~\ref{fig:prevalence_alpha}b).
 
-% (3) Analysis -> unified zero-fake insight (with causal falsification)
-Crucially, these bottlenecks stem from how host scores are aggregated, calibrated, and routed---not from missing synthetic labels.
-Indeed, our 12-cohort format kill-test falsifies active re-compression probes ($-\Delta s_{\mathrm{J50}}$), showing their apparent gains arise from real-JPEG vs.\ fake-PNG file-history shortcuts and invert to $-9.72\pp$ partial AUC harm on native-JPEG photos.
-Instead, all three bottlenecks can be resolved purely from authentic photos at inference time: amplifying sparse anomalies, clamping compression subtraction to the positive drift tail, and regulating flagship calls online without labels.
+% (3) Root-cause analysis -> unified zero-fake insight (with causal falsification)
+Crucially, these bottlenecks arise from how inference scores are aggregated, calibrated, and routed---not from missing synthetic training labels.
+Indeed, controlled format-history kill-tests falsify tempting active re-compression probes ($-\Delta s_{\mathrm{J50}}$), revealing that their apparent gains stem from JPEG-vs-PNG file-history shortcuts rather than intrinsic generation physics.
+Instead, all three bottlenecks can be resolved purely from authentic photographs at inference time: amplifying sparse local evidence, removing only excess positive compression drift so clean images stay invariant, and regulating flagship escalation online without labels.
 
 \begin{figure*}[t]
 \centering
@@ -26,15 +26,15 @@ Instead, all three bottlenecks can be resolved purely from authentic photos at i
 \label{fig:pipeline}
 \end{figure*}
 
-% (4) & (5) Framework overview and detailed modules
-Building on this insight, we introduce a \textbf{zero-fake, plug-and-play forensic framework} (Fig.~\ref{fig:pipeline}) requiring zero synthetic training images and zero host weight updates, supporting both standalone in-host operation (Mode~A) and budget-locked cascade escalation (Mode~B) via three lightweight modules:
-\begin{itemize}[leftmargin=1.3em,itemsep=1pt,topsep=2pt]
-    \item \textbf{Sparse-Artifact Patch Pooling (\patchlse):} Grounded in a sparse-evidence likelihood ratio (Prop.~\ref{prop:lse}), smooth LogSumExp aggregation ($\beta{=}50$) preserves localized artifacts at zero extra forward cost, yielding $+3.0$ to $+6.6\pp$ recall gains on geometry- and format-matched $768^2$ controls.
-    \item \textbf{One-Sided Positive-Tail Calibration (\postail):} Fitted on paired authentic views in $\mathcal{D}_A$, it subtracts only positive compression drift exceeding the clean $75$th percentile so sharp photos remain untouched (Prop.~\ref{prop:postail}), guarded by an authentic-only gate that turns off automatically on already robust probes.
-    \item \textbf{Group Conformal Control and Online Budget-Locked Escalation (\onlineb):} Exact group-conditional split conformal thresholds on $\mathcal{D}_B$ (Thm.~\ref{thm:conformal}) allow instant $\alpha \in \{5\%,10\%,15\%\}$ switching, while a label-free three-way gate fast-exits clear reals and fakes on a fast host and adapts the gray-zone width online with $O(1/T)$ call-rate convergence under arbitrary prevalence streams (Thm.~\ref{thm:budget}).
+% (4) & (5) Concise framework and conceptual contributions (zero data dumping!)
+Building on this insight, we propose a \textbf{zero-fake, plug-and-play forensic framework} (Fig.~\ref{fig:pipeline}) that requires zero synthetic training images and zero host weight updates.
+It works either as a zero-extra-compute in-host plugin (Mode~A) or as a budget-locked cascade wrapper around any lightweight or legacy detector (Mode~B), built on three concise ideas:
+\begin{itemize}[leftmargin=1.3em,itemsep=1.5pt,topsep=2pt]
+    \item \textbf{Sparse-Artifact Patch Pooling (\patchlse):} Grounded in a sparse-evidence likelihood ratio (Prop.~\ref{prop:lse}), smooth LogSumExp aggregation replaces uniform multi-crop averaging to preserve localized forgery cues at zero extra neural forward cost.
+    \item \textbf{One-Sided Positive-Tail Calibration (\postail):} Fitted solely on paired authentic views, it regresses axis-invariant compression drift and subtracts only positive excess above clean photographs---leaving sharp images untouched (Prop.~\ref{prop:postail})---while an authentic-only gate automatically disables subtraction on already compression-robust hosts.
+    \item \textbf{Group Conformal Risk Control and Label-Free Online Escalation (\onlineb):} Photo-disjoint group conformal thresholding (Thm.~\ref{thm:conformal}) enables instant, zero-retraining sensitivity switching as prevalence changes, while a three-way online controller fast-exits both confident reals and confident fakes on a fast host and adapts the escalation band without labels to guarantee $O(1/T)$ budget convergence under arbitrary traffic bursts (Thm.~\ref{thm:budget}).
 \end{itemize}
 
-% (6) & (7) Synthesis echoing challenges + verified empirical performance
-Together, these modules decouple false-alarm control from unseen generators, preserve clean accuracy across diverse platform codecs, and keep latency strictly bounded under shifting prevalence.
-Across 12 detectors, 11 public suites ($12{,}188$ images), 4 compression counterfactuals, and 399 real pairs from WeChat and watermarked Xiaohongshu, our in-host plugin slashes flagship WebP-50 FPR ($21.0\%{\to}3.0\%$), lifts 11-suite recall ($61.7\%{\to}68.5\%$), and beats SaySee~\cite{xu2026saysee} on $6/6$ VFMs and both real platforms ($+8.9\pp$/$+9.9\pp$).
-At $20\%$ flagship calls, \onlineb achieves a measured $3.21\times$ RTX~5060 speedup matching standalone unplugged PE-Core-bigG ($61.7\%$) and boosts all 11 non-flagship hosts by $+8.0$ to $+22.1\pp$ while lowering FPR on all six published SOTAs.
+% (6) & (7) Synthesis echoing challenges + concise empirical takeaway
+Together, these modules decouple false-alarm control from unseen generators, preserve clean-image accuracy across diverse transcoding pipelines, and keep runtime strictly bounded under unknown or shifting fake prevalence.
+Extensive experiments across 12 heterogeneous detectors, 11 public benchmarks, counterfactual compression tests, and 399 real image pairs from two contrasting social platforms (WeChat and watermarked Xiaohongshu) show that our plugin sharply reduces compression false alarms while improving detection recall, consistently outperforms SaySee~\cite{xu2026saysee} across all VFM hosts and both real platforms, and matches standalone flagship accuracy at a $3.21\times$ measured GPU speedup using only $20\%$ flagship calls.
