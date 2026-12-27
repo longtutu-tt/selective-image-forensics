@@ -38,7 +38,7 @@ To resolve the second bottleneck---severe authentic FPR spikes under lossy trans
 
 \paragraph{Axis-invariant paired-view drift regression.}
 Let $\Omega_\perp = I_d - w w^\top$ project onto the $(d{-}1)$-dimensional subspace orthogonal to $w$ ($\Omega_\perp w = 0$).
-On authentic split $\mathcal{D}_A$, we encode $K{=}35$ format conditions (5 resolutions $\times$ 7 JPEG/WebP codecs) into projected means $\tilde\mu_k = \Omega_\perp \mu_k$ and shared Ledoit-Wolf shrinkage covariance $\tilde\Sigma$~\cite{ledoit2004shrinkage}, yielding axis-invariant Gaussian discriminant posteriors $p_k(z) \propto \exp\bigl(-\tfrac{1}{2}(\Omega_\perp z - \tilde\mu_k)^\top \tilde\Sigma^{-1} (\Omega_\perp z - \tilde\mu_k)\bigr)$ ($\sum_{k=1}^K p_k(z) = 1$).
+On authentic split $\mathcal{D}_A$, we encode $K{=}35$ format conditions (5 resolutions $\times$ 7 JPEG/WebP codecs) into projected means $\tilde\mu_k = \Omega_\perp \mu_k$ and shared Ledoit-Wolf covariance $\tilde\Sigma$~\cite{ledoit2004shrinkage}, yielding axis-invariant Gaussian posteriors $p_k(z) \propto \exp\bigl(-\tfrac{\gamma_{\mathrm{GDA}}}{2}(\Omega_\perp z - \tilde\mu_k)^\top \tilde\Sigma^{-1} (\Omega_\perp z - \tilde\mu_k)\bigr)$ ($\gamma_{\mathrm{GDA}}{>}0$ chosen on a $75/25$ held-out prototype split, distinct from ridge penalty $\lambda$).
 Using paired authentic views $(z_{i,\mathrm{src}}, z_{i,\mathrm{dst}})$ of the same $\mathcal{D}_A$ photos across clean, single-step, and compound chains, we fit drift weights $\hat{o} \in \R^K$ via photo-grouped cross-validated ridge regression:
 \begin{equation}
 \begin{aligned}
@@ -68,7 +68,7 @@ For $p(z)$ evaluated via $\Omega_\perp = I_d - w w^\top$ directly on unit embedd
 (2) $0 \le [b(z) - \delta_q]_+ \le \max(0, \max_k \hat{o}_k - \delta_q)$; and
 (3) on the fraction $q$ of clean $\mathcal{D}_A$ photos with $b(z) \le \delta_q$, $s_{\mathrm{PosTail}}(x) \equiv s_{\mathrm{LSE}}(x)$.
 \end{proposition}
-\begin{remark}[Honest statistical scope]
+\begin{remark}[Statistical scope]
 \label{rem:scope}
 Eq.~\eqref{eq:ridge} is an authentic-only drift regression whose residual can exhibit content- or generator-dependent interactions; we do \emph{not} claim exact cancellation of arbitrary image histories.
 \end{remark}
@@ -125,4 +125,4 @@ For \textbf{any} deterministic or adversarial stream $(x_1,\dots,x_T)$ with arbi
 \end{equation}
 \end{theorem}
 \noindent\emph{Proof sketch.} Telescoping~\eqref{eq:online_budget} gives $\frac{1}{T}\sum_{t=1}^T c_t - B = (w_0 - w_{T+1})/(\eta T)$. Since $w_t{\le}0 \Rightarrow c_t{=}0 \Rightarrow w_{t+1} > w_t$, induction yields $w_t \ge -\eta(1{-}B)$ for all $t{\ge}1$ (upper bound); under $|s^{(1)}_t - c_1|{\le}R$, $w_t{>}R \Rightarrow c_t{=}1$ yields $w_t \le \max(w_0, R{+}\eta B)$ (two-sided $O(1/T)$ bound; proof \& boundary tests in Supp.~\S A.4).
-\emph{Routing-agnostic FPR:} Independent $(\hat\tau^{(1)}_{\alpha_1}, \hat\tau^{(2)}_{\alpha_2})$ with $\alpha_1{+}\alpha_2{=}\alpha$ guarantee $\mathbb{P}(\mathrm{FP}_t){\le}\alpha$ for \emph{any} adaptive $w_t$ via the union bound (symmetric $\alpha/2$ or asymmetric $(0.01,0.04)$ on Fold-B with $n_g{\ge}125$; Target-40 requires $\alpha_i{\ge}1/41$), while modular separate-$\alpha$ $(\hat\tau^{(1)}_\alpha, \hat\tau^{(2)}_\alpha)$ guarantees $\le 2\alpha$ (Table~\ref{tab:12hosts}; all regimes in Table~\ref{tab:pareto}, Supp.~\S F). \hfill$\square$
+\emph{Routing-agnostic FPR:} Independent $(\hat\tau^{(1)}_{\alpha_1}, \hat\tau^{(2)}_{\alpha_2})$ with $\alpha_1{+}\alpha_2{=}\alpha$ guarantee $\mathbb{P}(\mathrm{FP}_t){\le}\alpha$ for \emph{any} adaptive $w_t$ via the union bound (symmetric $\alpha/2$, balanced $(0.02,0.03)$, or tail-allocated $(0.01,0.04)$ on Fold-B with $n_g{\ge}125$; Target-40 requires $\alpha_i{\ge}1/41$), while modular separate-$\alpha$ $(\hat\tau^{(1)}_\alpha, \hat\tau^{(2)}_\alpha)$ guarantees $\le 2\alpha$ (Table~\ref{tab:12hosts}; all regimes in Table~\ref{tab:pareto}, Supp.~\S F). \hfill$\square$

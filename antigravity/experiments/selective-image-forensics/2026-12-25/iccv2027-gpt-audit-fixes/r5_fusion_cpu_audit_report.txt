@@ -1,0 +1,77 @@
+====================================================================================================================
+PART 1: UNIFIED TABLE 4 + SUPP TABLE 5b (EXACT n_cal=40/30) & 1,000-DRAW PAIRED BOOTSTRAP 95% CIs
+====================================================================================================================
+  PE-bigG of_reddit_sq768_jpeg  (n_cal=40): PoolM=48.43 | CropM=46.45 | 5c-LSE=51.48 (dPool=+3.05 [-1.80,+7.00]; dAUC=+4.52 [+2.15,+7.44]) | Top2=52.82 | Max=53.58 | 9c=52.17 (d9c=+0.69 [-4.18,+5.60])
+  PE-bigG aivr_sq768_png        (n_cal=30): PoolM=35.14 | CropM=35.14 | 5c-LSE=40.24 (dPool=+5.10 [+1.40,+9.27]; dAUC=+3.17 [+1.23,+5.34]) | Top2=39.32 | Max=40.80 | 9c=37.18 (d9c=-3.06 [-6.89,-0.10])
+  PE-L    of_reddit_sq768_jpeg  (n_cal=40): PoolM=17.85 | CropM=17.07 | 5c-LSE=24.42 (dPool=+6.57 [+2.38,+10.80]; dAUC=+3.61 [+1.54,+5.82]) | Top2=24.57 | Max=27.08 | 9c=23.21 (d9c=-1.20 [-4.36,+3.31])
+  PE-L    wildfake_sq768_jpeg   (n_cal=40): PoolM=83.85 | CropM=84.97 | 5c-LSE=86.86 (dPool=+3.01 [-0.20,+9.23]; dAUC=+1.06 [+0.28,+2.13]) | Top2=87.32 | Max=86.46 | 9c=88.88 (d9c=+2.02 [-0.34,+5.34])
+  PE-bigG Raw WeChat199 (n_cal=40): PoolM=48.93 | 5c-LSE=51.87 (dPool=+2.95 [-0.03,+6.41]; dAUC=+0.94 [-0.36,+2.35]) | Top2=52.08 (dT2=+0.20) | 9c=51.45 (d9c=-0.42 [-3.30,+2.24])
+  PE-bigG PT  WeChat199 (n_cal=40): PoolM=49.33 | 5c-LSE=51.81 (dPool=+2.47 [-2.15,+7.59]; dAUC=+1.11 [-0.16,+2.57]) | Top2=50.58 (dT2=-1.22) | 9c=50.18 (d9c=-1.63 [-5.09,+1.59])
+  PE-L Raw    WeChat199 (n_cal=40): PoolM=30.18 | 5c-LSE=30.43 (dPool=+0.25 [-9.14,+8.45]; dAUC=+0.68 [-0.82,+2.09]) | Top2=30.47 (dT2=+0.04) | 9c=35.00 (d9c=+4.57 [+0.34,+8.87])
+
+  --- Unified Supp. Table 5b beta Sweep (PE-bigG: 11-Suite PosTail+2View, Raw sq768 n_cal=40/30, WeChat PosTail+5c n_cal=40) ---
+    beta= 0.0 | 11-AUC=89.09% | 11-T=66.19% | CF-Max=6.00% | Red768(n40)=46.45% | AIVR768(n30)=35.14% | 5c-Wx40(PT)=49.05%
+    beta=10.0 | 11-AUC=89.21% | 11-T=67.03% | CF-Max=6.00% | Red768(n40)=47.76% | AIVR768(n30)=36.91% | 5c-Wx40(PT)=48.81%
+    beta=25.0 | 11-AUC=89.35% | 11-T=67.53% | CF-Max=6.00% | Red768(n40)=50.01% | AIVR768(n30)=38.92% | 5c-Wx40(PT)=50.49%
+    beta=50.0 | 11-AUC=89.50% | 11-T=68.54% | CF-Max=6.00% | Red768(n40)=51.48% | AIVR768(n30)=40.24% | 5c-Wx40(PT)=51.81%
+    beta=100.0 | 11-AUC=89.64% | 11-T=69.35% | CF-Max=6.25% | Red768(n40)=53.24% | AIVR768(n30)=40.55% | 5c-Wx40(PT)=50.89%
+    beta=200.0 | 11-AUC=89.73% | 11-T=70.61% | CF-Max=6.25% | Red768(n40)=53.95% | AIVR768(n30)=40.48% | 5c-Wx40(PT)=51.25%
+    beta= inf | 11-AUC=89.79% | 11-T=72.14% | CF-Max=6.75% | Red768(n40)=53.58% | AIVR768(n30)=40.80% | 5c-Wx40(PT)=50.77%
+  PE-bigG Frozen F/T: WeChat Raw=2.0/46.0% -> ModeA(2V)=16.2/58.0% | XHS Raw=3.0/55.0% -> ModeA(2V)=5.0/58.0%
+  XHS PE-bigG 5c-LSE=56.69% vs Raw=56.42% (d=+0.27 [-13.10,+4.89]) | Top2=58.09% (dT2=+1.39 [-1.37,+9.87])
+
+====================================================================================================================
+PART 2: M=2 POOLING SHOWDOWN (Mean vs LSE50 vs Max) ON LOCKED 11 SUITES & 4 CF
+====================================================================================================================
+  PE-Core-bigG  Raw         Mean(=Top2)  | CF-Max=20.00% | 11-AUC=89.90% | 11-pAUC=65.62% | 11-Ex40=68.23%
+  PE-Core-bigG  Raw         LSE50        | CF-Max=19.25% | 11-AUC=90.31% | 11-pAUC=66.70% | 11-Ex40=69.21%
+  PE-Core-bigG  Raw         Max          | CF-Max=15.75% | 11-AUC=90.60% | 11-pAUC=67.25% | 11-Ex40=69.67%
+  PE-Core-bigG  PosTail_q75 Mean(=Top2)  | CF-Max= 6.00% | 11-AUC=89.09% | 11-pAUC=62.15% | 11-Ex40=65.25%
+  PE-Core-bigG  PosTail_q75 LSE50        | CF-Max= 6.00% | 11-AUC=89.50% | 11-pAUC=63.18% | 11-Ex40=66.24%
+  PE-Core-bigG  PosTail_q75 Max          | CF-Max= 6.75% | 11-AUC=89.79% | 11-pAUC=63.76% | 11-Ex40=66.75%
+  PE-Core-L     Raw         Mean(=Top2)  | CF-Max=12.50% | 11-AUC=81.75% | 11-pAUC=47.24% | 11-Ex40=50.31%
+  PE-Core-L     Raw         LSE50        | CF-Max=13.25% | 11-AUC=82.47% | 11-pAUC=49.26% | 11-Ex40=52.14%
+  PE-Core-L     Raw         Max          | CF-Max=12.00% | 11-AUC=82.99% | 11-pAUC=50.49% | 11-Ex40=53.16%
+  PE-Core-L     PosTail_q75 Mean(=Top2)  | CF-Max= 3.25% | 11-AUC=81.09% | 11-pAUC=46.96% | 11-Ex40=50.00%
+  PE-Core-L     PosTail_q75 LSE50        | CF-Max= 3.25% | 11-AUC=81.84% | 11-pAUC=48.66% | 11-Ex40=51.62%
+  PE-Core-L     PosTail_q75 Max          | CF-Max= 5.00% | 11-AUC=82.37% | 11-pAUC=49.72% | 11-Ex40=52.52%
+
+====================================================================================================================
+PART 3: MODE B (PE-L -> PE-bigG) — M_casc REGIME AUDIT, STRICT SPLITS (30-SPLIT), TWO-WAY vs THREE-WAY
+====================================================================================================================
+
+  --- (3a/3b) Canonical Strict Splits & Regime-Specific vs Fixed-5% Reference M_casc (25 seeds) ---
+    Bonf (2.5/2.5%)    | W50=1.09% CF-Max=2.11% | 11-F/T=2.72/53.71% (F1=66.0) | 7Cam=1.74/58.99% | Reg-Mcasc Eq5/pA=60.06/55.36 | Ref5%-Mcasc=60.45/56.16
+    Asym (2.0/3.0%)    | W50=1.28% CF-Max=2.35% | 11-F/T=3.09/53.91% (F1=66.0) | 7Cam=1.96/59.62% | Reg-Mcasc Eq5/pA=59.50/54.19 | Ref5%-Mcasc=60.45/56.16
+    Asym (1.5/3.5%)    | W50=1.72% CF-Max=3.16% | 11-F/T=3.72/53.35% (F1=65.4) | 7Cam=2.25/59.89% | Reg-Mcasc Eq5/pA=57.52/51.75 | Ref5%-Mcasc=60.45/56.16
+    Asym (1.0/4.0%)    | W50=2.07% CF-Max=3.82% | 11-F/T=4.31/54.38% (F1=66.1) | 7Cam=2.62/61.04% | Reg-Mcasc Eq5/pA=56.66/50.74 | Ref5%-Mcasc=60.45/56.16
+    Sep.-alpha (5/5%)  | W50=2.21% CF-Max=4.15% | 11-F/T=5.23/58.62% (F1=69.1) | 7Cam=3.02/63.80% | Reg-Mcasc Eq5/pA=60.45/56.16 | Ref5%-Mcasc=60.45/56.16
+
+  --- (3c) 30-Draw Stratified Fold-B Stability Across Strict Splits (Locked Calibrators, 10 seeds/draw) ---
+    Bonf (2.5/2.5%)    | 11-FPR=2.56+/-0.90% | 11-TPR=52.45+/-2.44% | 7Cam-TPR=57.71+/-2.39% | CF-Max=1.98+/-0.79%
+    Asym (2.0/3.0%)    | 11-FPR=2.57+/-0.92% | 11-TPR=51.71+/-2.69% | 7Cam-TPR=57.56+/-2.59% | CF-Max=1.98+/-0.78%
+    Asym (1.5/3.5%)    | 11-FPR=3.31+/-0.88% | 11-TPR=52.69+/-2.27% | 7Cam-TPR=58.90+/-2.23% | CF-Max=2.65+/-1.03%
+    Asym (1.0/4.0%)    | 11-FPR=3.90+/-0.58% | 11-TPR=53.75+/-1.36% | 7Cam-TPR=60.14+/-1.37% | CF-Max=3.33+/-0.89%
+
+  --- (3d) Two-Way vs Three-Way Across Prevalence pi in {5..70}% (PE-L->bigG, Sep.-alpha, 25 seeds) ---
+    pi=   5% (cap=100.0%) | Two-Way: F=4.48% T=56.85% F1=47.48% Call=20.2% | Three-Way: F=5.39% T=59.98% F1=47.16% Call=20.1% (dF1=-0.31pp)
+    pi=  10% (cap=100.0%) | Two-Way: F=4.15% T=56.13% F1=57.22% Call=20.3% | Three-Way: F=5.34% T=60.55% F1=57.74% Call=20.1% (dF1=+0.52pp)
+    pi=  20% (cap=100.0%) | Two-Way: F=3.56% T=49.32% F1=59.24% Call=20.6% | Three-Way: F=5.39% T=59.40% F1=63.95% Call=20.2% (dF1=+4.71pp)
+    pi=  30% (cap= 66.7%) | Two-Way: F=2.89% T=42.02% F1=55.82% Call=20.6% | Three-Way: F=5.18% T=58.88% F1=66.67% Call=20.2% (dF1=+10.84pp)
+    pi=  50% (cap= 40.0%) | Two-Way: F=2.17% T=31.93% F1=47.45% Call=20.8% | Three-Way: F=5.11% T=58.07% F1=68.65% Call=20.3% (dF1=+21.21pp)
+    pi=  70% (cap= 28.6%) | Two-Way: F=1.76% T=25.32% F1=40.11% Call=20.9% | Three-Way: F=5.32% T=57.76% F1=69.44% Call=20.3% (dF1=+29.33pp)
+
+====================================================================================================================
+PART 4: TWO-STAGE FOLD-A POST-CAL RESIDUAL FPR AUDIT (LOCKED CALIBRATORS)
+====================================================================================================================
+  PE-Core-bigG (ZS)  LOSO=None        | c2:  6.55-> 3.82% | w50: N/A (no bigG FA-W50)
+  PE-Core-bigG (ZS)  LOSO=laion5b     | c2:  7.06-> 2.82% | w50: N/A (no bigG FA-W50)
+  PE-Core-bigG (ZS)  LOSO=aivr20k_real | c2:  6.82-> 6.12% | w50: N/A (no bigG FA-W50)
+  PE-Core-L (ZS)     LOSO=None        | c2:  5.27-> 3.45% | w50:  8.55-> 2.73%
+  PE-Core-L (ZS)     LOSO=laion5b     | c2:  7.53-> 4.71% | w50: 14.59-> 4.47%
+  PE-Core-L (ZS)     LOSO=aivr20k_real | c2:  5.18-> 2.59% | w50:  8.71-> 2.12%
+  SigLIP2-L (ZS)     LOSO=None        | c2:  4.00-> 4.36% | w50: 10.36-> 7.09%
+  SigLIP2-L (ZS)     LOSO=laion5b     | c2:  3.53-> 3.29% | w50: 12.24-> 4.47%
+  SigLIP2-L (ZS)     LOSO=aivr20k_real | c2:  4.00-> 5.41% | w50: 11.06-> 9.18%
+
+Completed in 68.30s (pure CPU, 0 GPU).

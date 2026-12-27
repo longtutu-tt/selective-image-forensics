@@ -589,3 +589,29 @@
      7. 补充材料跨策略 `928.8 ms` 线性内插斜率与全文防御化用词（`Candidly`/`Honest`/`zero magic`）需清洗。
    - **我们 `c5844b1` 已有且 `antigravity2` VM 缺失的 6 项核心优势（绝不可被覆盖）**：3 个全新高分辨率非 PE 家族（`EVA02-336`/`SigLIP-SO400M-384`/`CLIP-336`，30/30 格）、RESIDE/`Oracle-Static20` + `wildfake_chain` 定量漂移、`postail_calibrator.py` Prop. 2(1) `1.53e-16` 修复、表 1 清空 `---` 与去负 `\vspace`、本机完整锁定 `models.pkl` + `dense9` + 全 11 宿主精确数据、以及原生 TeX Live 2025 严控 8.00 页 0 警告编译（`antigravity2` 的 `tex_revised/` 未编译且新增 bib 需外部检索验真）。
 3. **给出本轮唯一最优下一步建议**：以我们的 **`c5844b1`** 为底座（保留全部新跨家族 GPU 实测、RESIDE/Oracle、精确锁定 `models.pkl` 与 8.00 页编译），**用纯本机 CPU（约 2 分钟，0 GPU 占卡）把上面 7 项真硬伤一次性补跑验证并合入 `main.pdf` / `suppl.pdf`**，再经原生 TeX Live 2025 编出严格 8.00 页 0 警告终稿推送，打造两线合流的真正 `5/6+` 防弹版本。
+
+
+---
+
+## Round 37（2026-12-27 16:57 – 17:16 +08:00）
+
+### 用户原话
+> 好 / 你在本地的工作在哪个文件夹上
+
+### 助手执行与答复摘要
+1. **立即回答本地工作目录位置**（D 盘 `D:\research\cache\selective-image-forensics\antigravity\experiments\selective-image-forensics\2026-12-25\`、成品包 `D:\research\iccv2027_submission_ready\`、本机缓存 `D:\research\cache\antigravity_scratch_20261225\`），严格不触碰 `antigravity2/` 或 `codex/`。
+2. **严格遵守有限算力隔离规范（纯本机 20 核 CPU 68 秒、0 GPU 占卡），在本机精确锁定 `models.pkl` 上完成 Round 5 两线合流全部 7 项验证与论文修复**：
+   - 运行 `iccv2027-gpt-audit-fixes/run_r5_fusion_cpu_audit.py`（产出 `r5_fusion_cpu_audit_report.txt` & `r5_fusion_cpu_audit_summary.json`）并联网核验新增 2026 文献（`EIRES` CVPR 2026 / arXiv:2510.25141 与 `LoRC` ECCV 2026 / arXiv:2608.20882 全部实证核验，`ReSIDe` 保留已核实的 `arXiv:2605.08574`）。
+   - **逐项根治全部 7 处硬伤并保留 `c5844b1` 全量核心资产**：
+     1. **表 3 `M_casc` 脚注与稳健严格界 `Asym. (2%, 3%)`**：撤掉失实的 `threshold-invariant` 脚注，改为精确的固定 5% 参考 $M_{\mathrm{casc}}(x_t; \hat\tau^{(1)}_{0.05}, \hat\tau^{(2)}_{0.05})$ 并如实给出非对称档位 regime-specific 数值（`Bonf 60.1/55.4`, `Asym 2/3% 59.5/54.2`, `Asym 1/4% 56.7/50.7`）；表 3 升级为更稳健的 `Asym. (2%, 3%)`（`CF-Max 2.35%`, `7Cam 59.6%`）并注明 `(1%, 4%)` 的高划分方差。
+     2. **Two-Way vs. Three-Way 全流行率极小极大验证（$\pi \in [5\%, 70\%]$）**：在锁定 `PE-L→PE-bigG` 上实证 $\pi=5\%$ 时两路微弱领先（`47.5% vs 47.2%` F1），而 $\pi \in \{10, 20, 30, 50, 70\}\%$ 三路全面大胜（`+0.5 / +4.7 / +10.8 / +21.2 / +29.3 pp` F1），彻底突破两路理论上限 $\min(1, B/\pi)$，写入正文 §4.5 与补充表 11(d)。
+     3. **表 2 第 1 行同口径统一**：改为与第 2–12 行完全一致的 Frozen TPR（`46→58%§` / `55→58%§`，加 `^\S` 脚注标明为 `Raw→Mode A`），彻底消除静默指标切换。
+     4. **主表 4 与补充表 5b 比特级统一 + 精确 `*` CI + `Max`/`Top2` 平衡对比**：查明并修正旧表 5b `n_cal = n_real//2` 口径差，统一为 `n_cal=40/30` 后两表 $\beta=50$ 精确一致（`51.48% / 40.24%`）；按 1,000 次 paired bootstrap 精确保留仅 3 处 Exact-Conformal TPR CI `>0` 的星号（并注明 `4/4` $768^2$ AUROC CI 均 `>0`）；分母修正为精确的 `3/4` $768^2$（`bigG AIVR-PNG` 上 `5c-LSE50 40.24% > Top2 39.32%`），补充 $M=2$ `Max` 推高 `CF-Max`（`6.0→6.75%` / `3.25→5.0%`）的帕累托依据。
+     5. **符号与基准严谨性**：将 GDA 温度拆分为 `\gamma_{\mathrm{GDA}}` 与 Eq. (2) 岭惩罚 `\lambda` 彻底消歧；全文改为 `format-only SaySee` 并明确 `Z-SaySee` $(s-b)/\hat\sigma$ 定义；引用核验过的 `EIRES` 与 `LoRC`。
+     6. **两阶段 Fold-A 残余误报与口径透明度**：补充表 7a 明确 `Val-R^2` 为纯 Fold-A clean-to-degraded 5 折 CV、`bigG` FA-W50 标 `N/A`，并坦诚给出 `SigLIP2-ZS` 校准后 Fold-A 残余误报（`4.5%–9.2%`）与单机 `CF-W50 = 6.8% > 5%` 边界（Mode B 压至 `3.43% / 2.30%`）。
+     7. **删除跨策略 `928.8 ms` 线性内插并清零全部防御性语气词**（`Candidly`/`Honest`/`faithful`/`zero magic`/`Zero Discarded` 扫描全 0）。
+3. **原生 TeX Live 2025 终极复编、逐页目视验收与双盲打包推送**：
+   - **`main.pdf`**：严格 **8.00 页正文**（总 10 页，Conclusion 精准止于 p.8 line 545，References 28 条 p.9–10，**0 警告**）；
+   - **`suppl.pdf`**：**10 页**（**0 警告**），逐页目视验收 Table 1–4、Supp. Tables 4, 5, 6, 10, 11 零重叠；
+   - 重建并双盲扫过 `release/` 与 D 盘交付包（**0 泄露**、`verify_plugin_package.py` **5/5 PASS**），通过隔离范围检查推送至 `origin/main`。
+4. 给出本轮唯一最优下一步建议：这份两线合流终极防弹版已同时吸收了四轮外部盲审与 `antigravity2` R1/R2 全部真硬伤修复、且保留了全部 4 大家族 30 格 GPU 实测与原生 8.00 页 0 警告编译，直接把最新提交送外部独立终审验证 **`5 / 6`（Clear Accept）** 即可封箱待投！
