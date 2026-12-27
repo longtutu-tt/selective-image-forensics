@@ -1,0 +1,496 @@
+{
+  "model_key": "siglip_so400m_384",
+  "display": "Google ViT-SO400M-14-SigLIP-384 (Non-PE, Sigmoid WebLI)",
+  "hf_id": "timm/ViT-SO400M-14-SigLIP-384",
+  "crop_sz": 384,
+  "loso_gates": {
+    "None": {
+      "val_r2": 0.1713,
+      "fa_c2_fpr": 0.02,
+      "fa_w50_fpr": 0.035,
+      "fa_max_fpr": 0.035,
+      "gate_c2_only": false,
+      "gate_codec_diverse": false
+    },
+    "laion5b": {
+      "val_r2": 0.2648,
+      "fa_c2_fpr": 0.0655,
+      "fa_w50_fpr": 0.08,
+      "fa_max_fpr": 0.08,
+      "gate_c2_only": false,
+      "gate_codec_diverse": false
+    },
+    "aivr20k_real": {
+      "val_r2": 0.1777,
+      "fa_c2_fpr": 0.0218,
+      "fa_w50_fpr": 0.0436,
+      "fa_max_fpr": 0.0436,
+      "gate_c2_only": false,
+      "gate_codec_diverse": false
+    }
+  },
+  "methods": {
+    "Raw + Grp-CP": {
+      "cf_webp50_full": 0.005,
+      "cf_max_full": 0.005,
+      "cf_all_full": {
+        "cf_orig": 0.0025,
+        "cf_rescale": 0.0,
+        "cf_triple": 0.0,
+        "cf_webp50": 0.005
+      },
+      "cf_webp50_laion": 0.0425,
+      "cf_max_laion": 0.0425,
+      "pub6_auc": 0.6611,
+      "pub6_pauc": 0.1158,
+      "pub6_fpr": 0.049,
+      "pub6_tpr": 0.1427,
+      "pub6_ex40": 0.1562,
+      "wx_ex40": 0.0383,
+      "xhs_ex40": 0.0208,
+      "per_suite": {
+        "wildfake_clean": {
+          "auc": 0.7386,
+          "pauc": 0.2296,
+          "fpr": 0.1,
+          "tpr": 0.358,
+          "ex40": 0.264
+        },
+        "wildfake_chain": {
+          "auc": 0.7248,
+          "pauc": 0.17,
+          "fpr": 0.158,
+          "tpr": 0.448,
+          "ex40": 0.22
+        },
+        "ai_vs_real": {
+          "auc": 0.3952,
+          "pauc": 0.0332,
+          "fpr": 0.025,
+          "tpr": 0.025,
+          "ex40": 0.0484
+        },
+        "openfake_core": {
+          "auc": 0.6761,
+          "pauc": 0.1641,
+          "fpr": 0.0,
+          "tpr": 0.025,
+          "ex40": 0.2203
+        },
+        "mllmgenset_clean": {
+          "auc": 0.7555,
+          "pauc": 0.0749,
+          "fpr": 0.0056,
+          "tpr": 0.0,
+          "ex40": 0.1269
+        },
+        "mllmgenset_chain": {
+          "auc": 0.6766,
+          "pauc": 0.023,
+          "fpr": 0.0056,
+          "tpr": 0.0,
+          "ex40": 0.0574
+        },
+        "real_wechat_199": {
+          "auc": 0.4468,
+          "pauc": 0.0097,
+          "fpr": 0.0,
+          "tpr": 0.0,
+          "ex40": 0.0383
+        },
+        "real_xiaohongshu_200": {
+          "auc": 0.4459,
+          "pauc": 0.005,
+          "fpr": 0.0,
+          "tpr": 0.0,
+          "ex40": 0.0208
+        }
+      }
+    },
+    "SaySee + Grp-CP": {
+      "cf_webp50_full": 0.0025,
+      "cf_max_full": 0.0025,
+      "cf_all_full": {
+        "cf_orig": 0.0,
+        "cf_rescale": 0.0,
+        "cf_triple": 0.0,
+        "cf_webp50": 0.0025
+      },
+      "cf_webp50_laion": 0.0375,
+      "cf_max_laion": 0.045,
+      "pub6_auc": 0.6496,
+      "pub6_pauc": 0.1223,
+      "pub6_fpr": 0.0544,
+      "pub6_tpr": 0.1672,
+      "pub6_ex40": 0.1597,
+      "wx_ex40": 0.0705,
+      "xhs_ex40": 0.0185,
+      "per_suite": {
+        "wildfake_clean": {
+          "auc": 0.7594,
+          "pauc": 0.2329,
+          "fpr": 0.114,
+          "tpr": 0.448,
+          "ex40": 0.2761
+        },
+        "wildfake_chain": {
+          "auc": 0.7299,
+          "pauc": 0.1926,
+          "fpr": 0.174,
+          "tpr": 0.49,
+          "ex40": 0.2381
+        },
+        "ai_vs_real": {
+          "auc": 0.3708,
+          "pauc": 0.03,
+          "fpr": 0.0275,
+          "tpr": 0.0275,
+          "ex40": 0.0426
+        },
+        "openfake_core": {
+          "auc": 0.6712,
+          "pauc": 0.178,
+          "fpr": 0.0025,
+          "tpr": 0.0375,
+          "ex40": 0.2321
+        },
+        "mllmgenset_clean": {
+          "auc": 0.7076,
+          "pauc": 0.0477,
+          "fpr": 0.0056,
+          "tpr": 0.0,
+          "ex40": 0.0875
+        },
+        "mllmgenset_chain": {
+          "auc": 0.6584,
+          "pauc": 0.0525,
+          "fpr": 0.0028,
+          "tpr": 0.0,
+          "ex40": 0.0815
+        },
+        "real_wechat_199": {
+          "auc": 0.4736,
+          "pauc": 0.0545,
+          "fpr": 0.0,
+          "tpr": 0.0,
+          "ex40": 0.0705
+        },
+        "real_xiaohongshu_200": {
+          "auc": 0.4962,
+          "pauc": 0.005,
+          "fpr": 0.0,
+          "tpr": 0.0,
+          "ex40": 0.0185
+        }
+      }
+    },
+    "DiffCal + Grp-CP": {
+      "cf_webp50_full": 0.0025,
+      "cf_max_full": 0.0025,
+      "cf_all_full": {
+        "cf_orig": 0.0025,
+        "cf_rescale": 0.0,
+        "cf_triple": 0.0,
+        "cf_webp50": 0.0025
+      },
+      "cf_webp50_laion": 0.03,
+      "cf_max_laion": 0.045,
+      "pub6_auc": 0.63,
+      "pub6_pauc": 0.1112,
+      "pub6_fpr": 0.0521,
+      "pub6_tpr": 0.1481,
+      "pub6_ex40": 0.1452,
+      "wx_ex40": 0.0578,
+      "xhs_ex40": 0.035,
+      "per_suite": {
+        "wildfake_clean": {
+          "auc": 0.7551,
+          "pauc": 0.2653,
+          "fpr": 0.096,
+          "tpr": 0.38,
+          "ex40": 0.2983
+        },
+        "wildfake_chain": {
+          "auc": 0.7197,
+          "pauc": 0.1606,
+          "fpr": 0.178,
+          "tpr": 0.466,
+          "ex40": 0.2068
+        },
+        "ai_vs_real": {
+          "auc": 0.4124,
+          "pauc": 0.033,
+          "fpr": 0.0275,
+          "tpr": 0.03,
+          "ex40": 0.0507
+        },
+        "openfake_core": {
+          "auc": 0.6204,
+          "pauc": 0.1549,
+          "fpr": 0.0,
+          "tpr": 0.0125,
+          "ex40": 0.1992
+        },
+        "mllmgenset_clean": {
+          "auc": 0.6486,
+          "pauc": 0.0279,
+          "fpr": 0.0084,
+          "tpr": 0.0,
+          "ex40": 0.0567
+        },
+        "mllmgenset_chain": {
+          "auc": 0.624,
+          "pauc": 0.0256,
+          "fpr": 0.0028,
+          "tpr": 0.0,
+          "ex40": 0.0591
+        },
+        "real_wechat_199": {
+          "auc": 0.4521,
+          "pauc": 0.0393,
+          "fpr": 0.0,
+          "tpr": 0.0,
+          "ex40": 0.0578
+        },
+        "real_xiaohongshu_200": {
+          "auc": 0.4702,
+          "pauc": 0.0201,
+          "fpr": 0.0,
+          "tpr": 0.0,
+          "ex40": 0.035
+        }
+      }
+    },
+    "PosTail_q75 + Grp-CP": {
+      "cf_webp50_full": 0.005,
+      "cf_max_full": 0.005,
+      "cf_all_full": {
+        "cf_orig": 0.0025,
+        "cf_rescale": 0.0,
+        "cf_triple": 0.0,
+        "cf_webp50": 0.005
+      },
+      "cf_webp50_laion": 0.0425,
+      "cf_max_laion": 0.0425,
+      "pub6_auc": 0.6611,
+      "pub6_pauc": 0.1158,
+      "pub6_fpr": 0.049,
+      "pub6_tpr": 0.1427,
+      "pub6_ex40": 0.1562,
+      "wx_ex40": 0.0383,
+      "xhs_ex40": 0.0208,
+      "per_suite": {
+        "wildfake_clean": {
+          "auc": 0.7386,
+          "pauc": 0.2296,
+          "fpr": 0.1,
+          "tpr": 0.358,
+          "ex40": 0.264
+        },
+        "wildfake_chain": {
+          "auc": 0.7248,
+          "pauc": 0.17,
+          "fpr": 0.158,
+          "tpr": 0.448,
+          "ex40": 0.22
+        },
+        "ai_vs_real": {
+          "auc": 0.3952,
+          "pauc": 0.0332,
+          "fpr": 0.025,
+          "tpr": 0.025,
+          "ex40": 0.0484
+        },
+        "openfake_core": {
+          "auc": 0.6761,
+          "pauc": 0.1641,
+          "fpr": 0.0,
+          "tpr": 0.025,
+          "ex40": 0.2203
+        },
+        "mllmgenset_clean": {
+          "auc": 0.7555,
+          "pauc": 0.0749,
+          "fpr": 0.0056,
+          "tpr": 0.0,
+          "ex40": 0.1269
+        },
+        "mllmgenset_chain": {
+          "auc": 0.6766,
+          "pauc": 0.023,
+          "fpr": 0.0056,
+          "tpr": 0.0,
+          "ex40": 0.0574
+        },
+        "real_wechat_199": {
+          "auc": 0.4468,
+          "pauc": 0.0097,
+          "fpr": 0.0,
+          "tpr": 0.0,
+          "ex40": 0.0383
+        },
+        "real_xiaohongshu_200": {
+          "auc": 0.4459,
+          "pauc": 0.005,
+          "fpr": 0.0,
+          "tpr": 0.0,
+          "ex40": 0.0208
+        }
+      }
+    },
+    "PosTail_q75 + 2ViewLSE": {
+      "cf_webp50_full": 0.0025,
+      "cf_max_full": 0.005,
+      "cf_all_full": {
+        "cf_orig": 0.005,
+        "cf_rescale": 0.0025,
+        "cf_triple": 0.0025,
+        "cf_webp50": 0.0025
+      },
+      "cf_webp50_laion": 0.06,
+      "cf_max_laion": 0.06,
+      "pub6_auc": 0.6788,
+      "pub6_pauc": 0.1458,
+      "pub6_fpr": 0.0565,
+      "pub6_tpr": 0.1611,
+      "pub6_ex40": 0.1871,
+      "wx_ex40": 0.0321,
+      "xhs_ex40": 0.0192,
+      "per_suite": {
+        "wildfake_clean": {
+          "auc": 0.7386,
+          "pauc": 0.2296,
+          "fpr": 0.112,
+          "tpr": 0.394,
+          "ex40": 0.264
+        },
+        "wildfake_chain": {
+          "auc": 0.7248,
+          "pauc": 0.17,
+          "fpr": 0.162,
+          "tpr": 0.462,
+          "ex40": 0.22
+        },
+        "ai_vs_real": {
+          "auc": 0.3636,
+          "pauc": 0.0255,
+          "fpr": 0.0375,
+          "tpr": 0.0275,
+          "ex40": 0.0404
+        },
+        "openfake_core": {
+          "auc": 0.6964,
+          "pauc": 0.1763,
+          "fpr": 0.005,
+          "tpr": 0.04,
+          "ex40": 0.2259
+        },
+        "mllmgenset_clean": {
+          "auc": 0.8125,
+          "pauc": 0.1682,
+          "fpr": 0.0084,
+          "tpr": 0.0288,
+          "ex40": 0.2242
+        },
+        "mllmgenset_chain": {
+          "auc": 0.7369,
+          "pauc": 0.1055,
+          "fpr": 0.014,
+          "tpr": 0.0144,
+          "ex40": 0.1483
+        },
+        "real_wechat_199": {
+          "auc": 0.4922,
+          "pauc": 0.0122,
+          "fpr": 0.0,
+          "tpr": 0.0,
+          "ex40": 0.0321
+        },
+        "real_xiaohongshu_200": {
+          "auc": 0.5143,
+          "pauc": 0.005,
+          "fpr": 0.0,
+          "tpr": 0.0,
+          "ex40": 0.0192
+        }
+      }
+    },
+    "PosTail_q75 + 5c-PatchLSE": {
+      "cf_webp50_full": 0.0075,
+      "cf_max_full": 0.0075,
+      "cf_all_full": {
+        "cf_orig": 0.0025,
+        "cf_rescale": 0.0025,
+        "cf_triple": 0.005,
+        "cf_webp50": 0.0075
+      },
+      "cf_webp50_laion": 0.045,
+      "cf_max_laion": 0.045,
+      "pub6_auc": 0.6793,
+      "pub6_pauc": 0.1305,
+      "pub6_fpr": 0.0465,
+      "pub6_tpr": 0.1424,
+      "pub6_ex40": 0.1759,
+      "wx_ex40": 0.0258,
+      "xhs_ex40": 0.017,
+      "per_suite": {
+        "wildfake_clean": {
+          "auc": 0.7386,
+          "pauc": 0.2296,
+          "fpr": 0.082,
+          "tpr": 0.338,
+          "ex40": 0.264
+        },
+        "wildfake_chain": {
+          "auc": 0.7248,
+          "pauc": 0.17,
+          "fpr": 0.142,
+          "tpr": 0.42,
+          "ex40": 0.22
+        },
+        "ai_vs_real": {
+          "auc": 0.3687,
+          "pauc": 0.0268,
+          "fpr": 0.0325,
+          "tpr": 0.025,
+          "ex40": 0.0439
+        },
+        "openfake_core": {
+          "auc": 0.7138,
+          "pauc": 0.1654,
+          "fpr": 0.0,
+          "tpr": 0.0425,
+          "ex40": 0.2237
+        },
+        "mllmgenset_clean": {
+          "auc": 0.8001,
+          "pauc": 0.1176,
+          "fpr": 0.0112,
+          "tpr": 0.0144,
+          "ex40": 0.1821
+        },
+        "mllmgenset_chain": {
+          "auc": 0.7295,
+          "pauc": 0.0735,
+          "fpr": 0.0112,
+          "tpr": 0.0144,
+          "ex40": 0.1215
+        },
+        "real_wechat_199": {
+          "auc": 0.4423,
+          "pauc": 0.0096,
+          "fpr": 0.0,
+          "tpr": 0.0,
+          "ex40": 0.0258
+        },
+        "real_xiaohongshu_200": {
+          "auc": 0.4674,
+          "pauc": 0.0025,
+          "fpr": 0.0,
+          "tpr": 0.0,
+          "ex40": 0.017
+        }
+      }
+    }
+  }
+}

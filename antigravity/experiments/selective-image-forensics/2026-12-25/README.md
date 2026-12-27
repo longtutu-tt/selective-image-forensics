@@ -8,8 +8,8 @@
 
 | 目录 | 定位与内容 | 状态 |
 |---|---|---|
-| [`iccv2027-paper/`](iccv2027-paper/) | **ICCV 2027 最终匿名投稿包**：严格 8.00 页正文 `main.pdf` + 补充材料 `suppl.pdf` + 4 张主图 & 1 张 3×3 定性图 + 自包含匿名代码包 `code/`（`verify_plugin_package.py` **5/5 PASS**）+ Overleaf/OpenReview 匿名交付压缩包 `release/` | **权威终稿** |
-| [`iccv2027-gpt-audit-fixes/`](iccv2027-gpt-audit-fixes/) | **外部独立审稿两轮全部硬伤修复与全量复验**：无截断有符号定理 2 对抗回归、6 宿主 × 3 LOSO（18/18 格）纯 Fold-A 门控、50 次划分 Target-40 实测 `(FPR, TPR)` 与全 11 宿主精确同误报（Matched-FPR）95% 置信区间、以及全链路匹配配置 RTX 5060 双塔常驻端到端测速 | **权威复验** |
+| [`iccv2027-paper/`](iccv2027-paper/) | **ICCV 2027 最终匿名投稿包**：严格 8.00 页正文 `main.pdf`（10 页，0 警告）+ 补充材料 `suppl.pdf`（10 页，0 警告，表 7–11 完整）+ 4 张主图 & 1 张 3×3 定性图 + 自包含匿名代码包 `code/`（`verify_plugin_package.py` **5/5 PASS**，公开 API 精确满足 Prop. 2(1) `1.53e-16`）+ Overleaf/OpenReview 匿名交付压缩包 `release/` | **权威终稿** |
+| [`iccv2027-gpt-audit-fixes/`](iccv2027-gpt-audit-fixes/) | **外部独立审稿四轮全部硬伤修复与冲 5/6 跨家族/基线全量复验**：无截断有符号定理 2 对抗回归、4 大 VLM 家族 × 10 宿主（30/30 格）多编码器 `{comp2, webp50}` 纯 Fold-A 门控（Google `SigLIP2-L-384` 跨家族 3/3 正向激活 + `EVA02-336`/`SigLIP-SO400M-384`/`CLIP-336`/`CLIP-224`）、通用校准与 RESIDE/Oracle-Static20 路由对比、`wildfake_chain` 定量类条件漂移、50 次划分 Target-40 实测 `(FPR, TPR)` 与全 11 宿主精确同误报 95% CI、及匹配配置 RTX 5060 双塔常驻测速 | **权威复验** |
 | [`iccv2027-redteam-audit/`](iccv2027-redteam-audit/) | **官方 CCFA-Skills 审稿报告**（`CCFA_REVIEW_REPORT_ICCV2027.md`）与 **ICCV 2027 Rebuttal 防弹问答手册**（`ICCV2027_REBUTTAL_PLAYBOOK.md`）；同目录早期的 `run_redteam_ablation_patches.py` 保留作 Round 17 历史记录 | 报告与手册持续同步 |
 
 ---

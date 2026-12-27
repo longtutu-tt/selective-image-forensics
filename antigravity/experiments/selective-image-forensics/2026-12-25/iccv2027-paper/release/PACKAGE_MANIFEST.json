@@ -1,140 +1,28 @@
 {
-  "out_root": "release/",
-  "double_blind_leaks": 0,
-  "overleaf_zip": {
-    "path": "release/iccv2027_overleaf_latex.zip",
-    "bytes": 2447703,
-    "sha256": "07959ee8c0bdf7ff63529bba72dae8d7cedba0b404b705a7253ad1c1715dd056",
-    "file_count": 17,
-    "files": [
-      {
-        "path": "main.tex",
-        "bytes": 724,
-        "sha256": "764ad1d3bae925a3d05b0a1f2cadcc355cfe32fa1656227437f72f1bc855c0dd"
-      },
-      {
-        "path": "suppl_main.tex",
-        "bytes": 56550,
-        "sha256": "34954c02aef5c92f23ad6b29ae8d6e887fc39f6cc95d4b29516ff765d2e8dd63"
-      },
-      {
-        "path": "preamble.tex",
-        "bytes": 1867,
-        "sha256": "0bdcd3811b6c82588cc028e0c4e1d7f837cbbe909a6d9912216fdb4c6d50274e"
-      },
-      {
-        "path": "iccv.sty",
-        "bytes": 17969,
-        "sha256": "5cdae23a6b00b0ab4de0f4e90ed214b50360ce63b492deffe2ee4cb0d6cd2d57"
-      },
-      {
-        "path": "ieeenat_fullname.bst",
-        "bytes": 26899,
-        "sha256": "31962ddbd68b47a4d03010afcadf62e65aa9fb2f77f15bc7428504be36254ed0"
-      },
-      {
-        "path": "main.bib",
-        "bytes": 9548,
-        "sha256": "9fdd8fc72c8f004e8a006626b2e1fefb944003761c3bbe7ee24947c5e09790d6"
-      },
-      {
-        "path": "sec/0_abstract.tex",
-        "bytes": 2775,
-        "sha256": "31a2b41c3d17be838fa4788c8d2aac552f4b27ed3d7ff3626727a6451b2fcee0"
-      },
-      {
-        "path": "sec/1_intro.tex",
-        "bytes": 6510,
-        "sha256": "372a33a55d416e3ac2955fb706d419bfb1b6b3ef0ecce01c976e40c410f4909a"
-      },
-      {
-        "path": "sec/2_related.tex",
-        "bytes": 2261,
-        "sha256": "58d449cd5426bddb37ba983a246fcc2951c51500f602d76d74bdbcc748f9a8f7"
-      },
-      {
-        "path": "sec/3_method.tex",
-        "bytes": 12664,
-        "sha256": "9f9406dd1ecaed68915fb6648a995f4dec72fb6410b07f5292aff2977f00c6e4"
-      },
-      {
-        "path": "sec/4_experiments.tex",
-        "bytes": 26415,
-        "sha256": "ee7609f8376f78fea18d05b3b6ef8456c1e6e246abcefc587c317fa691f39316"
-      },
-      {
-        "path": "sec/5_conclusion.tex",
-        "bytes": 921,
-        "sha256": "00dec6c5097f559430ac8a0d74fe92f0cfeaafbeb2d91e93e24dd5ab827fa113"
-      },
-      {
-        "path": "figures/fig1_pipeline.pdf",
-        "bytes": 94759,
-        "sha256": "76d8ca17c8ce78afc103b7ead59777d1761e26ed35d670b6f519ae41c70beb98"
-      },
-      {
-        "path": "figures/fig2_prevalence_and_alpha.pdf",
-        "bytes": 54241,
-        "sha256": "e3ef0cf32ad7643bdc037fa0e61b8775bcccaf00490309f6eda5a8ea2895f1d1"
-      },
-      {
-        "path": "figures/fig3_pareto_and_multihost.pdf",
-        "bytes": 55252,
-        "sha256": "35098a020a57ebc6911873c6ead6eb1a2268cd8daa7bf77d279542f80c390583"
-      },
-      {
-        "path": "figures/fig4_causal_and_wechat.pdf",
-        "bytes": 56608,
-        "sha256": "a2d2b4b97cc15c8333cd03548dab7dedbdc01da1d2f3b2d565ba1dcd44604530"
-      },
-      {
-        "path": "figures/fig_suppl_qualitative.pdf",
-        "bytes": 2148997,
-        "sha256": "b0d424e5e35e8afec471b8166f4a621cdd493c6bbe3529a5eea6c61552e56aba"
-      }
-    ]
+  "venue": "ICCV 2027 (Anonymous Submission #*****)",
+  "main_pdf": {
+    "file": "main.pdf",
+    "pages": 10,
+    "body_pages": 8,
+    "bytes": 635690,
+    "sha256": "4e587d63e3ee5c975991c1a9ff91406c7b130bfbaaa73ef7a462ceda3236f549"
   },
-  "code_zip": {
-    "path": "release/iccv2027_code_anonymous.zip",
-    "bytes": 14738,
-    "sha256": "2f3401813b27b6ed3ab3f3da29cf2eeb9ae25f2bdf0ec91d775408b90593dde8",
-    "file_count": 7,
-    "files": [
-      {
-        "path": "README.md",
-        "bytes": 4650,
-        "sha256": "33745f8b232b613b9620e3d28bdc90cc7efd309df51aa50e8a35bd48d2bf995e"
-      },
-      {
-        "path": "requirements.txt",
-        "bytes": 100,
-        "sha256": "f64f0de5b102ed6210930650501a451c0614219fa6b9ec99bd3162b0fc5889b6"
-      },
-      {
-        "path": "verify_plugin_package.py",
-        "bytes": 10461,
-        "sha256": "fa9f0c5841e2893a360bab49535c10c2bcc74692ecacc0585ec2797fd734dcc1"
-      },
-      {
-        "path": "zero_fake_plugin/__init__.py",
-        "bytes": 738,
-        "sha256": "d5ef3596f050b299eacf0e29817f01756672a79cabc08d327e41968ee8442dcc"
-      },
-      {
-        "path": "zero_fake_plugin/conformal_and_cascade.py",
-        "bytes": 8014,
-        "sha256": "b4259aaedc53f49f10401de1920b6c36d2b9e14cfe43cadcf08c82ba086e06ac"
-      },
-      {
-        "path": "zero_fake_plugin/patch_pooling.py",
-        "bytes": 2975,
-        "sha256": "51793456685e1ce9825b2947e94eefa60882ebe12147c0ea0be0d7a130c52c80"
-      },
-      {
-        "path": "zero_fake_plugin/postail_calibrator.py",
-        "bytes": 9280,
-        "sha256": "e0493f273ee28aefeeec1618e186de089e37ec46c80c70032ec20a5509e4678c"
-      }
-    ]
-  }
+  "suppl_pdf": {
+    "file": "suppl.pdf",
+    "pages": 10,
+    "bytes": 2561435,
+    "sha256": "463861d50b7f99b489719f6e1e440e22d4651a97fdfc973b5dc10f655da39778"
+  },
+  "overleaf_latex_zip": {
+    "file": "iccv2027_overleaf_latex.zip",
+    "bytes": 2451917,
+    "sha256": "81bc1f1de06be4b07ecf0b9e2d51ed9ef1a1a40b2e4b77d76bc8f92716b43bff"
+  },
+  "code_anonymous_zip": {
+    "file": "iccv2027_code_anonymous.zip",
+    "bytes": 15138,
+    "sha256": "8933a796b7598a8e80b0aafced241781560de942b4473fb23e6bf2f0fc709486"
+  },
+  "double_blind_leaks": 0,
+  "plugin_unit_tests": "5/5 PASS (Prop 1, Prop 2 public API axis_err=1.53e-16 + codec-diverse gate, Thm 1, Thm 2A burst, Thm 2B adversarial)"
 }

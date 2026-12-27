@@ -45,6 +45,7 @@ class PosTailCalibrator:
         self.val_r2: float = 0.0
         self.tau_fa_mv: float = 0.0
         self.fa_comp2_fpr: float = 0.0
+        self.fa_stress_fprs: dict[int, float] = {}
         self.gate_active: bool = False
 
     def _project_perp(self, z: np.ndarray) -> np.ndarray:
@@ -52,15 +53,20 @@ class PosTailCalibrator:
         z_perp = z - np.outer(z @ self.w_unit, self.w_unit)
         return z_perp @ self.u_perp.T
 
-    def posterior(self, z: np.ndarray) -> np.ndarray:
-        zn = l2_normalize(z)
+    def posterior(self, z: np.ndarray, normalize: bool = False) -> np.ndarray:
+        """Evaluate axis-invariant format posterior p(z) via orthogonal projection Omega_perp.
+
+        For unit-norm embeddings z in S^{d-1}, normalize=False preserves exact additive axis
+        invariance b(z + gamma * w) = b(z) to machine precision (<1e-12; Proposition 2(1)).
+        """
+        zn = l2_normalize(z) if normalize else np.asarray(z, dtype=np.float64)
         zp = self._project_perp(zn)
         logits = self.gda_lam * (zp @ self.gda_A.T + self.gda_c[None, :])
         return softmax(logits, axis=-1)
 
-    def estimate_drift(self, z: np.ndarray) -> np.ndarray:
+    def estimate_drift(self, z: np.ndarray, normalize: bool = False) -> np.ndarray:
         assert self.o_hat is not None
-        return self.posterior(z) @ self.o_hat
+        return self.posterior(z, normalize=normalize) @ self.o_hat
 
     def fit_from_paired_authentic(
         self,
@@ -72,6 +78,7 @@ class PosTailCalibrator:
         photo_ids: np.ndarray,
         source_tags: np.ndarray | None = None,
         comp2_view_idx: int = -1,
+        stress_view_indices: tuple[int, ...] | None = None,
     ) -> "PosTailCalibrator":
         """
         Strictly Fold-A authentic fitting (ZERO Fold-B, ZERO test data, ZERO fake images).
@@ -82,10 +89,13 @@ class PosTailCalibrator:
             w_dir: Scoring axis [D] (will be unit-normalized).
             z_fa_clean: [N_fa, D] clean Fold-A authentic embeddings.
             z_fa_views: List of [N_fa, D] degraded Fold-A views paired 1-to-1 with z_fa_clean
-                (with z_fa_views[comp2_view_idx] denoting the heavy compound-compression view).
+                (e.g., [proc, comp1, comp2] or codec-diverse [proc, comp1, comp2, webp50]).
             photo_ids: [N_fa] unique photo IDs enforcing strictly photo-grouped CV.
             source_tags: Optional [N_fa] authentic source labels for Fold-A group-conformal gating.
-            comp2_view_idx: Index in z_fa_views of the heavy compound-compression view (default: -1).
+            comp2_view_idx: Legacy single stress-view index when stress_view_indices is None (default: -1).
+            stress_view_indices: Optional tuple of stress-view indices in z_fa_views (e.g., (2, 3) for
+                codec-diverse [comp2, webp50]) excluded from the leave-compressed-out Fold-A reference
+                quantile tau_FA^{(-S)} and evaluated via max_{v in S} FPR_v > alpha.
         """
         w = np.asarray(w_dir, dtype=np.float64)
         self.w_unit = w / max(float(np.linalg.norm(w)), 1e-12)
@@ -172,14 +182,20 @@ class PosTailCalibrator:
         # Anchor reference condition offset to 0 (constant shift invariant under conformal thresholding)
         self.o_hat = self.o_hat - self.o_hat[ref_idx]
 
-        # Compute clean Fold-A quantile delta_q and strictly-Fold-A leave-comp2-out drift gate:
-        # Exclude comp2 from the reference quantile so heavy compression cannot self-inflate tau_FA.
-        # g_cal = I[Val-R^2 >= 0.45 AND P_{FA}(s_raw(x_comp2) > tau_FA^{(-c2)}) > alpha]
+        # Compute clean Fold-A quantile delta_q and strictly-Fold-A leave-compressed-out drift gate:
+        # Exclude stress view(s) S (e.g., comp2 alone, or codec-diverse {comp2, webp50}) from the
+        # reference quantile so heavy compression cannot self-inflate tau_FA^{(-S)}.
+        # g_cal = I[Val-R^2 >= 0.45 AND max_{v in S} P_{FA}(s_raw(x_v) > tau_FA^{(-S)}) > alpha]
         b_clean = self.estimate_drift(zc)
         self.delta_q = float(np.quantile(b_clean, self.q_clean))
 
-        c2_idx = comp2_view_idx if comp2_view_idx >= 0 else len(view_scores) + comp2_view_idx
-        ref_views = [sc] + [vs for idx_v, vs in enumerate(view_scores) if idx_v != c2_idx]
+        n_v = len(view_scores)
+        if stress_view_indices is None:
+            s_idxs = (comp2_view_idx if comp2_view_idx >= 0 else n_v + comp2_view_idx,)
+        else:
+            s_idxs = tuple(i if i >= 0 else n_v + i for i in stress_view_indices)
+        s_set = set(s_idxs)
+        ref_views = [sc] + [vs for idx_v, vs in enumerate(view_scores) if idx_v not in s_set]
         fa_ref_scores = np.concatenate(ref_views)
         if source_tags is not None:
             st = np.asarray(source_tags)
@@ -187,17 +203,17 @@ class PosTailCalibrator:
             self.tau_fa_mv = std_group_conformal_quantile(fa_ref_scores, fa_ref_tags, self.alpha)
         else:
             self.tau_fa_mv = std_conformal_quantile(fa_ref_scores, self.alpha)
-        comp2_scores = view_scores[c2_idx]
-        self.fa_comp2_fpr = float(np.mean(comp2_scores > self.tau_fa_mv))
+        self.fa_stress_fprs = {idx_s: float(np.mean(view_scores[idx_s] > self.tau_fa_mv)) for idx_s in s_idxs}
+        self.fa_comp2_fpr = max(self.fa_stress_fprs.values())
         self.gate_active = (self.val_r2 >= self.r2_gate_min) and (self.fa_comp2_fpr > self.alpha)
         return self
 
     def score(self, z: np.ndarray, s_base: np.ndarray | None = None, respect_gate: bool = True) -> np.ndarray:
         """Apply One-Sided Positive-Tail Calibration (Eq. 3): s_base - max(0, b(z) - delta_q)."""
         assert self.w_unit is not None
-        zn = l2_normalize(z)
-        base = (zn @ self.w_unit) if s_base is None else np.asarray(s_base, dtype=np.float64)
+        z_arr = np.asarray(z, dtype=np.float64)
+        base = (l2_normalize(z_arr) @ self.w_unit) if s_base is None else np.asarray(s_base, dtype=np.float64)
         if respect_gate and not self.gate_active:
             return base.copy()
-        b = self.estimate_drift(zn)
+        b = self.estimate_drift(z_arr, normalize=False)
         return base - np.maximum(0.0, b - self.delta_q)

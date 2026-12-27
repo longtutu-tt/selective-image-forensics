@@ -25,7 +25,7 @@ python verify_plugin_package.py
 
 Expected verification output (CPU-only, <2 seconds):
 - `[PASS] Prop. 1 Sparse PatchLSE` (amplifies sparse local artifact patch vs. mean pooling)
-- `[PASS] Prop. 2 PosTailCal` (axis invariance `~1e-16`, clean authentic preservation, strictly held-out 75/25 prototype split for GDA temperature tuning, and strictly Fold-A-only leave-`comp2`-out group-conformal drift gate `ON` on high-drift hosts and `OFF` on zero-drift hosts)
+- `[PASS] Prop. 2 PosTailCal` (axis invariance `~1e-16`, clean authentic preservation, strictly held-out 75/25 prototype split for GDA temperature tuning, and strictly Fold-A-only codec-diverse leave-compressed-out group-conformal drift gate `ON` on high-drift / codec-selective hosts and `OFF` on zero-drift hosts)
 - `[PASS] Thm. 1 Exact Group-CP` (exact $k = \lceil (n+1)(1-\alpha) \rceil$ finite-sample edge check & worst-group FPR $\le 5\%$)
 - `[PASS] Thm. 2A OnlineB20 Burst` (distribution-free $O(1/T)$ budget lock under non-stationary $5\% \to 50\% \to 30\% \to 5\%$ fake surge with three-way `Fast-Real` / `Escalated` / `Fast-Fake` routing)
 - `[PASS] Thm. 2B Adversarial` (unclipped signed dual controller $w_{t+1} = w_t + \eta(B - c_t)$ with strict `<` escalation passes exact boundary $s_t^{(1)} = c_1$, near-boundary $|s_t^{(1)} - c_1| = 10^{-6}$, and alternating extreme streams within exact Theorem 2 deterministic bounds)
@@ -46,9 +46,10 @@ cal.fit_from_paired_authentic(
     ref_idx=ref_cond_index,        # clean reference condition index
     w_dir=w_unit,                  # host unit scoring direction [D]
     z_fa_clean=z_fold_a_clean,     # Fold-A clean authentic embeddings
-    z_fa_views=z_fold_a_degraded,  # Fold-A paired degraded authentic embeddings (comp2 last)
+    z_fa_views=z_fold_a_degraded,  # Fold-A paired degraded views: [proc, comp1, comp2, webp50]
     photo_ids=fold_a_photo_ids,    # strictly photo-grouped CV
     source_tags=fold_a_src_tags,   # strictly Fold-A multi-view group-conformal gate
+    stress_view_indices=(2, 3),    # codec-diverse leave-compressed-out stress views {comp2, webp50}
 )
 
 # 2. Offline Fold-B standard k-th group-conditional conformal threshold (any alpha in {0.05, 0.10, 0.15})

@@ -81,12 +81,12 @@ def test_prop2_postail_invariance_and_clean_preservation():
         photo_ids=pids,
         source_tags=stags,
     )
-    # 1. Exact axis invariance: b(z + gamma * w) == b(z) BEFORE renormalization in projection space
+    # 1. Exact axis invariance on PUBLIC estimate_drift() API: b(z + gamma * w) == b(z) to <1e-12
     z_test = l2_normalize(rng.normal(size=(100, d)))
-    p0 = cal._project_perp(z_test)
-    p1 = cal._project_perp(z_test + 0.5 * w[None, :])
-    max_axis_err = float(np.max(np.abs(p1 - p0)))
-    assert max_axis_err < 1e-10, f"Axis invariance violated: {max_axis_err}"
+    b0 = cal.estimate_drift(z_test)
+    b1 = cal.estimate_drift(z_test + 0.5 * w[None, :])
+    max_axis_err = float(np.max(np.abs(b1 - b0)))
+    assert max_axis_err < 1e-12, f"Public API axis invariance violated: {max_axis_err}"
 
     # 2. Clean preservation: >= 75% of clean Fold-A photos receive ZERO modification
     s_raw = z_fa_clean @ cal.w_unit
@@ -109,9 +109,28 @@ def test_prop2_postail_invariance_and_clean_preservation():
         source_tags=stags,
     )
     assert not cal_off.gate_active, f"Expected OFF gate for zero-drift host, got c2_fpr={cal_off.fa_comp2_fpr:.3f}"
+
+    # 4. Verify codec-diverse stress_view_indices catches codec-selective drift (e.g. JPEG=0, WebP>alpha)
+    z_fa_selective = [
+        l2_normalize(base_fa + u_fmt[3] + rng.normal(0, 0.005, size=(n_fa, d))),
+        l2_normalize(base_fa + u_fmt[6] + rng.normal(0, 0.005, size=(n_fa, d))),
+        l2_normalize(base_fa + u_fmt[8] + rng.normal(0, 0.005, size=(n_fa, d))),  # comp2: 0 drift
+        l2_normalize(base_fa + u_fmt[9] + true_drift[9] * w + rng.normal(0, 0.005, size=(n_fa, d))),  # webp50: +drift
+    ]
+    cal_cd = PosTailCalibrator(q_clean=0.75, n_nuis_dims=9, alpha=0.05).fit_from_paired_authentic(
+        z_grid=z_grid,
+        ref_idx=0,
+        w_dir=w,
+        z_fa_clean=z_fa_clean,
+        z_fa_views=z_fa_selective,
+        photo_ids=pids,
+        source_tags=stags,
+        stress_view_indices=(2, 3),
+    )
+    assert cal_cd.gate_active and cal_cd.fa_stress_fprs[3] > 0.05, f"Expected codec-diverse ON, got {cal_cd.fa_stress_fprs}"
     print(
         f"[PASS] Prop. 2 PosTailCal: axis_err={max_axis_err:.2e}, clean_unchanged={frac_unchanged*100:.1f}%, "
-        f"Val-R2={cal.val_r2:.3f}, FA_c2_FPR={cal.fa_comp2_fpr*100:.1f}% (ON), nodrift_gate=OFF"
+        f"Val-R2={cal.val_r2:.3f}, FA_c2_FPR={cal.fa_comp2_fpr*100:.1f}% (ON), nodrift=OFF, codec_diverse_W50={cal_cd.fa_stress_fprs[3]*100:.1f}% (ON)"
     )
 
 

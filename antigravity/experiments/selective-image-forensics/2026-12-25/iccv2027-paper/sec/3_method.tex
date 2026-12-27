@@ -52,9 +52,9 @@ yielding the predicted processing drift $b(z) = p(z)^\top \hat{o}$.
 \paragraph{One-sided clamping and authentic-only drift gate.}
 Symmetrically subtracting $b(z)$ ($s - b(z)$, as in SaySee~\cite{xu2026saysee} or full DiffCal) injects unnecessary variance on clean or rescaled authentic photos where $b(z)$ is small or negative, lowering AUROC and inflating rescaled counterfactual FPR.
 Instead, let $\delta_q = \mathrm{Quantile}_q\bigl(\{b(z) : z \in \mathcal{D}_A^{\mathrm{clean}}\}\bigr)$ denote the $q$-th quantile of $b(z)$ on \emph{clean $\mathcal{D}_A$ authentic photos} (fixed globally at $q{=}0.75$).
-To avoid redundant calibration on compression-augmented probes without touching $\mathcal{D}_B$ or any held-out LOSO source, we compute a strictly $\mathcal{D}_A$-only leave-compressed-out binary gate:
-$g_{\mathrm{cal}} = \mathbb{I}\bigl[R^2_{\mathrm{CV}} \ge 0.45 \;\land\; \widehat{\mathrm{FPR}}_{\mathcal{D}_A^{\mathrm{comp2}}}(\hat\tau_{\mathrm{FA}}^{(-c_2)}) > \alpha\bigr]$,
-where $R^2_{\mathrm{CV}}$ is photo-grouped validation $R^2$ of Eq.~\eqref{eq:ridge} and $\hat\tau_{\mathrm{FA}}^{(-c_2)}$ is the group-conditional $(1{-}\alpha)$ quantile on $\mathcal{D}_A$ excluding \texttt{comp2} views (avoiding threshold self-inflation; verified $18/18$ across 6 hosts $\times$ 3 LOSO folds in Supp.~\S F).
+To avoid redundant calibration on compression-augmented probes without touching $\mathcal{D}_B$ or any held-out LOSO source, we compute a strictly $\mathcal{D}_A$-only codec-diverse leave-compressed-out binary gate over stress views $\mathcal{S} = \{\texttt{comp2}, \texttt{webp50}\}$:
+$g_{\mathrm{cal}} = \mathbb{I}\bigl[R^2_{\mathrm{CV}} \ge 0.45 \;\land\; \max_{v \in \mathcal{S}} \widehat{\mathrm{FPR}}_{\mathcal{D}_A^{(v)}}(\hat\tau_{\mathrm{FA}}^{(-\mathcal{S})}) > \alpha\bigr]$,
+where $R^2_{\mathrm{CV}}$ is photo-grouped validation $R^2$ of Eq.~\eqref{eq:ridge} and $\hat\tau_{\mathrm{FA}}^{(-\mathcal{S})}$ is the group-conditional $(1{-}\alpha)$ quantile on $\mathcal{D}_A$ excluding $\mathcal{S}$ (preventing threshold self-inflation while detecting both JPEG-chain and WebP-selective drift; verified across $30/30$ LOSO cells in Supp.~\S F).
 The calibrated score is:
 \begin{equation}
 s_{\mathrm{PosTail}}(x) = s_{\mathrm{LSE}}(x) - g_{\mathrm{cal}} \max\!\bigl(0,\; b(z(x)) - \delta_{0.75}\bigr).
@@ -63,10 +63,10 @@ s_{\mathrm{PosTail}}(x) = s_{\mathrm{LSE}}(x) - g_{\mathrm{cal}} \max\!\bigl(0,\
 
 \begin{proposition}[Axis Invariance, Clean Preservation, and Boundedness]
 \label{prop:postail}
-For $p(z)$ evaluated via orthogonal projection $\Omega_\perp = I_d - w w^\top$ and $b(z) = p(z)^\top \hat{o}$, any $z \in \R^d$ and scalar forensic shift $\gamma \in \R$ satisfy:
-(1) $b(z + \gamma w) = b(z)$ (exact invariance along $w$);
-(2) $0 \le [b(z) - \delta_q]_+ \le \max(0, \max_k \hat{o}_k - \delta_q)$ (non-negative, bounded shift); and
-(3) on the fraction $q$ of clean authentic photos with $b(z) \le \delta_q$, $s_{\mathrm{PosTail}}(x) \equiv s_{\mathrm{LSE}}(x)$ (exact clean preservation).
+For $p(z)$ evaluated via $\Omega_\perp = I_d - w w^\top$ directly on unit embeddings $z \in \mathbb{S}^{d-1}$ (no post-shift renormalization) and $b(z) = p(z)^\top \hat{o}$, any $z \in \R^d$ and $\gamma \in \R$ satisfy:
+(1) $b(z + \gamma w) = b(z)$ (exact additive invariance; sphere renormalization incurs only $O(\gamma^2)$ contraction);
+(2) $0 \le [b(z) - \delta_q]_+ \le \max(0, \max_k \hat{o}_k - \delta_q)$; and
+(3) on the fraction $q$ of clean $\mathcal{D}_A$ photos with $b(z) \le \delta_q$, $s_{\mathrm{PosTail}}(x) \equiv s_{\mathrm{LSE}}(x)$.
 \end{proposition}
 \begin{remark}[Honest statistical scope]
 \label{rem:scope}
