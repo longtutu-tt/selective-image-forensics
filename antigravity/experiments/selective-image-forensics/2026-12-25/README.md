@@ -40,4 +40,4 @@
 
 ## 4. 会话日志、决策台账与系统总览
 
-- [`session-audit-and-alignment/`](session-audit-and-alignment/)：`INTERACTION_LOG.md`（逐轮记录）、`DECISION_LOG.md`（全过程决策与跨智能体只读 SHA-256 来源台账）、`SYSTEM_PIPELINE_OVERVIEW.md`（端到端流程图）、`EXPERIMENT_INVENTORY.md`（12 鉴伪器 × 33 队列 × 5 大维度总清单）。
+- [`session-audit-and-alignment/`](session-audit-and-alignment/)：`INTERACTION_LOG.md`（逐轮记录）、`DECISION_LOG.md`（全过程决策与跨智能体只读 SHA-256 来源台账）、`COMPUTE_ENVIRONMENT_POLICY.md`（有限算力最优环境调度与生产隔离规范）、`SYSTEM_PIPELINE_OVERVIEW.md`（端到端流程图）、`EXPERIMENT_INVENTORY.md`（12 鉴伪器 × 33 队列 × 5 大维度总清单）。
