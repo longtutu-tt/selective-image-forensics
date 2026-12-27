@@ -567,3 +567,25 @@
    - 唯一受生产环境影响的是 Round 31 双塔常驻测速（`latency_signed_resident_per_image.csv`）：因桌面进程占用 `4.0 GB` + 双塔 `4.71 GB` 触发 Windows WDDM 换页，使 `PE-L` 在中位数仅 `118.2 ms` 的情况下出现 6–7 次 `2,638–3,903 ms` 尖峰、`bigG` 被拖慢至 `3.5 s`，从而使该次实测加速比偏保守（`2.87×–3.06×`，而论文已诚实按 `2.9×–3.2×` 披露，无虚高）。
 3. **建立并入库《算力环境分配与隔离规范》**（[COMPUTE_ENVIRONMENT_POLICY.md](COMPUTE_ENVIRONMENT_POLICY.md)）：明确 5 类实验（延迟测速 / 重型提取 / 轻中型提取 / 纯 CPU 统计 / LaTeX 编译）的最优主机匹配矩阵与启动前强制门禁（`competing_compute_procs == 0`、`free_vram >= peak + 1.5 GB`、逐图 CSV 尖峰 `<= 2%`）。本轮严格执行规范，未在当前占卡状态下盲目启动 GPU 任务。
 4. 给出本轮唯一最优下一步建议：先把 `c5844b1` 送外部盲审检验是否已经稳过 `5 / 6`（避免无谓消耗有限算力）；只有当审稿人明确要求补充无 WDDM 换页的新测速、或等 Linux 算力机 A 上的 `exp16` 跑完彻底空闲时，再花 3 分钟单卡独占补一份零换页测速 CSV。
+
+
+---
+
+## Round 36（2026-12-27 16:44 – 16:58 +08:00）
+
+### 用户原话
+> 本地仓库上有新提交你看看 / 好像在这里：`C:\Users\longtutu\Documents\Codex\2026-12-21\new-chat\work\selective-image-forensics-revision\antigravity2\2026-12-27\r2_iccv_fixes_and_tex\`（含 `r2_outputs.zip`、`README_R2.md` 及同级 `r1_iccv_audit_ablations\`）
+
+### 助手执行与答复摘要
+1. **严格只读审阅并逐项交叉核验 `antigravity2/2026-12-27/`（R1 + R2，零修改原目录）**：确认其为在无 GPU / 50 MB 传输限制的 VM 中对旧版快照（`c5844b1` 之前）开展的极高含金量深度审计，并顺带查明了本机 `run_redteam_ablation_patches.py` 中 Supp 5b `50.30/39.26` 的确切来源。
+2. **如实拆解三类核验结论（不护短、不盲抄）**：
+   - **抓出 7 处即便在最新 `c5844b1` 中依然成立的真硬伤（高价值，强烈建议修）**：
+     1. 表 3 `M_casc` 合并列脚注 `"threshold-invariant"` 在非对称档位实测不成立（`(.01, .04)` 偏移 `-2.11 / -4.27 pp`）；
+     2. 表 2 首行 `PE-bigG` 末两列由 Frozen 静默切换成了 Exact-40；
+     3. 主表 4（Raw + pooled-emb Mean）与补充表 5b（PosTail + crop-score Mean `50.30/39.26`）未显式标出校准层；`OF-Reddit 768^2` 的 `*` 实为 AUC CI>0 而非 Exact-40 CI>0（`[-0.85, +9.99]` 含 0）；`"4/5 768^2 controls"` 分母实为 4；且 $M{=}2$ `Max`（`69.68%` vs `69.21%`）与 $M{=}5$ `Top2` 表现需如实平衡表述；
+     4. `\lambda` 符号冲突（ridge 正则 vs 附录 GDA 温度 `\gamma_{\mathrm{GDA}}`）以及 `"faithful SaySee"` 应改为精准的 `"format-only SaySee"` 并补 `Z-SaySee` 定义；
+     5. `SigLIP2-ZS` 虽经多编码器门控开启后全指标帕累托提点，但校准后 `CF-W50/CF-Max` 仍超过 `5%`（两阶段门控 `g_cal=0` 边界），且 `bigG` 缺 Fold-A WebP50 缓存；
+     6. 30-split 实证严格非对称 `(.01, .04)` 方差过大（`TPR std 8.31 pp`），推荐更稳的 `(.02, .03)` / `(.025, .025)`，且 `Two-Way` vs `Three-Way` 呈现清晰分工（$\pi=5\%$ 时两路 F1 略优 `0.485 vs 0.476`，$\pi\ge 20\%$ 三路全面胜出）；
+     7. 补充材料跨策略 `928.8 ms` 线性内插斜率与全文防御化用词（`Candidly`/`Honest`/`zero magic`）需清洗。
+   - **我们 `c5844b1` 已有且 `antigravity2` VM 缺失的 6 项核心优势（绝不可被覆盖）**：3 个全新高分辨率非 PE 家族（`EVA02-336`/`SigLIP-SO400M-384`/`CLIP-336`，30/30 格）、RESIDE/`Oracle-Static20` + `wildfake_chain` 定量漂移、`postail_calibrator.py` Prop. 2(1) `1.53e-16` 修复、表 1 清空 `---` 与去负 `\vspace`、本机完整锁定 `models.pkl` + `dense9` + 全 11 宿主精确数据、以及原生 TeX Live 2025 严控 8.00 页 0 警告编译（`antigravity2` 的 `tex_revised/` 未编译且新增 bib 需外部检索验真）。
+3. **给出本轮唯一最优下一步建议**：以我们的 **`c5844b1`** 为底座（保留全部新跨家族 GPU 实测、RESIDE/Oracle、精确锁定 `models.pkl` 与 8.00 页编译），**用纯本机 CPU（约 2 分钟，0 GPU 占卡）把上面 7 项真硬伤一次性补跑验证并合入 `main.pdf` / `suppl.pdf`**，再经原生 TeX Live 2025 编出严格 8.00 页 0 警告终稿推送，打造两线合流的真正 `5/6+` 防弹版本。
