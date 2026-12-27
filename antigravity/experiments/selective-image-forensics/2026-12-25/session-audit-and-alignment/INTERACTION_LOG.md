@@ -640,3 +640,19 @@
    - **`suppl.pdf`**：**12 页**（新增完整表 12，**0 警告**，全册自动化扫描 + 目视 **0 词重叠**）；
    - 重建并双盲扫过 `release/` 与 D 盘交付包（**0 泄露**，`verify_plugin_package.py` **5/5 PASS**），通过隔离范围检查与脱敏扫描推送至 `origin/main`。
 4. 给出本轮唯一最优下一步建议：当前版本已补齐审稿人点名阻塞 `5/6` 的全部三道关卡（未见 AVIF/HEIC 编码器实证、高可读 Fig. 3/4 + 零重叠补充材料 + 去反驳体 §4、收缩通道物理机理 + 伦理声明），直接将本提交发回 CCFA 二审/三审复评确认稳站 **`5 / 6`（Accept）** 即可进入 ICCV 2027 最终定稿封箱！
+
+
+---
+
+## Round 39（2026-12-27 22:19 – 22:28 +08:00）
+
+### 用户原话
+> https://github.com/longtutu-tt/selective-image-forensics 这个仓库在本地有吗,路径是什么 / 把仓库和相关工作文件整合到D盘,整理工作区,全放到一个文件夹里,然后告诉我文件夹路径
+
+### 助手执行与答复摘要
+1. **将整套项目与 GitHub 仓库整理整合进 D 盘单一总工作区 `D:\research\`（零路径破坏、零触碰 C 盘 Codex 原目录）**：
+   - 将 Git 主仓库由 `D:\research\cache\selective-image-forensics` 提至顶层 **`D:\research\selective-image-forensics`**（`origin/main` 实时同步，保留 `hooksPath=codex/tools/hooks` 与 `agent.workspace=antigravity` 隔离保护），并展开轻量稀疏检出（`root` 文档 + `antigravity/` + `antigravity2/` + `codex/tools/`），便于直接浏览仓库全貌且不拉取旧 `codex/` 大二进制。
+   - 建立 **`D:\research\archives\`** 只读归档区：迁入原 `cache/archive_sif_2026-12-19`，并将 C 盘 Codex 克隆下未入库的 `antigravity2/2026-12-27/`（`r1–r5`）及 4 个本地 `run_*.py` 脚本做只读副本归档至 `D:\research\archives\antigravity2_2026-12-27_from_c\`（严格不修改 C 盘原件）。
+   - 彻底清理 `D:\research\cache\` 内 23 个废弃临时 PDF 编译/预览目录与 pip 下载缓存，释放 **`246.50 MB`** 冗余垃圾，100% 完整保留全部 `.npz`/`.pkl` 特征缓存、大模型权重、`pydeps_codecs`、`vfm-risk-forensics` 与 `iccv2027_submission_ready`。
+   - 生成工作区导航说明书 **`D:\research\WORKSPACE_GUIDE.md`**，复验新路径下 `verify_plugin_package.py`（5/5 PASS）与 `check_agent_scope.py` 后推送至 `origin/main`。
+2. 给出本轮唯一最优下一步建议：在 IDE 中直接将 **`D:\research`**（或专注仓库时将 **`D:\research\selective-image-forensics`**）设为当前工作区，然后直接用 [iccv2027_submission_ready](file:///D:/research/iccv2027_submission_ready) 里的最新 `main.pdf` / `suppl.pdf` 送审验收或上传 Overleaf。
