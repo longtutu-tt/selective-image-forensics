@@ -3,8 +3,8 @@
   "double_blind_leaks": 0,
   "overleaf_zip": {
     "path": "release/iccv2027_overleaf_latex.zip",
-    "bytes": 2447637,
-    "sha256": "7334ca9dcb6f923b99a2da62e72e46d5ff3d82d8abb8c49a5b21c8a44eb51ca5",
+    "bytes": 2447703,
+    "sha256": "07959ee8c0bdf7ff63529bba72dae8d7cedba0b404b705a7253ad1c1715dd056",
     "file_count": 17,
     "files": [
       {
@@ -14,8 +14,8 @@
       },
       {
         "path": "suppl_main.tex",
-        "bytes": 56491,
-        "sha256": "824c605cefa628ee011211051ef980a4d97e7dcc3310a18a1528c2fe91d45eb6"
+        "bytes": 56550,
+        "sha256": "34954c02aef5c92f23ad6b29ae8d6e887fc39f6cc95d4b29516ff765d2e8dd63"
       },
       {
         "path": "preamble.tex",
@@ -39,8 +39,8 @@
       },
       {
         "path": "sec/0_abstract.tex",
-        "bytes": 2748,
-        "sha256": "a103bdb59cc841433bdd177012cdf6a714027ff9c850010867aaeedb298f109b"
+        "bytes": 2775,
+        "sha256": "31a2b41c3d17be838fa4788c8d2aac552f4b27ed3d7ff3626727a6451b2fcee0"
       },
       {
         "path": "sec/1_intro.tex",
@@ -59,8 +59,8 @@
       },
       {
         "path": "sec/4_experiments.tex",
-        "bytes": 26399,
-        "sha256": "dc470091d3644efee839d098c4c0f382b62723c0a7033e165bd0f5fb11e4fa2c"
+        "bytes": 26415,
+        "sha256": "ee7609f8376f78fea18d05b3b6ef8456c1e6e246abcefc587c317fa691f39316"
       },
       {
         "path": "sec/5_conclusion.tex",
@@ -97,7 +97,7 @@
   "code_zip": {
     "path": "release/iccv2027_code_anonymous.zip",
     "bytes": 14738,
-    "sha256": "8bda01c08220912a2dddc23dee86bb195204a91fffa2ee616954e54875f10416",
+    "sha256": "2f3401813b27b6ed3ab3f3da29cf2eeb9ae25f2bdf0ec91d775408b90593dde8",
     "file_count": 7,
     "files": [
       {
