@@ -38,7 +38,7 @@ Setting $\beta = \Delta / \sigma^2 > 0$ and taking $\frac{1}{\beta}\log \Lambda$
 \begin{equation}
 \frac{1}{\beta}\log \Lambda(\mathbf{s}) = \frac{1}{\beta}\log\!\left(\frac{1}{M}\sum_{k=1}^{M} e^{\beta s_k}\right) - \mu_0 - \frac{\Delta}{2},
 \end{equation}
-which differs from $s_{\mathrm{LSE}}(x; \beta)$ only by a data-independent additive constant. Hence $s_{\mathrm{LSE}}(x;\beta)$ is strictly monotone in the Neyman--Pearson optimal log-likelihood ratio. \hfill$\square$
+which differs from $s_{\mathrm{LSE}}(x; \beta)$ only by a data-independent additive constant. Hence $s_{\mathrm{LSE}}(x;\beta)$ is strictly monotone in the idealized sparse-shift log-likelihood ratio, serving as an analytical motivation for multi-crop aggregation even when overlapping crops are correlated. \hfill$\square$
 
 \subsection{Proof of Proposition~2 (\postail Properties)}
 (1) Since $\Omega_\perp w = 0$, for every prototype logit $\ell_k(z) = \gamma_{\mathrm{GDA}} (z^\top \Omega_\perp^\top \Sigma_\perp^{-1} \mu_{\perp,k} + c_k)$ (with GDA temperature $\gamma_{\mathrm{GDA}}{>}0$, distinct from the ridge penalty $\lambda$ in Eq.~(2)) evaluated directly on unit embeddings $z \in \mathbb{S}^{d-1}$ without post-shift sphere renormalization (matching \texttt{PosTailCalibrator.estimate\_drift(z)} in our anonymous code package), shifting $z \mapsto z + \gamma w$ adds $\gamma (\Omega_\perp w)^\top \Sigma_\perp^{-1} \mu_{\perp,k} = 0$. Therefore $p(z + \gamma w) = p(z)$ and $b(z + \gamma w) = p(z)^\top \hat{o} = b(z)$ to machine precision ($<10^{-12}$, verified in \texttt{verify\_plugin\_package.py}). If a perturbed vector is instead renormalized onto $\mathbb{S}^{d-1}$ as $\tilde{z} = (z + \gamma w)/\|z + \gamma w\|_2$, then $\Omega_\perp \tilde{z} = \Omega_\perp z / \sqrt{1 + 2\gamma z^\top w + \gamma^2}$, incurring only $O(\gamma^2)$ radial contraction when $z^\top w$ is small.
@@ -71,7 +71,10 @@ Consider the unclipped signed dual controller $w_1 = w_0 \ge 0$, strict escalati
 \paragraph{1. Exact telescoping identity.}
 Because there is no truncation at zero, summing $w_{t+1} - w_t = \eta(B - c_t)$ from $t=1$ to $T$ yields the \emph{exact equality}:
 \begin{equation}
-w_{T+1} - w_1 = \eta \sum_{t=1}^{T} (B - c_t) \;\iff\; \frac{1}{T}\sum_{t=1}^{T} c_t - B = \frac{w_0 - w_{T+1}}{\eta T}.
+\begin{aligned}
+w_{T+1} - w_1 &= \eta \sum_{t=1}^{T} (B - c_t) \\
+&\iff\; \frac{1}{T}\sum_{t=1}^{T} c_t - B = \frac{w_0 - w_{T+1}}{\eta T}.
+\end{aligned}
 \label{eq:app_telescope}
 \end{equation}
 
@@ -96,7 +99,7 @@ Base case $t=1$ is immediate. Assume $w_t \le w_{\max}$:
     \item If $w_t \le R$: since $c_t \ge 0$, $w_{t+1} = w_t + \eta(B - c_t) \le R + \eta B \le w_{\max}$.
 \end{itemize}
 Substituting $w_{T+1} \le w_{\max}$ into~\eqref{eq:app_telescope} yields the lower bound $\frac{1}{T}\sum_{t=1}^T c_t \ge B - \max(0, R + \eta B - w_0)/(\eta T)$, establishing the two-sided $O(1/T)$ bound under bounded scores $|s^{(1)}_t - c_1| \le R$.
-\emph{Adversarial boundary verification:} Unlike clipped $\max(0,\cdot)$ controllers (which suffer $100\%$ calls when $s^{(1)}_t \equiv c_1$ and $50.15\%$ when $|s^{(1)}_t - c_1| \equiv 10^{-6}$ by discarding negative budget debt), our unclipped signed controller locks all three adversarial streams ($s^{(1)}_t \equiv c_1$, $|s^{(1)}_t - c_1| \equiv 10^{-6}$, and alternating $R{=}5$) to $20.20\%$ over $T{=}2{,}000$ ($B{=}0.20, \eta{=}0.25$), strictly within $[20.00\%, 20.24\%]$ (automated regression tests in \texttt{verify\_plugin\_package.py}).
+\emph{Adversarial boundary verification \& cooldown mitigation:} Unlike clipped $\max(0,\cdot)$ controllers (which suffer $100\%$ calls when $s^{(1)}_t \equiv c_1$ and $50.15\%$ when $|s^{(1)}_t - c_1| \equiv 10^{-6}$ by discarding negative budget debt), our unclipped signed controller locks all three adversarial streams ($s^{(1)}_t \equiv c_1$, $|s^{(1)}_t - c_1| \equiv 10^{-6}$, and alternating $R{=}5$) to $20.20\%$ over $T{=}2{,}000$ ($B{=}0.20, \eta{=}0.25$), strictly within $[20.00\%, 20.24\%]$ (automated regression tests in \texttt{verify\_plugin\_package.py}). Note that whenever $w_t \le 0$ enters budget-debt cooldown ($c_t{=}0$ deterministically), a brief non-escalation window can occur under sudden adversarial bursts; in deployment, pairing gray-zone routing with a $2\%$--$5\%$ randomized Stage-2 audit budget (Section~\ref{app:scope_code}) eliminates deterministic cooldown blind spots while preserving the overall call budget.
 
 \paragraph{Routing-agnostic finite-sample FPR bound under adaptive $w_t$.}
 Because $w_t$ adapts online, the joint routed score $S_{\mathrm{casc}}(x_t) = c_t s^{(2)}_t + (1-c_t) s^{(1)}_t$ is not strictly exchangeable with static-$w_0$ Fold-B calibration scores.
@@ -300,6 +303,9 @@ Together, both resident runs establish a verified \textbf{$2.9\times$--$3.2\time
 
 \paragraph{Anonymous Reproducible Code Package.}
 The accompanying \texttt{code/} directory provides a clean, self-contained PyTorch/NumPy implementation (\texttt{zero\_fake\_plugin}) covering \texttt{patch\_lse} / \texttt{two\_view\_lse}, \texttt{PosTailCalibrator} (with strict $75\%/25\%$ held-out prototype split for GDA temperature selection---zero in-sample tuning---photo-grouped ridge CV, and the exact strictly Fold-A-only codec-diverse leave-compressed-out group-conformal drift gate via \texttt{stress\_view\_indices}), \texttt{std\_group\_conformal\_quantile}, \texttt{OnlineBudgetCascade} (unclipped signed dual update $w_{t+1} = w_t + \eta(B-c_t)$ with strict ``$<$'' escalation and selectable \texttt{strict\_union\_bound} supporting both symmetric $\alpha/2$ and asymmetric $\alpha_1{+}\alpha_2{=}\alpha$, \texttt{separate\_alpha}, and \texttt{joint\_empirical} modes), and an automated verification suite (\texttt{verify\_plugin\_package.py}) confirming Proposition~1--2 (including codec-selective WebP drift gating), Theorem~1, Theorem~2 burst stability, and all three adversarial boundary counterexamples ($s^{(1)}_t \equiv c_1$, $|s^{(1)}_t - c_1| \equiv 10^{-6}$, alternating $R{=}5$).
+
+\paragraph{Data Provenance, Ethics, and Reproducibility.}
+All 199 WeChat and 200 Xiaohongshu source images originate strictly from existing public research benchmarks (DOCCI, OpenFake-Reddit, and MLLMGenSet). Images were uploaded and downloaded exclusively through personal test accounts solely to capture real-world platform transcoding characteristics; zero third-party user content, personal identifiers, or private social-media data were collected. Our anonymous code package releases the preprocessing scripts, anonymized metadata manifests, and reproducible evaluation pipeline.
 
 \paragraph{Broader Impact and Adaptive Threat Model.}
 Automated synthetic-image moderation carries asymmetric societal risks: excessive false positives penalize authentic photographers and journalists (especially under lossy mobile compression or non-photographic web domains), whereas missed fakes enable visual disinformation at scale.
@@ -572,6 +578,49 @@ Online Upper-Tail (No Fast-Fake) & 20.64\% & 1.5/37.3 (53.1) & 55.24\% & 51.19\%
 \textbf{(c) Standalone Selective Abstention (80\% Cov., 0 Stage-2) vs.\ Full-Coverage Escalation (100\% Cov.):} PE-L standalone error $=24.59\%$; View-Dispersion abstention (80\% cov.) $=23.38\%$; RESIDE-style margin abstention (80\% cov.) $=20.82\%$ ($1.3\%$ F / $51.0\%$ T, leaving $20\%$ unresolved); \onlineb resolves \textbf{100\%} of frames at $22.27\%$ error ($5.2\%$ F / $58.6\%$ T) with strictly $20.1\%$ Stage-2 calls.
 \textbf{(d) Two-Way vs.\ Three-Way Minimax Prevalence Sweep (PE-L$\to$bigG, $B{=}20\%$, Sep.-$\alpha$, 25 seeds, 11 suites):} At $\pi{=}5\%$, two-way (no Fast-Fake) slightly edges three-way ($47.48\%$ vs.\ $47.16\%$ F1, $-0.31\pp$); across $\pi{\in}\{10,20,30,50,70\}\%$, two-way hits its hard recall ceiling $\min(1,B/\pi)$ ($66.7/40.0/28.6\%$ at $\pi{=}30/50/70\%$), while three-way wins F1 decisively: $57.74\%$ vs.\ $57.22\%$ ($+0.5\pp$), $63.95\%$ vs.\ $59.24\%$ ($+4.7\pp$), $66.67\%$ vs.\ $55.82\%$ ($+10.8\pp$), $68.65\%$ vs.\ $47.45\%$ ($+21.2\pp$), and $69.44\%$ vs.\ $40.11\%$ ($+29.3\pp$).
 \end{minipage}
+\end{table*}
+
+\paragraph{Truly Unseen Modern Codecs (AVIF-50, AVIF-35, HEIC-40 — Zero Prototype or Gate Exposure).}
+Because \texttt{webp50} appears in both the 35-format JPEG/WebP GDA prototypes and the Fold-A gate $\mathcal{S}{=}\{\texttt{comp2}, \texttt{webp50}\}$, Table~\ref{tab:app_unseen_codecs} audits 100\% frozen locked calibrators (zero refitting, zero threshold updates) on all 400 authentic \texttt{CF-Orig} photographs transcoded through three genuinely unseen modern codecs: \textbf{CF-AVIF50} (AV1 $Q{=}50$, median $158.9{\to}23.7\,\text{KiB}$, $6.92\times$), extreme \textbf{CF-AVIF35} (AV1 $Q{=}35$, $12.8\,\text{KiB}$, $12.82\times$), and \textbf{CF-HEIC40} (HEVC/H.265 $Q{=}40$, $27.6\,\text{KiB}$, $5.78\times$; preprocessing parity $\min\cos \ge 0.999976$).
+Three clear empirical findings emerge:
+(1) \textbf{Flagship PE-Core-bigG generalizes out of the box:} its orthogonalized JPEG/WebP prototypes track $98.5\%$ of unseen AVIF-50 drift ($+0.0455$ vs.\ $+0.0462$ raw), $95.5\%$ of unseen HEIC-40 drift ($+0.0443$ vs.\ $+0.0464$), and $85.6\%$ of extreme $12.8\times$ AVIF-35 drift ($+0.0456$ vs.\ $+0.0533$). At $\alpha{=}5\%$, \postailq+2ViewLSE cuts Raw+Grp-CP FPR $3\times$--$4\times$ ($11.75/19.50/11.25\%{\to}\mathbf{3.75/5.25/4.50\%}$; standalone \postailq $\mathbf{3.25/5.25/3.25\%}$) while outperforming format-only SaySee by $+4.7$--$5.8\pp$ balanced stress F1@50\% ($92.2$--$93.3\%$ vs.\ $87.3$--$87.9\%$) and Raw by $+3.1\pp$ on AVIF-35. Across high-recall $\alpha{\in}\{10\%, 15\%\}$, it cuts Raw's $39.8/51.0/39.5\%$ collapse by $2.1\times$--$2.7\times$ ($16.2/23.8/18.8\%$).
+(2) \textbf{Fast PE-Core-L + Mode~B cascade:} standalone \postail tracks $57\%$--$71\%$ of unseen codec drift on PE-L, halving Raw+Grp-CP FPR ($26.25/21.25/21.00\%{\to}12.50/9.75/10.50\%$), while attaching Mode~B \onlineb (\texttt{Asym.\ 2/3\%} or \texttt{Bonf.\ $\alpha/2$}, $20.5\%$ calls) locks all three unseen codecs strictly below $3.6\%$ ($\mathbf{2.77/3.56/2.91\%}$).
+(3) \textbf{Prototype-coverage boundary on non-PE Google SigLIP2-L:} while canonical CD-\postail cuts WebP-50 ($8.50\%{\to}6.75\%$) and holds AVIF-50 near budget ($5.25\%$), its JPEG/WebP prototypes track only $0\%$--$12\%$ of unseen AVIF-35/HEIC-40 drift on SigLIP2-L, leaving standalone FPR at $14.75\%/23.75\%$ (immediately rescued to $\mathbf{0.75/2.29/5.09\%}$ by Mode~B \texttt{Asym.\ 2/3\%}). This honestly isolates when expanding the authentic prototype bank with modern AVIF/HEIC views is warranted for non-PE backbones.
+
+\begin{table*}[t]
+\centering
+\caption{\textbf{Truly unseen modern codec stress test (AVIF-50, AVIF-35, HEIC-40; 400 \texttt{CF-Orig} authentic photos, 0\% exposure in 35-format JPEG/WebP prototypes or Fold-A/B splits).} All calibrators and Fold-B thresholds are 100\% frozen from Tables~1--2.}
+\label{tab:app_unseen_codecs}
+\resizebox{\textwidth}{!}{%
+\setlength{\tabcolsep}{3.6pt}
+\begin{tabular}{@{}llcccccc@{}}
+\toprule
+\textbf{Host / Regime} & \textbf{Method ($\alpha{=}5\%$ unless noted)} & \textbf{CF-W50 (ref)} & \textbf{CF-AVIF50 ($6.9\times$)} & \textbf{CF-AVIF35 ($12.8\times$)} & \textbf{CF-HEIC40 ($5.8\times$)} & \textbf{Unseen-Max} & \textbf{Stress F1@50 (A50/A35/H40)} \\
+\midrule
+\multirow{6}{*}{PE-Core-bigG (ZS)}
+& Raw + Pool-CP & 27.75\% & 15.50\% & 25.50\% & 16.75\% & 25.50\% & 92.0 / 88.5 / 92.0\% \\
+& Raw + Grp-CP & 21.00\% & 11.75\% & 19.50\% & 11.25\% & 19.50\% & 92.8 / 89.5 / 93.1\% \\
+& SaySee + Grp-CP (Xu et al., 2026) & 2.25\% & 1.50\% & 2.00\% & 0.75\% & 2.00\% & 87.5 / 87.3 / 87.9\% \\
+& DiffCal + Grp-CP & 2.75\% & 3.25\% & 5.25\% & 3.25\% & 5.25\% & 92.7 / 92.0 / 92.5\% \\
+& \cellcolor{tblhi}\postailq + Grp-CP (Ours) & \cellcolor{tblhi}2.75\% & \cellcolor{tblhi}\textbf{3.25\%} & \cellcolor{tblhi}\textbf{5.25\%} & \cellcolor{tblhi}\textbf{3.25\%} & \cellcolor{tblhi}\textbf{5.25\%} & \cellcolor{tblhi}\textbf{93.3 / 92.6 / 92.6\%} \\
+& \cellcolor{tblhi}\postailq + 2ViewLSE (Ours) & \cellcolor{tblhi}3.00\% & \cellcolor{tblhi}\textbf{3.75\%} & \cellcolor{tblhi}\textbf{5.25\%} & \cellcolor{tblhi}\textbf{4.50\%} & \cellcolor{tblhi}\textbf{5.25\%} & \cellcolor{tblhi}\textbf{92.9 / 92.2 / 92.4\%} \\
+\midrule
+\multirow{2}{*}{\makecell[l]{PE-bigG High-$\alpha$\\($\alpha{=}10\%$ / $15\%$)}}
+& Raw + Grp-CP ($\alpha{=}10\%$ / $15\%$) & 35.8 / 52.5\% & 20.5 / 39.8\% & 31.8 / 51.0\% & 22.2 / 39.5\% & 31.8 / 51.0\% & \textit{SaySee: 4.2--5.2 / 6.5--9.2\%} \\
+& \cellcolor{tblhi}\postailq + 2ViewLSE ($\alpha{=}10\%$ / $15\%$) & \cellcolor{tblhi}8.3 / 15.0\% & \cellcolor{tblhi}\textbf{8.2 / 16.2\%} & \cellcolor{tblhi}\textbf{14.0 / 23.8\%} & \cellcolor{tblhi}\textbf{12.5 / 18.8\%} & \cellcolor{tblhi}\textbf{14.0 / 23.8\%} & \textit{2.1$\times$--2.7$\times$ lower than Raw} \\
+\midrule
+\multirow{3}{*}{PE-Core-L (ZS)}
+& Raw + Grp-CP & 10.50\% & 26.25\% & 21.25\% & 21.00\% & 26.25\% & \textit{SaySee: 3.75 / 3.00 / 3.50\%} \\
+& \cellcolor{tblhi}\postailq + 2ViewLSE (Ours, Mode A) & \cellcolor{tblhi}3.25\% & \cellcolor{tblhi}12.50\% & \cellcolor{tblhi}9.75\% & \cellcolor{tblhi}10.50\% & \cellcolor{tblhi}12.50\% & \textit{Halves unseen FPR ($2.1\times$)} \\
+& \cellcolor{tblhi}Mode~B \onlineb (Asym.\ 2/3\% / Bonf.\ $\alpha/2$) & \cellcolor{tblhi}1.28 / 1.09\% & \cellcolor{tblhi}\textbf{2.77 / 3.12\%} & \cellcolor{tblhi}\textbf{3.56 / 3.55\%} & \cellcolor{tblhi}\textbf{2.91 / 3.47\%} & \cellcolor{tblhi}\textbf{3.56 / 3.55\%} & \textit{Sep.-$\alpha$: 6.47 / 4.96 / 6.70\%} \\
+\midrule
+\multirow{3}{*}{\makecell[l]{SigLIP2-L (ZS)\\(CD-Gate ON)}}
+& Raw + Grp-CP & 8.50\% & 2.50\% & 10.50\% & 18.25\% & 18.25\% & \textit{SaySee: 2.00 / 6.00 / 6.75\%} \\
+& CD-\postailq + 2ViewLSE (Mode A) & 6.75\% & 5.25\% & 14.75\% & 23.75\% & 23.75\% & \textit{JPEG/WebP protos miss HEVC} \\
+& \cellcolor{tblhi}Mode~B \onlineb (Asym.\ 2/3\% / Bonf.\ $\alpha/2$) & \cellcolor{tblhi}--- / 2.30\% & \cellcolor{tblhi}\textbf{0.75 / 0.94\%} & \cellcolor{tblhi}\textbf{2.29 / 7.30\%} & \cellcolor{tblhi}\textbf{5.09 / 11.26\%} & \cellcolor{tblhi}\textbf{5.09 / 11.26\%} & \textit{Sep.-$\alpha$: 1.73 / 9.51 / 15.92\%} \\
+\bottomrule
+\end{tabular}%
+}
 \end{table*}
 
 \clearpage

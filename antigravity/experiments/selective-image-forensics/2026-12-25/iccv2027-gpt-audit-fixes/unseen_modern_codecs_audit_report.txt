@@ -1,0 +1,49 @@
+======================================================================================================================
+UNSEEN MODERN CODEC GENERALIZATION BENCHMARK (AVIF-50, AVIF-35, HEIC-40; 400 CF-ORIG PHOTOS)
+0% exposure in 35-format JPEG/WebP GDA prototypes, Fold-A gate S={comp2, webp50}, and Fold-B calibration.
+======================================================================================================================
+  cf_avif50 : AVIF Q=50 | median 158.9 -> 23.7 KiB (6.92x compression)
+  cf_avif35 : AVIF Q=35 | median 158.9 -> 12.8 KiB (12.82x compression)
+  cf_heic40 : HEIF Q=40 | median 158.9 -> 27.6 KiB (5.78x compression)
+
+### PE-Core-bigG (ZS) (Frozen Fold-B Thresholds, alpha=5%)
+  Method         | CF-W50(ref) | CF-AVIF50 | CF-AVIF35 | CF-HEIC40 | Unseen-Max | F1@50(A50/A35/H40)
+  Raw+Pool       |      27.75% |    15.50% |    25.50% |    16.75% |     25.50% | 92.0/88.5/92.0%
+  Raw+Grp        |      21.00% |    11.75% |    19.50% |    11.25% |     19.50% | 92.8/89.5/93.1%
+  SaySee+Grp     |       2.25% |     1.50% |     2.00% |     0.75% |      2.00% | 87.5/87.3/87.9%
+  DiffCal+Grp    |       2.75% |     3.25% |     5.25% |     3.25% |      5.25% | 92.7/92.0/92.5%
+  PosTail_q75    |       2.75% |     3.25% |     5.25% |     3.25% |      5.25% | 93.3/92.6/92.6%
+  PosTail+2V     |       3.00% |     3.75% |     5.25% |     4.50% |      5.25% | 92.9/92.2/92.4%
+
+### PE-Core-bigG High-Recall alpha Sweep on Unseen Codecs (alpha in {5%, 10%, 15%})
+  alpha= 5% | Raw A50/A35/H40=11.8/19.5/11.2% | SaySee= 1.5/ 2.0/ 0.8% | PosTail= 3.2/ 5.2/ 3.2% | +2V= 3.8/ 5.2/ 4.5%
+  alpha=10% | Raw A50/A35/H40=20.5/31.8/22.2% | SaySee= 4.2/ 5.2/ 4.2% | PosTail=10.2/16.2/12.8% | +2V= 8.2/14.0/12.5%
+  alpha=15% | Raw A50/A35/H40=39.8/51.0/39.5% | SaySee= 6.5/ 9.2/ 6.5% | PosTail=16.2/23.5/18.8% | +2V=16.2/23.8/18.8%
+
+### PE-Core-L (ZS) (Frozen Fold-B Thresholds, alpha=5%)
+  Method         | CF-W50(ref) | CF-AVIF50 | CF-AVIF35 | CF-HEIC40 | Unseen-Max
+  Raw+Pool       |      13.25% |    29.75% |    27.25% |    23.75% |     29.75%
+  Raw+Grp        |      10.50% |    26.25% |    21.25% |    21.00% |     26.25%
+  SaySee+Grp     |       0.50% |     3.75% |     3.00% |     3.50% |      3.75%
+  DiffCal+Grp    |       2.00% |     9.25% |     6.25% |     7.75% |      9.25%
+  PosTail_q75    |       2.75% |    12.75% |     8.50% |    10.75% |     12.75%
+  PosTail+2V     |       3.25% |    12.50% |     9.75% |    10.50% |     12.50%
+
+### SigLIP2-L (ZS, CD-Gate) (Frozen Fold-B Thresholds, alpha=5%)
+  Method         | CF-W50(ref) | CF-AVIF50 | CF-AVIF35 | CF-HEIC40 | Unseen-Max
+  Raw+Pool       |      14.50% |     4.50% |    13.50% |    23.25% |     23.25%
+  Raw+Grp        |       8.50% |     2.50% |    10.50% |    18.25% |     18.25%
+  SaySee+Grp     |       0.75% |     2.00% |     6.00% |     6.75% |      6.75%
+  DiffCal+Grp    |       0.75% |     5.75% |     7.25% |     7.25% |      7.25%
+  PosTail_q75    |       6.25% |     4.50% |    13.50% |    21.50% |     21.50%
+  PosTail+2V     |       6.75% |     5.25% |    14.75% |    23.75% |     23.75%
+
+### Mode B Signed Online-B20 on Unseen Modern Codecs (B=20%, alpha=5%, 25 seeds)
+  PE-L->bigG     Bonf(2.5/2.5%)   | AVIF50=3.12% (20.6% call) | AVIF35=3.55% (20.5%) | HEIC40=3.47% (20.5%)
+  PE-L->bigG     Asym(2/3%)       | AVIF50=2.77% (20.6% call) | AVIF35=3.56% (20.5%) | HEIC40=2.91% (20.5%)
+  PE-L->bigG     Sep-alpha(5/5%)  | AVIF50=6.47% (20.6% call) | AVIF35=4.96% (20.5%) | HEIC40=6.70% (20.5%)
+  SigLIP2->bigG  Bonf(2.5/2.5%)   | AVIF50=0.94% (20.0% call) | AVIF35=7.30% (20.3%) | HEIC40=11.26% (20.4%)
+  SigLIP2->bigG  Asym(2/3%)       | AVIF50=0.75% (20.0% call) | AVIF35=2.29% (20.3%) | HEIC40=5.09% (20.4%)
+  SigLIP2->bigG  Sep-alpha(5/5%)  | AVIF50=1.73% (20.0% call) | AVIF35=9.51% (20.3%) | HEIC40=15.92% (20.4%)
+
+Completed in 8.2s (local RTX 5060 low-VRAM <= 1.1 GB).

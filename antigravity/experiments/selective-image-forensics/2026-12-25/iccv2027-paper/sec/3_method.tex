@@ -28,9 +28,9 @@ s_{\mathrm{LSE}}(x; \beta) = \frac{1}{\beta} \log\!\left(\frac{1}{M}\sum_{j=1}^{
 with inverse temperature $\beta = \Delta / \sigma^2 > 0$.
 \end{proposition}
 
-Eq.~\eqref{eq:lse} smoothly interpolates between mean pooling ($\beta \to 0$) and hard maximum ($\beta \to \infty$), amplifying localized anomalies while remaining less sensitive to single-crop outliers than hard maximum (treating overlapping crops as conditionally independent serves as an analytical motivation validated on matched-geometry controls in Sec.~\ref{sec:exp_causal}).
+Eq.~\eqref{eq:lse} smoothly interpolates between mean pooling ($\beta \to 0$) and hard maximum ($\beta \to \infty$), amplifying localized anomalies while avoiding hard-max counterfactual inflation (conditional independence of overlapping crops serves strictly as an analytical motivation, validated on matched-geometry controls in Sec.~\ref{sec:exp_causal}).
 We fix a single global constant $\beta{=}50$ for unit-norm VFM cosine scores (and scale-normalized $\beta{=}2/\mathrm{std}(s)$ for arbitrary black-box logits) with zero per-dataset tuning.
-Because multi-crop hosts already evaluate all $M$ crops in one forward pass, \patchlse (full 5-crop pooling, or 2-view global+center pooling \texttt{2ViewLSE} when only cached pooled and center embeddings exist) incurs \textbf{zero extra neural compute}.
+Because multi-crop hosts already evaluate all $M$ crops in one forward pass, \patchlse incurs \textbf{zero extra neural compute}; when legacy feature caches retain only pooled and center embeddings ($M{=}2$), \texttt{2ViewLSE} serves as its exact two-view special case, providing one unified smooth operator across all $M \ge 2$ (Sec.~\ref{sec:exp_causal}).
 
 \subsection{One-Sided Positive-Tail Calibration (\postail)}
 \label{sec:postail}
@@ -68,9 +68,10 @@ For $p(z)$ evaluated via $\Omega_\perp = I_d - w w^\top$ directly on unit embedd
 (2) $0 \le [b(z) - \delta_q]_+ \le \max(0, \max_k \hat{o}_k - \delta_q)$; and
 (3) on the fraction $q$ of clean $\mathcal{D}_A$ photos with $b(z) \le \delta_q$, $s_{\mathrm{PosTail}}(x) \equiv s_{\mathrm{LSE}}(x)$.
 \end{proposition}
-\begin{remark}[Statistical scope]
+\begin{remark}[Contractive-channel scope and $\Omega_\perp$ role]
 \label{rem:scope}
-Eq.~\eqref{eq:ridge} is an authentic-only drift regression whose residual can exhibit content- or generator-dependent interactions; we do \emph{not} claim exact cancellation of arbitrary image histories.
+Lossy compression acts as a \emph{contractive channel} attenuating both camera fingerprints and synthetic artifacts toward a neutral high-compression manifold ($s' \approx \alpha(c)s + \beta(c)$, $0<\alpha(c)<1$), rather than a pure additive shift.
+Authentic-only subtraction thus entails a fundamental zero-fake trade-off on heavy chains where fakes contract downward while reals shift upward (Sec.~\ref{sec:exp_causal}); $\Omega_\perp$ primarily enforces structural decoupling ($20\times$ lower $w$-leakage) rather than standalone accuracy jumps.
 \end{remark}
 
 \subsection{Group Conformal Control and Online Budget-Locked Escalation}
@@ -124,5 +125,6 @@ For \textbf{any} deterministic or adversarial stream $(x_1,\dots,x_T)$ with arbi
 \label{eq:budget_bound}
 \end{equation}
 \end{theorem}
-\noindent\emph{Proof sketch.} Telescoping~\eqref{eq:online_budget} gives $\frac{1}{T}\sum_{t=1}^T c_t - B = (w_0 - w_{T+1})/(\eta T)$. Since $w_t{\le}0 \Rightarrow c_t{=}0 \Rightarrow w_{t+1} > w_t$, induction yields $w_t \ge -\eta(1{-}B)$ for all $t{\ge}1$ (upper bound); under $|s^{(1)}_t - c_1|{\le}R$, $w_t{>}R \Rightarrow c_t{=}1$ yields $w_t \le \max(w_0, R{+}\eta B)$ (two-sided $O(1/T)$ bound; proof \& boundary tests in Supp.~\S A.4).
-\emph{Routing-agnostic FPR:} Independent $(\hat\tau^{(1)}_{\alpha_1}, \hat\tau^{(2)}_{\alpha_2})$ with $\alpha_1{+}\alpha_2{=}\alpha$ guarantee $\mathbb{P}(\mathrm{FP}_t){\le}\alpha$ for \emph{any} adaptive $w_t$ via the union bound (symmetric $\alpha/2$, balanced $(0.02,0.03)$, or tail-allocated $(0.01,0.04)$ on Fold-B with $n_g{\ge}125$; Target-40 requires $\alpha_i{\ge}1/41$), while modular separate-$\alpha$ $(\hat\tau^{(1)}_\alpha, \hat\tau^{(2)}_\alpha)$ guarantees $\le 2\alpha$ (Table~\ref{tab:12hosts}; all regimes in Table~\ref{tab:pareto}, Supp.~\S F). \hfill$\square$
+\noindent\emph{Proof sketch.} Telescoping~\eqref{eq:online_budget} gives $\frac{1}{T}\sum_{t=1}^T c_t - B = (w_0 - w_{T+1})/(\eta T)$. Since $w_t{\le}0 \Rightarrow c_t{=}0 \Rightarrow w_{t+1} > w_t$, induction yields $w_t \ge -\eta(1{-}B)$ (upper bound); under $|s^{(1)}_t - c_1|{\le}R$, $w_t{>}R \Rightarrow c_t{=}1$ yields $w_t \le \max(w_0, R{+}\eta B)$ (two-sided $O(1/T)$ bound; proof \& adversarial tests in Supp.~\S A.4).
+During cooldown ($w_t \le 0 \Rightarrow c_t{=}0$), $2\%$--$5\%$ randomized audit escalation (Supp.~\S E) prevents burst blind spots.
+\emph{Routing-agnostic FPR:} Independent $(\hat\tau^{(1)}_{\alpha_1}, \hat\tau^{(2)}_{\alpha_2})$ with $\alpha_1{+}\alpha_2{=}\alpha$ guarantee strict $\mathbb{P}(\mathrm{FP}_t){\le}\alpha$ for any adaptive $w_t$ via the union bound (symmetric $\alpha/2$, balanced $(2\%,3\%)$, or $(1\%,4\%)$ on Fold-B; Target-40 requires $\alpha_i{\ge}1/41$), whereas practical Sep.-$\alpha$ guarantees $\le 2\alpha$ while operating near $\alpha$ empirically (Tables~\ref{tab:12hosts}--\ref{tab:pareto}). \hfill$\square$
