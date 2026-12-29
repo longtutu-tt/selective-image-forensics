@@ -126,5 +126,5 @@ For \textbf{any} deterministic or adversarial stream $(x_1,\dots,x_T)$ with arbi
 \end{equation}
 \end{theorem}
 \noindent\emph{Proof sketch.} Telescoping~\eqref{eq:online_budget} gives $\frac{1}{T}\sum_{t=1}^T c_t - B = (w_0 - w_{T+1})/(\eta T)$. Since $w_t{\le}0 \Rightarrow c_t{=}0 \Rightarrow w_{t+1} > w_t$, induction yields $w_t \ge -\eta(1{-}B)$ (upper bound); under $|s^{(1)}_t - c_1|{\le}R$, $w_t{>}R \Rightarrow c_t{=}1$ yields $w_t \le \max(w_0, R{+}\eta B)$ (two-sided $O(1/T)$ bound; proof \& adversarial tests in Supp.~\S A.4).
-During cooldown ($w_t \le 0 \Rightarrow c_t{=}0$), $2\%$--$5\%$ randomized audit escalation (Supp.~\S E) prevents burst blind spots.
+During cooldown ($w_t{\le}0$), $2\%$--$5\%$ randomized audit (Supp.~\S F) prevents blind spots while preserving $B$ in expectation.
 \emph{Routing-agnostic FPR:} Independent $(\hat\tau^{(1)}_{\alpha_1}, \hat\tau^{(2)}_{\alpha_2})$ with $\alpha_1{+}\alpha_2{=}\alpha$ guarantee strict $\mathbb{P}(\mathrm{FP}_t){\le}\alpha$ for any adaptive $w_t$ via the union bound (symmetric $\alpha/2$, balanced $(2\%,3\%)$, or $(1\%,4\%)$ on Fold-B; Target-40 requires $\alpha_i{\ge}1/41$), whereas practical Sep.-$\alpha$ guarantees $\le 2\alpha$ while operating near $\alpha$ empirically (Tables~\ref{tab:12hosts}--\ref{tab:pareto}). \hfill$\square$

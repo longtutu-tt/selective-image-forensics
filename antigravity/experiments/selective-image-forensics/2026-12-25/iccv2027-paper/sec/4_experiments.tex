@@ -53,7 +53,7 @@ DiffCal + Grp-CP & 2.00\% & \textbf{2.75\%} & --- & 79.36\% & 44.67\% & 3.4 / 44
 }
 \vspace{1pt}
 \begin{minipage}{\textwidth}\scriptsize
-$^*$All-11 caches store pooled+center embeddings (\texttt{2ViewLSE}); full 5-crop \texttt{5c-\patchlse} lifts bigG Ex40 to \textbf{51.8\%} WeChat / \textbf{56.7\%} XHS ($0.0\%$ DOCCI, $59\%$ T) and is audited on $768^2$ controls (Table~\ref{tab:causal_patch}) and 4 non-PE VLMs (Supp.~\S F).
+$^*$All-11 uses \texttt{2ViewLSE}; \texttt{5c-\patchlse} hits \textbf{51.8\%} Wx / \textbf{56.7\%} XHS Ex40 ($0.0\%$ DOCCI, $59\%$ T; Wx frozen $16.2\%$ F via Reddit resets to $4.88\%$ Ex40, Supp.~\S E); $768^2$ (Table~\ref{tab:causal_patch}) \& 4 non-PE VLMs (Supp.~\S F).
 \end{minipage}
 \vspace{-5pt}
 \end{table*}
@@ -71,7 +71,7 @@ On fast PE-L, our plugin improves matched-FPR recall over both Raw ($+3.2\pp$ \t
 Because \texttt{webp50} appears in the 35-format prototypes and Fold-A gate $\mathcal{S}$, we test frozen calibrators on \textbf{two-sided} unseen codecs (400 \texttt{CF-Orig} reals + 500 WildFake / 139 MLLM fakes in \textbf{AVIF-50} $6.9\times$, \textbf{AVIF-35} $12.8\times$, \textbf{HEIC-40} $5.8\times$; Supp.~Table~12).
 On PE-bigG ($\alpha{=}5\%$), JPEG/WebP prototypes track $95.5\%$--$98.5\%$ of unseen HEIC-40/AVIF-50 drift, slashing Raw FPR from $11.8/19.5/11.3\%$ to \textbf{$3.8/5.3/4.5\%$} (\postailq+2ViewLSE), beating SaySee $+4.6$--$6.5\pp$ on two-sided WildFake F1 ($90.2$--$91.5\%$ vs.\ $83.7$--$86.8\%$) and beating both Raw and SaySee on 2026 MLLM F1 ($74.2/70.7/73.8\%$ vs.\ $72.9/69.3/72.5\%$ and $51.1$--$59.0\%$); at $\alpha{=}15\%$, it cuts Raw collapse $2.1$--$2.7\times$ ($16.2/23.8/18.8\%$).
 On PE-L, \postail halves unseen FPR ($26.3/21.3/21.0\%{\to}12.5/9.8/10.5\%$) while doubling SaySee's MLLM F1 ($47.1$--$55.5\%$ vs.\ $20.1$--$26.5\%$), and Mode~B (\texttt{Asym.\ 2/3\%}) locks FPR $\le 3.6\%$ ($2.8/3.6/2.9\%$).
-On SigLIP2-L, JPEG/WebP prototypes miss HEVC/AV1 drift (standalone FPR $5.3/14.8/23.8\%$, still beating SaySee $+49$--$59\pp$ on MLLM F1); adding authentic AVIF-50/HEIC-40 prototypes cuts HEIC-40 to $16.0\%$, while Mode~B \texttt{Asym.\ 2/3\%} locks FPR to $0.8/2.3/5.1\%$.
+On SigLIP2-L, JPEG/WebP prototypes miss HEVC/AV1 drift (standalone $5.3/14.8/23.8\%$, beating SaySee $+49$--$59\pp$ MLLM F1); adding authentic AVIF-50/HEIC-40 cuts HEIC-40 to $16.0\%$, while Mode~B \texttt{Asym.\ 2/3\%} locks FPR to $0.8/2.3/5.1\%$ ($5.0\%$ two-sided).
 
 \subsection{Unknown Prevalence (\texorpdfstring{$\pi \in [5\%, 70\%]$}{pi in [5\%, 70\%]}) and High-Recall \texorpdfstring{$\alpha$}{alpha} Switching}
 \label{sec:exp_prevalence}
@@ -80,7 +80,7 @@ On SigLIP2-L, JPEG/WebP prototypes miss HEVC/AV1 drift (standalone FPR $5.3/14.8
 \centering
 \includegraphics[width=0.76\textwidth]{figures/fig2_prevalence_and_alpha.pdf}
 \vspace{-3pt}
-\caption{\textbf{High-prevalence $\alpha$ switching and burst stability.} \textbf{(a)} Matched \texttt{CF-Max} across $\alpha{\in}\{5,10,15\}\%$ (PE-bigG): Raw explodes ($21.0/35.8/52.5\%$) and SaySee hits $7.0/14.8/17.8\%$, while \postailq ($4.5/10.5/14.8\%$) and +2ViewLSE ($6.0/10.8/15.0\%$) stay tightest. \textbf{(b)} 400-frame WeChat burst ($\pi{:}5{\to}50{\to}30{\to}5\%$, 30 seeds): static margins hit $42.5\%$--$50.1\%$, while \onlineb locks calls to $19.5\%$--$21.9\%$ ($20.6\%$ mean).}
+\caption{\textbf{High-prevalence $\alpha$ switching and burst stability.} \textbf{(a)} Matched \texttt{CF-Max} across $\alpha{\in}\{5,10,15\}\%$ (PE-bigG): Raw explodes ($21.0/35.8/52.5\%$) and SaySee hits $7.0/14.8/17.8\%$, while \postailq ($4.5/10.5/14.8\%$) and +2ViewLSE ($6.0/10.8/15.0\%$) stay tightest. \textbf{(b)} WeChat burst ($\pi{:}5{\to}50{\to}30{\to}5\%$, 30 seeds): static margins hit $42.5$--$50.1\%$ (\postail) / $57.0$--$62.2\%$ (DiffCal), while \onlineb locks $19.5$--$21.9\%$ ($20.6\%$ mean).}
 \label{fig:prevalence_alpha}
 \vspace{-5pt}
 \end{figure*}
@@ -89,7 +89,7 @@ Under rising synthetic prevalence, operators can relax $\alpha$ from $5\%$ to $1
 Raw+Grp-CP breaks down under this switch, falsely banning $35.8\%$ and $52.5\%$ of authentic WebP-50 photos, while SaySee's worst-case \texttt{CF-Max} climbs to $14.8\%$ and $17.8\%$.
 Standalone \postailq tracks the target budget tightly ($4.5/10.5/14.8\%$), and adding \texttt{2ViewLSE} lifts 11-suite recall to $77.3\%$ and $82.2\%$ (F1@50\% $80.8\%$ and $81.8\%$) at \texttt{CF-Max} $10.8\%/15.0\%$.
 On shifted non-photographic streams (Xiaohongshu Reddit at $\alpha{=}10/15\%$), camera DOCCI photos stay calibrated ($\le\alpha$) while shifted web images require 40-image target recalibration, instantiating Thm.~\ref{thm:conformal}'s total-variation bound (Supp.~\S E).
-Across the full prevalence spectrum $\pi{\in}[5\%, 70\%]$ at $\alpha{=}5\%$ (Fig.~\ref{fig:causal_wechat}b--c), 5c-{\textsc{PatchLSE}}+\postail ranks first on both platforms (WeChat F1 $66.1\%$ vs.\ $2.6\%$--$8.4\%$ for 6 SOTAs; Xiaohongshu $70.2\%$ vs.\ $4.8\%$--$31.7\%$ for SOTAs and $61.8\%$ for SaySee), while signed \onlineb locks 4-phase Xiaohongshu bursts to $20.6\%$ calls vs.\ Static-M20's $52.9\%$.
+Across the full prevalence spectrum $\pi{\in}[5\%, 70\%]$ at $\alpha{=}5\%$ (Fig.~\ref{fig:causal_wechat}b--c), 5c-{\textsc{PatchLSE}}+\postail ranks first on both platforms ($\pi{=}50\%$ F1: WeChat $66.1\%$ vs.\ $2.6\%$--$8.4\%$ SOTAs, XHS $70.2\%$ vs.\ $4.8\%$--$31.7\%$ \& $61.8\%$ SaySee; $\pi{=}70\%$: $67.3/71.4\%$), while signed \onlineb locks 4-phase XHS bursts to $20.6\%$ calls vs.\ Static-M20's $52.9\%$.
 
 \subsection{12-Host Plug-and-Play Generalization (Mode A \& Mode B)}
 \label{sec:exp_12hosts}
@@ -188,7 +188,7 @@ $^*$Cascade CSV means $191.0{+}c{\cdot}1858.1{+}0.02\,\text{ms}$ ($c{<}1$; $4.71
 \centering
 \includegraphics[width=0.83\textwidth]{figures/fig4_causal_and_wechat.pdf}
 \vspace{-3pt}
-\caption{\textbf{Zero-confound $768^2$ pooling and social-platform curves.} \textbf{(a)} Square $768^2$ controls confirm $+3.0$--$6.6\pp$ \patchlse gains and falsify re-JPEG ($-9.72\pp$). \textbf{(b)} WeChat ($n{=}199$, $5.54\times$): 6 SOTAs collapse ($2.6\%$--$8.4\%$ F1). \textbf{(c)} XHS ($n{=}200$, $2.69\times$+WM): 6 SOTAs peak at $19.7\%$ TPR; 5c-{\textsc{PatchLSE}}+\postail hits $56.7\%$ TPR / $70.2\%$ F1 ($+9.9\pp$ vs.\ SaySee; WM $+0.13\sigma$).}
+\caption{\textbf{Zero-confound $768^2$ pooling and social-platform curves.} \textbf{(a)} Square $768^2$ controls confirm $+3.0$--$6.6\pp$ \patchlse gains and falsify re-JPEG ($-9.72\pp$). \textbf{(b)} WeChat ($n{=}199$, $5.54\times$): 6 SOTAs collapse ($2.6\%$--$8.4\%$ F1). \textbf{(c)} XHS ($n{=}200$, $2.69\times$+WM): SOTAs peak $19.7\%$ TPR; 5c-{\textsc{PatchLSE}}+\postail hits $56.7\%$ TPR / $70.2\%$ F1@50\% ($71.4\%$ @70\%; $+9.9\pp$ vs.\ SaySee; WM $+0.13\sigma$).}
 \label{fig:causal_wechat}
 \vspace{-4pt}
 \end{figure*}

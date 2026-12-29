@@ -674,3 +674,17 @@
      - 纯真图 `37-Fmt (+AVIF50/HEIC40)` 消融将 `SigLIP2-L` HEIC-40 误报降 `-7.75 pp`（`23.75%→16.00%`）、AVIF-50 压至 `4.75%` 且保住 `11-Ex40=33.92%`，同时证实非线性残余漂移决定 Mode B `Asym(2/3%)`（`0.75/2.29/5.09%`）才是决定性防线。
    - **P1 代码-论文同步、随机冷却审计与表文/元数据清零**：在 `OnlineBudgetCascade` 实现预算守恒随机冷却审计 $B_{\mathrm{gray}}=(B-p)/(1-p)$（`p=2%` 仅损 `-0.15 pp` F1 即可将 50 帧冷却逃逸检出从 `0%` 抬至 `63.7%`，`p=5%` 达 `92.1%`），修复 `exact_subset_avg_conformal`、`\gamma_{\mathrm{GDA}}`、`alpha1_frac=0.4`（`verify_plugin_package.py` **6/6 PASS**）；修正补充表 4（`12.0%`）、表 9 底行（`1.1%–3.7%`, `0.8%–2.5%`）、表 11（`61.7%`）、主表 2/正文 `SigLIP2` 基线说明、`(15-seed)` 标注及两处防御语气词；在 `package_iccv2027_overleaf.py` 增加 PDF 二进制元数据与 `/Author` 泄露扫描。
 2. **终极复编、打包验收与隔离核验**：Tectonic 复编验证 **`main.pdf` 严格 8.00 页正文（共 10 页）**、**`suppl.pdf` 12 页**，源码+PDF 元数据 **0 泄露**，`verify_plugin_package.py` **6/6 PASS**，同步刷新 `release/` 与 `D:\research\iccv2027_submission_ready\`，并通过 `check_agent_scope.py --agent antigravity` 隔离校验。
+
+
+---
+
+### Round 41（2026-12-29）：独立终审发现的 5 项口径/披露微差全量闭环与终稿复编
+
+- **用户指令**：`审计` → `你先用大白话介绍我们的方法是怎么样的,效果如何,下一步给最优建议并执行`
+- **独立审计发现与即时修复闭环**：
+  1. **Supp. Table 12 流口径透明对齐**：明确区分左侧 `CF-AVIF50/35/HEIC40` 为 400 张纯真图单流 FPR（与 Mode A 行同口径），并在 Table 12 脚注与正文 §4.2 同步披露双侧混合流（`2S-WF` / `2S-MLLM`）实测 FPR（如 `PE-L Asym` `2.7/3.5/2.7%` WF、`SigLIP2 Asym` `0.8/2.3/5.0%` WF）。
+  2. **WeChat 整体冻结误报透明披露**：在主文 Table 1 脚注与 Supp. §E 完整补充 `PosTail_q75`（`12.1%` 总体：DOCCI `0.0%` / Reddit `24.5%`）与 `PosTail_q75+2ViewLSE`（`16.2%` 总体：DOCCI `4.0%` / Reddit `28.6%`，Exact-40 恢复至 `4.88%`）的冻结 FPR。
+  3. **主文 Fig. 2 / Fig. 4 图文数字完全一致**：`make_iccv2027_figures.py` 将 Fig. 2b 图例加速比统一为 1 位小数（`1.4× / 1.8× / 2.6× / 3.2×`，与 `2.9×–3.2×` 及 Fig. 3a `3.1×` 协调）；Fig. 2 图注补齐 `DiffCal-Stat.` 的 `57.0%–62.2%` 标注；§4.3 与 Fig. 4 图注明示 `66.1% / 70.2%` 为 $\pi{=}50\%$ F1、图中右端 `67.3% / 71.4%` 为 $\pi{=}70\%$ 峰值。
+  4. **理论与跨家族边界措辞收紧**：摘要限定 SigLIP2 为 `(bounded in Mode B)`；§3.4 与 Supp. §A.4 / Table 7 脚注明确启用随机冷却审计 `p_audit > 0` 时总调用率上界为**期望上界**（并修正 §3.4 对 `Supp. §F` 的章节交叉引用）。
+  5. **文档与跨表号同步**：更新上层 `2026-12-25/README.md`（`suppl.pdf` 12 页表 1–12、`verify_plugin_package.py` 6/6 PASS），并将补充材料对主文表格的引用统一为 `Main Table 1 / 3 / 4`。
+- **终验结果**：`tectonic` 复编后 `main.pdf` **严格 8.00 页正文（共 10 页，参考文献始于第 9 页，0 `??`）**，`suppl.pdf` **12 页（0 `??`）**，`package_iccv2027_overleaf.py` **0 文本/PDF 元数据泄露**并同步刷新 `release/` 与 `D:\research\iccv2027_submission_ready\`，`verify_plugin_package.py` **6/6 PASS**，`check_agent_scope.py --agent antigravity` 校验通过。

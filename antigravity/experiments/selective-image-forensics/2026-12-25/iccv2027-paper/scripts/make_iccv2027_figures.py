@@ -311,10 +311,10 @@ def make_fig2_prevalence_and_alpha():
     ys_raws = [burst["Raw-Static-M20"]["phases"][p] * 100 for p in phases]
     ys_onl  = [v * 100 for v in eta25["wx_burst_on"]]
     series = [
-        ("DiffCal-Static-M20", ys_diff, f"DiffCal-Stat. ({_spd(ys_diff):.2f}$\\times$)", C_CORAL, "s", "--"),
-        ("PosTail_Static", ys_ptst, f"PosTail-Stat. ({_spd(ys_ptst):.2f}$\\times$)", C_AMBER, "^", "--"),
-        ("Raw-Static-M20", ys_raws, f"Raw-Stat. ({_spd(ys_raws):.2f}$\\times$)", C_SLATE, "d", ":"),
-        ("Signed_OnlineB20", ys_onl, f"Ours OnlineB20 ({_spd(ys_onl):.2f}$\\times$)", C_TEAL, "o", "-"),
+        ("DiffCal-Static-M20", ys_diff, f"DiffCal-Stat. ({_spd(ys_diff):.1f}$\\times$)", C_CORAL, "s", "--"),
+        ("PosTail_Static", ys_ptst, f"PosTail-Stat. ({_spd(ys_ptst):.1f}$\\times$)", C_AMBER, "^", "--"),
+        ("Raw-Static-M20", ys_raws, f"Raw-Stat. ({_spd(ys_raws):.1f}$\\times$)", C_SLATE, "d", ":"),
+        ("Signed_OnlineB20", ys_onl, f"Ours OnlineB20 ({_spd(ys_onl):.1f}$\\times$)", C_TEAL, "o", "-"),
     ]
     for key, ys, lbl, col, mk, ls in series:
         lw = 2.4 if "OnlineB20" in key else 1.6
