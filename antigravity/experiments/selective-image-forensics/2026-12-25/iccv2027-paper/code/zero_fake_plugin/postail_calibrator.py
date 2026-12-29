@@ -39,7 +39,7 @@ class PosTailCalibrator:
         self.u_perp: np.ndarray | None = None
         self.gda_A: np.ndarray | None = None
         self.gda_c: np.ndarray | None = None
-        self.gda_lam: float = 1.0
+        self.gamma_gda: float = 1.0
         self.o_hat: np.ndarray | None = None
         self.delta_q: float = 0.0
         self.val_r2: float = 0.0
@@ -47,6 +47,11 @@ class PosTailCalibrator:
         self.fa_comp2_fpr: float = 0.0
         self.fa_stress_fprs: dict[int, float] = {}
         self.gate_active: bool = False
+
+    @property
+    def gda_lam(self) -> float:
+        """Backward-compatible alias for GDA inverse temperature gamma_GDA."""
+        return self.gamma_gda
 
     def _project_perp(self, z: np.ndarray) -> np.ndarray:
         assert self.w_unit is not None and self.u_perp is not None
@@ -61,7 +66,7 @@ class PosTailCalibrator:
         """
         zn = l2_normalize(z) if normalize else np.asarray(z, dtype=np.float64)
         zp = self._project_perp(zn)
-        logits = self.gda_lam * (zp @ self.gda_A.T + self.gda_c[None, :])
+        logits = self.gamma_gda * (zp @ self.gda_A.T + self.gda_c[None, :])
         return softmax(logits, axis=-1)
 
     def estimate_drift(self, z: np.ndarray, normalize: bool = False) -> np.ndarray:
@@ -112,7 +117,7 @@ class PosTailCalibrator:
         self.u_perp = vt[:r]  # [r, D]
         assert float(np.max(np.abs(self.u_perp @ self.w_unit))) < 1e-8
 
-        # Strictly held-out prototype split (75% fit / 25% val) to select GDA temperature lambda (zero in-sample leakage)
+        # Strictly held-out prototype split (75% fit / 25% val) to select GDA temperature gamma_GDA (distinct from ridge lambda)
         zg_p = self._project_perp(zg.reshape(-1, zg.shape[-1])).reshape(n_proto, k_cond, r)
         n_val = max(4, n_proto // 4)
         tr_p, val_p = zg_p[:-n_val], zg_p[-n_val:]
@@ -123,15 +128,15 @@ class PosTailCalibrator:
         gda_c_tr = -0.5 * np.sum(gda_A_tr * mu_tr, axis=1)
 
         logits_v = np.einsum("nkr,jr->nkj", val_p, gda_A_tr) + gda_c_tr[None, None, :]
-        best_lam, best_nll = 1.0, 1e18
-        for lam in (0.01, 0.05, 0.1, 0.2, 0.5, 1.0, 2.0):
-            lp = lam * logits_v
+        best_gamma, best_nll = 1.0, 1e18
+        for gamma_cand in (0.01, 0.05, 0.1, 0.2, 0.5, 1.0, 2.0):
+            lp = gamma_cand * logits_v
             lp = lp - lp.max(axis=-1, keepdims=True)
             logp = lp - np.log(np.exp(lp).sum(axis=-1, keepdims=True))
             nll = -float(np.mean([logp[:, k, k].mean() for k in range(k_cond)]))
             if nll < best_nll:
-                best_nll, best_lam = nll, lam
-        self.gda_lam = best_lam
+                best_nll, best_gamma = nll, gamma_cand
+        self.gamma_gda = best_gamma
 
         # Refit final orthogonalized GDA on all prototype photos with selected temperature
         mu_p = zg_p.mean(axis=0)  # [K, r]

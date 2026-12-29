@@ -656,3 +656,21 @@
    - 彻底清理 `D:\research\cache\` 内 23 个废弃临时 PDF 编译/预览目录与 pip 下载缓存，释放 **`246.50 MB`** 冗余垃圾，100% 完整保留全部 `.npz`/`.pkl` 特征缓存、大模型权重、`pydeps_codecs`、`vfm-risk-forensics` 与 `iccv2027_submission_ready`。
    - 生成工作区导航说明书 **`D:\research\WORKSPACE_GUIDE.md`**，复验新路径下 `verify_plugin_package.py`（5/5 PASS）与 `check_agent_scope.py` 后推送至 `origin/main`。
 2. 给出本轮唯一最优下一步建议：在 IDE 中直接将 **`D:\research`**（或专注仓库时将 **`D:\research\selective-image-forensics`**）设为当前工作区，然后直接用 [iccv2027_submission_ready](file:///D:/research/iccv2027_submission_ready) 里的最新 `main.pdf` / `suppl.pdf` 送审验收或上传 Overleaf。
+
+
+---
+
+## Round 40（2026-12-27 22:56 – 2026-12-29 09:42 +08:00）
+
+### 用户原话
+> 有什么要改进的 / 修改吧 / 继续
+
+### 助手执行与答复摘要
+1. **深度审读终稿与匿名代码包并完成全部 P0 + P1 闭环修复（严格遵守低显存隔离规范，峰值显存 `≤899 MiB` / 流式 `bigG 476 MiB`）**：
+   - **P0-1 补齐真正可运行的匿名复现包并对齐补充材料 §E 宣称**：在 `iccv2027-paper/code/` 新增 `preprocess_transcode_codecs.py`、`evaluate_scores_pipeline.py`（支持 `--demo-synthetic` 与 NPZ 端到端评测）与脱敏 36 队列清单 `manifests/benchmark_cohorts_manifest.json`，并同步将 `suppl_main.tex` §E 收紧为准确区分即时释放件与录用后依原许可公开的第三方衍生缓存。
+   - **P0-2 双侧未见现代编码器（AVIF-50 / AVIF-35 / HEIC-40）全量真假图补测 + `SigLIP2-L` 原型扩充因果消融**（`run_p0_p1_closure_audit.py`）：对 400 真图 + 500 WildFake + 139 MLLMGenSet 2026 假图全量转码提取（`min_cos ≥ 0.999375`）：
+     - `PE-Core-bigG` 双侧 WildFake F1 胜 SaySee `+4.6–6.5 pp`（`90.2–91.5%` vs `83.7–86.8%`），双侧 2026 MLLM F1 同时胜 Raw 与 SaySee（`74.2/70.7/73.8%` vs `72.9/69.3/72.5%` / `51.1–59.0%`）；
+     - `PE-Core-L` 与 `SigLIP2-L` 双侧 MLLM F1 彻底揭示 SaySee 低 FPR 实为召回崩盘（`20.1–26.5%` / `2.7–15.0%` vs Ours `47.1–55.5%` / `61.6–65.3%`），补齐表 12 缺失的 `SigLIP2->bigG Asym(2/3%) CF-W50 = 1.23%`（`Bonf 1.76%`）；
+     - 纯真图 `37-Fmt (+AVIF50/HEIC40)` 消融将 `SigLIP2-L` HEIC-40 误报降 `-7.75 pp`（`23.75%→16.00%`）、AVIF-50 压至 `4.75%` 且保住 `11-Ex40=33.92%`，同时证实非线性残余漂移决定 Mode B `Asym(2/3%)`（`0.75/2.29/5.09%`）才是决定性防线。
+   - **P1 代码-论文同步、随机冷却审计与表文/元数据清零**：在 `OnlineBudgetCascade` 实现预算守恒随机冷却审计 $B_{\mathrm{gray}}=(B-p)/(1-p)$（`p=2%` 仅损 `-0.15 pp` F1 即可将 50 帧冷却逃逸检出从 `0%` 抬至 `63.7%`，`p=5%` 达 `92.1%`），修复 `exact_subset_avg_conformal`、`\gamma_{\mathrm{GDA}}`、`alpha1_frac=0.4`（`verify_plugin_package.py` **6/6 PASS**）；修正补充表 4（`12.0%`）、表 9 底行（`1.1%–3.7%`, `0.8%–2.5%`）、表 11（`61.7%`）、主表 2/正文 `SigLIP2` 基线说明、`(15-seed)` 标注及两处防御语气词；在 `package_iccv2027_overleaf.py` 增加 PDF 二进制元数据与 `/Author` 泄露扫描。
+2. **终极复编、打包验收与隔离核验**：Tectonic 复编验证 **`main.pdf` 严格 8.00 页正文（共 10 页）**、**`suppl.pdf` 12 页**，源码+PDF 元数据 **0 泄露**，`verify_plugin_package.py` **6/6 PASS**，同步刷新 `release/` 与 `D:\research\iccv2027_submission_ready\`，并通过 `check_agent_scope.py --agent antigravity` 隔离校验。

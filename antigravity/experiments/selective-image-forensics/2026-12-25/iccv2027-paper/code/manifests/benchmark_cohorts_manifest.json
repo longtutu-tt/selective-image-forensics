@@ -1,0 +1,53 @@
+{
+  "manifest_version": "1.0-anonymous",
+  "double_blind_status": "sanitized_public_sources_only",
+  "offline_authentic_bank": {
+    "sources": ["COCO", "LAION-5B", "AI-vs-Real-20K"],
+    "photo_disjoint_split_protocol": "Unique photo ID partitioned into Fold-A (drift fit, delta_0.75, leave-compressed-out gate) and Fold-B (single random view per photo for Group-CP), with strict leave-one-source-out (LOSO) exclusion whenever a benchmark shares an authentic source.",
+    "format_prototype_bank": {
+      "n_photos": 80,
+      "source": "COCO (0% LOSO overlap with LAION-5B or AI-vs-Real-20K)",
+      "n_conditions": 35,
+      "grid": "5 resolutions x 7 JPEG/WebP quality levels (0% AVIF/HEIC exposure)"
+    }
+  },
+  "public_benchmarks_11_suites": [
+    {"id": "wildfake_clean", "domain": "camera", "loso_exclude": "laion5b"},
+    {"id": "wildfake_chain", "domain": "camera_chain", "loso_exclude": "laion5b"},
+    {"id": "ai_vs_real", "domain": "camera", "loso_exclude": "aivr20k_real"},
+    {"id": "openfake_core", "domain": "camera", "loso_exclude": null},
+    {"id": "openfake_reddit", "domain": "web_graphic", "loso_exclude": null},
+    {"id": "openfake_reddit_cap1024", "domain": "web_graphic", "loso_exclude": null},
+    {"id": "mllmgenset_clean", "domain": "camera", "loso_exclude": null},
+    {"id": "mllmgenset_chain", "domain": "camera_chain", "loso_exclude": null},
+    {"id": "mllml_clean", "domain": "web_graphic", "loso_exclude": null},
+    {"id": "mllml_matched768", "domain": "web_graphic", "loso_exclude": null},
+    {"id": "mllml_chain", "domain": "camera_chain", "loso_exclude": null}
+  ],
+  "counterfactual_and_unseen_codec_cohorts": {
+    "n_authentic_photos": 400,
+    "in_bank_4": ["cf_orig", "cf_rescaled", "cf_repost", "cf_webp50"],
+    "unseen_modern_3": [
+      {"id": "cf_avif50", "codec": "AVIF (AV1)", "quality": 50, "median_compression": "6.92x", "prototype_exposure": "0%"},
+      {"id": "cf_avif35", "codec": "AVIF (AV1)", "quality": 35, "median_compression": "12.82x", "prototype_exposure": "0%"},
+      {"id": "cf_heic40", "codec": "HEIC (HEVC)", "quality": 40, "median_compression": "5.78x", "prototype_exposure": "0%"}
+    ],
+    "two_sided_synthetic_cohorts": [
+      {"id": "wildfake_fakes", "n_synthetic": 500, "codecs": ["AVIF-50", "AVIF-35", "HEIC-40"]},
+      {"id": "mllmgenset_2026_fakes", "n_synthetic": 139, "codecs": ["AVIF-50", "AVIF-35", "HEIC-40"]}
+    ]
+  },
+  "real_social_platforms": {
+    "shared_source_photos": 199,
+    "composition": "50 DOCCI authentic + 49-50 OpenFake-Reddit authentic + 100 MLLMGenSet 2026 synthetic (25 each: FLUX.2, Qwen Image 2.1, GPT Image 2, Nano Banana 2)",
+    "privacy_note": "All source images originate strictly from existing public research benchmarks; zero third-party user content or personal identifiers were collected.",
+    "platforms": [
+      {"id": "real_wechat_199", "n_images": 199, "codec": "JPEG 4:2:0 Q_DC=9", "median_reduction": "5.54x", "watermark": false},
+      {"id": "real_xhs_200", "n_images": 200, "codec": "JPEG 4:2:0 Q_DC=3 + ICC", "median_reduction": "2.69x", "watermark": "bottom-right corner badge"}
+    ]
+  },
+  "causal_and_zero_confound_cohorts": {
+    "prehistory_kill_tests": 12,
+    "matched_768_square_controls": 3
+  }
+}

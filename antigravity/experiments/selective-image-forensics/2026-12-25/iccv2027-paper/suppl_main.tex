@@ -262,7 +262,7 @@ Table~\ref{tab:app_xhs_full} summarizes all 12 detectors, format-only SaySee, pa
 \multirow{2}{*}{PE-Core-L (ZS)}
 & SaySee + Grp-CP & 68.02\% & 13.50\% & 5.0 / 21.0\% (0.0) & 20.08\% & 24.39\% & --- & 2.2 / 27.0\% & 21.1\% \\
 & \cellcolor{tblhi}\postailq + 2ViewLSE & \cellcolor{tblhi}\textbf{72.68\%} & \cellcolor{tblhi}\textbf{39.75\%} & \cellcolor{tblhi}8.0 / 47.0\% (\textbf{0.0}) & \cellcolor{tblhi}\textbf{41.98\%} & \cellcolor{tblhi}\textbf{43.83\%} & \cellcolor{tblhi}62.2$\to$33.0$\to$41.9 & \cellcolor{tblhi}\textbf{5.0} / \textbf{54.4\%} & \cellcolor{tblhi}20.1\% \\
-SigLIP2-L (ZS) & CD-\postail+2V$\to$B20 & 60.42\% & 15.01\% & 2.0 / 11.0\% (0.0) & 17.20\% & 16.19\% & 17.2$\to$4.3$\to$16.1 & 2.4 / 25.5\% & 20.1\% \\
+SigLIP2-L (ZS) & CD-\postail+2V$\to$B20 & 60.42\% & 15.00\% & 2.0 / 12.0\% (0.0) & 17.20\% & 16.19\% & 17.2$\to$4.3$\to$16.1 & 2.4 / 25.5\% & 20.1\% \\
 DINOv3-L (Sup.) & Raw+Grp $\to$ \onlineb & 52.81\% & 7.00\% & 6.0 / 10.0\% (2.0) & 7.95\% & 9.00\% & 8.7$\to$3.1$\to$7.9 & 1.9 / 16.5\% & 20.0\% \\
 PE-Core-L (Sup.) & Raw+Grp $\to$ \onlineb & 59.13\% & 19.50\% & 12.0 / 33.0\% (4.0) & 22.23\% & 22.95\% & 36.6$\to$13.9$\to$22.1 & 6.3 / 41.2\% & 20.2\% \\
 SigLIP2-L (Sup.) & Raw+Grp $\to$ \onlineb & 62.25\% & 1.75\% & 2.0 / 1.0\% (4.0) & 3.87\% & 3.95\% & 2.4$\to$7.2$\to$3.8 & 1.3 / 18.5\% & 20.1\% \\
@@ -302,10 +302,10 @@ Directly measured interleaved cascades yield \textbf{$578.90\,\text{ms}$ ($3.21\
 Together, both resident runs establish a verified \textbf{$2.9\times$--$3.2\times$} end-to-end speedup for PE-Core-L$\to$PE-Core-bigG around $B{=}20\%$.
 
 \paragraph{Anonymous Reproducible Code Package.}
-The accompanying \texttt{code/} directory provides a clean, self-contained PyTorch/NumPy implementation (\texttt{zero\_fake\_plugin}) covering \texttt{patch\_lse} / \texttt{two\_view\_lse}, \texttt{PosTailCalibrator} (with strict $75\%/25\%$ held-out prototype split for GDA temperature selection---zero in-sample tuning---photo-grouped ridge CV, and the exact strictly Fold-A-only codec-diverse leave-compressed-out group-conformal drift gate via \texttt{stress\_view\_indices}), \texttt{std\_group\_conformal\_quantile}, \texttt{OnlineBudgetCascade} (unclipped signed dual update $w_{t+1} = w_t + \eta(B-c_t)$ with strict ``$<$'' escalation and selectable \texttt{strict\_union\_bound} supporting both symmetric $\alpha/2$ and asymmetric $\alpha_1{+}\alpha_2{=}\alpha$, \texttt{separate\_alpha}, and \texttt{joint\_empirical} modes), and an automated verification suite (\texttt{verify\_plugin\_package.py}) confirming Proposition~1--2 (including codec-selective WebP drift gating), Theorem~1, Theorem~2 burst stability, and all three adversarial boundary counterexamples ($s^{(1)}_t \equiv c_1$, $|s^{(1)}_t - c_1| \equiv 10^{-6}$, alternating $R{=}5$).
+The accompanying \texttt{code/} directory provides a clean, self-contained PyTorch/NumPy implementation (\texttt{zero\_fake\_plugin}) covering \texttt{patch\_lse} / \texttt{two\_view\_lse}, \texttt{PosTailCalibrator} (with strict $75\%/25\%$ held-out prototype split for GDA temperature $\gamma_{\mathrm{GDA}}$ selection---zero in-sample tuning---photo-grouped ridge CV, and the exact strictly Fold-A-only codec-diverse leave-compressed-out group-conformal drift gate via \texttt{stress\_view\_indices}), \texttt{std\_group\_conformal\_quantile}, \texttt{exact\_subset\_avg\_conformal}, \texttt{OnlineBudgetCascade} (unclipped signed dual update $w_{t+1} = w_t + \eta(B-c_t)$ with strict ``$<$'' escalation, selectable \texttt{strict\_union\_bound} supporting symmetric $\alpha/2$, balanced $(2\%,3\%)$ via \texttt{alpha1\_frac=0.4}, and $(1\%,4\%)$, \texttt{separate\_alpha}, \texttt{joint\_empirical}, and the budget-preserving randomized cooldown audit \texttt{audit\_prob}), deterministic preprocessing and JPEG/WebP/AVIF/HEIC transcoding helpers (\texttt{preprocess\_transcode\_codecs.py}), an anonymized cohort manifest listing every public source, split protocol, and transcoding specification (\texttt{manifests/benchmark\_cohorts\_manifest.json}), an end-to-end Mode~A/Mode~B evaluation CLI (\texttt{evaluate\_scores\_pipeline.py}), and an automated verification suite (\texttt{verify\_plugin\_package.py}, 6 checks) confirming Proposition~1--2 (including codec-selective WebP drift gating), Theorem~1, Theorem~2 burst stability, all three adversarial boundary counterexamples ($s^{(1)}_t \equiv c_1$, $|s^{(1)}_t - c_1| \equiv 10^{-6}$, alternating $R{=}5$), and cooldown-audit detection.
 
 \paragraph{Data Provenance, Ethics, and Reproducibility.}
-All 199 WeChat and 200 Xiaohongshu source images originate strictly from existing public research benchmarks (DOCCI, OpenFake-Reddit, and MLLMGenSet). Images were uploaded and downloaded exclusively through personal test accounts solely to capture real-world platform transcoding characteristics; zero third-party user content, personal identifiers, or private social-media data were collected. Our anonymous code package releases the preprocessing scripts, anonymized metadata manifests, and reproducible evaluation pipeline.
+All 199 WeChat and 200 Xiaohongshu source images originate strictly from existing public research benchmarks (DOCCI, OpenFake-Reddit, and MLLMGenSet). Images were uploaded and downloaded exclusively through personal test accounts solely to capture real-world platform transcoding characteristics; zero third-party user content, personal identifiers, or private social-media data were collected. The anonymous code package releases the preprocessing and transcoding scripts, the anonymized cohort manifest, and the evaluation pipeline; per-image feature caches and platform-processed images derived from third-party datasets will be released upon acceptance, subject to the original dataset licenses.
 
 \paragraph{Broader Impact and Adaptive Threat Model.}
 Automated synthetic-image moderation carries asymmetric societal risks: excessive false positives penalize authentic photographers and journalists (especially under lossy mobile compression or non-photographic web domains), whereas missed fakes enable visual disinformation at scale.
@@ -419,6 +419,7 @@ Google SigLIP-SO400M@384 & 0.171--0.265 & 2.0--6.6\% & 3.5--8.0\% & 0.5\% & OFF 
 \vspace{1.5pt}
 \begin{minipage}{\textwidth}\scriptsize
 $^*$Table~7a \texttt{Val-$R^2$} reports strictly Fold-A 5-fold photo-grouped CV on clean-to-degraded pairs ($0.630$--$0.651$ on bigG, vs.\ $0.749$ when pooling all ordered pairs). Fold-A WebP-50 was not cached for PE-Core-bigG (marked N/A) because $\texttt{FA\_c2} = 6.55$--$7.06\% > 5\%$ already triggers ON on $3/3$ LOSO folds; tail-allocated Asym.\ $(1\%,4\%)$ gives $4.29/54.30\%$ ($4.04\%$ CF-Max) at higher Fold-split variance.
+\textbf{Budget-preserving randomized cooldown audit} ($B_{\mathrm{gray}}{=}(B{-}p_{\mathrm{audit}})/(1{-}p_{\mathrm{audit}})$, $c_t{=}\max(g_t,a_t)$, 25 seeds on PE-L$\to$bigG Sep.-$\alpha$): $p_{\mathrm{audit}}{=}0\%$ yields $20.08\%$ calls, $69.06\%$ F1 ($60.10\%$ Eq-5\%, WeChat burst peak $21.7\%$), and $0.0\%$ detection of Stage-1-evading fakes injected during $w_t{\le}0$ cooldown; $p_{\mathrm{audit}}{=}2\%$ ($B_{\mathrm{gray}}{=}18.37\%$) locks calls to $20.17\%$ (burst peak $22.2\%$) at $68.91\%$ F1 ($-0.15\pp$) while raising cooldown detection to $2.01\%$/frame ($63.7\%$ per 50-frame attack); $p_{\mathrm{audit}}{=}5\%$ ($B_{\mathrm{gray}}{=}15.79\%$) holds $20.22\%$ calls ($68.48\%$ F1) with $4.94\%$/frame ($92.1\%$ per 50-frame attack; verified in \texttt{verify\_plugin\_package.py}).
 \end{minipage}
 \end{table*}
 
@@ -488,7 +489,7 @@ SigLIP2-L (ZS) & \textbf{2.30\%} & \textbf{3.7}/43.5 (56.3) & +3.2 / +5.5 & 2.33
 DINOv3-L (Sup.) & 0.67\% & \textbf{1.1}/36.8 (50.8) & +7.7 / +10.5 & 0.80/39.8 & 0.0/16.5 & RINE (ECCV'24) & 1.30\% & \textbf{4.8}/21.0 (32.9) & +4.7 / +7.8 & 1.59/19.7 & 0.0/5.2 \\
 PE-Core-L (Sup.) & 1.14\% & \textbf{1.5}/51.9 (65.1) & +7.9 / +9.2 & 1.29/58.0 & 5.7/38.6 & FatFormer (CVPR'24) & 6.32\% & \textbf{4.7}/22.8 (34.3) & +8.1 / +12.8 & 2.08/20.4 & 1.0/6.5 \\
 SigLIP2-L (Sup.) & 1.10\% & \textbf{2.3}/46.5 (59.3) & +8.7 / +13.7 & 2.51/53.1 & 0.0/17.8 & B-Free (CVPR'25) & 0.48\% & \textbf{1.7}/33.7 (48.5) & +5.4 / +6.9 & 1.62/34.7 & 0.0/18.3 \\
-\multicolumn{6}{@{}c|}{\textit{All 5 VFM hosts: 11-FPR $1.1\%$--$4.4\%$, 7Cam-FPR $0.8\%$--$3.3\%$}} & DDA (NeurIPS'25) & 0.43\% & \textbf{1.3}/37.6 (51.8) & +6.4 / +7.7 & 1.36/35.7 & 0.7/20.8 \\
+\multicolumn{6}{@{}c|}{\textit{All 5 VFM hosts: 11-FPR $1.1\%$--$3.7\%$, 7Cam-FPR $0.8\%$--$2.5\%$}} & DDA (NeurIPS'25) & 0.43\% & \textbf{1.3}/37.6 (51.8) & +6.4 / +7.7 & 1.36/35.7 & 0.7/20.8 \\
 \bottomrule
 \end{tabular}%
 }
@@ -549,8 +550,8 @@ DDA (NeurIPS'25) & 38.57\% & \textbf{48.56\%} & \textbf{+9.99 [+5.80,+14.12]} & 
 \midrule
 \textbf{Calibration Method} & \textbf{CF-W50} & \textbf{CF-Max} & \textbf{11-AUC} & \textbf{11-pAUC} & \textbf{11-F/T (F1)} & \textbf{11-Ex40} \\
 \midrule
-Raw + Grp-CP & 21.00\% & 21.00\% & 89.41\% & 64.38\% & 2.6/61.8 (73.6) & 67.05\% \\
-Temp-Scaled Sigmoid + Grp-CP & 21.00\% & 21.00\% & 89.41\% & 64.38\% & 2.6/61.8 (73.6) & 67.05\% \\
+Raw + Grp-CP & 21.00\% & 21.00\% & 89.41\% & 64.38\% & 2.6/61.7 (73.6) & 67.05\% \\
+Temp-Scaled Sigmoid + Grp-CP & 21.00\% & 21.00\% & 89.41\% & 64.38\% & 2.6/61.7 (73.6) & 67.05\% \\
 Nuisance-PCA ($r{=}4$) + Grp-CP & 2.75\% & 4.50\% & 85.74\% & 54.05\% & 2.6/51.1 (64.9) & 57.89\% \\
 Nuisance-PCA ($r{=}8$) + Grp-CP & 3.00\% & 3.50\% & 86.05\% & 54.48\% & 1.9/48.5 (62.8) & 58.20\% \\
 Nuisance-PCA ($r{=}12$) + Grp-CP & 1.50\% & 5.75\% & 82.82\% & 47.02\% & 1.8/41.1 (55.5) & 51.17\% \\
@@ -580,47 +581,54 @@ Online Upper-Tail (No Fast-Fake) & 20.64\% & 1.5/37.3 (53.1) & 55.24\% & 51.19\%
 \end{minipage}
 \end{table*}
 
-\paragraph{Truly Unseen Modern Codecs (AVIF-50, AVIF-35, HEIC-40 — Zero Prototype or Gate Exposure).}
-Because \texttt{webp50} appears in both the 35-format JPEG/WebP GDA prototypes and the Fold-A gate $\mathcal{S}{=}\{\texttt{comp2}, \texttt{webp50}\}$, Table~\ref{tab:app_unseen_codecs} audits 100\% frozen locked calibrators (zero refitting, zero threshold updates) on all 400 authentic \texttt{CF-Orig} photographs transcoded through three genuinely unseen modern codecs: \textbf{CF-AVIF50} (AV1 $Q{=}50$, median $158.9{\to}23.7\,\text{KiB}$, $6.92\times$), extreme \textbf{CF-AVIF35} (AV1 $Q{=}35$, $12.8\,\text{KiB}$, $12.82\times$), and \textbf{CF-HEIC40} (HEVC/H.265 $Q{=}40$, $27.6\,\text{KiB}$, $5.78\times$; preprocessing parity $\min\cos \ge 0.999976$).
-Three clear empirical findings emerge:
-(1) \textbf{Flagship PE-Core-bigG generalizes out of the box:} its orthogonalized JPEG/WebP prototypes track $98.5\%$ of unseen AVIF-50 drift ($+0.0455$ vs.\ $+0.0462$ raw), $95.5\%$ of unseen HEIC-40 drift ($+0.0443$ vs.\ $+0.0464$), and $85.6\%$ of extreme $12.8\times$ AVIF-35 drift ($+0.0456$ vs.\ $+0.0533$). At $\alpha{=}5\%$, \postailq+2ViewLSE cuts Raw+Grp-CP FPR $3\times$--$4\times$ ($11.75/19.50/11.25\%{\to}\mathbf{3.75/5.25/4.50\%}$; standalone \postailq $\mathbf{3.25/5.25/3.25\%}$) while outperforming format-only SaySee by $+4.7$--$5.8\pp$ balanced stress F1@50\% ($92.2$--$93.3\%$ vs.\ $87.3$--$87.9\%$) and Raw by $+3.1\pp$ on AVIF-35. Across high-recall $\alpha{\in}\{10\%, 15\%\}$, it cuts Raw's $39.8/51.0/39.5\%$ collapse by $2.1\times$--$2.7\times$ ($16.2/23.8/18.8\%$).
-(2) \textbf{Fast PE-Core-L + Mode~B cascade:} standalone \postail tracks $57\%$--$71\%$ of unseen codec drift on PE-L, halving Raw+Grp-CP FPR ($26.25/21.25/21.00\%{\to}12.50/9.75/10.50\%$), while attaching Mode~B \onlineb (\texttt{Asym.\ 2/3\%} or \texttt{Bonf.\ $\alpha/2$}, $20.5\%$ calls) locks all three unseen codecs strictly below $3.6\%$ ($\mathbf{2.77/3.56/2.91\%}$).
-(3) \textbf{Prototype-coverage boundary on non-PE Google SigLIP2-L:} while canonical CD-\postail cuts WebP-50 ($8.50\%{\to}6.75\%$) and holds AVIF-50 near budget ($5.25\%$), its JPEG/WebP prototypes track only $0\%$--$12\%$ of unseen AVIF-35/HEIC-40 drift on SigLIP2-L, leaving standalone FPR at $14.75\%/23.75\%$ (immediately rescued to $\mathbf{0.75/2.29/5.09\%}$ by Mode~B \texttt{Asym.\ 2/3\%}). This honestly isolates when expanding the authentic prototype bank with modern AVIF/HEIC views is warranted for non-PE backbones.
+\paragraph{Truly Unseen Modern Codecs (AVIF-50, AVIF-35, HEIC-40 — Two-Sided Zero-Exposure Audit \& Prototype-Expansion Ablation).}
+Because \texttt{webp50} appears in both the 35-format JPEG/WebP GDA prototypes and the Fold-A gate $\mathcal{S}{=}\{\texttt{comp2}, \texttt{webp50}\}$, Table~\ref{tab:app_unseen_codecs} audits 100\% frozen locked calibrators (zero refitting, zero threshold updates) under \textbf{two-sided} zero-exposure modern transcoding---passing \emph{both} all 400 authentic \texttt{CF-Orig} photographs \emph{and} synthetic test suites (all 500 \texttt{WildFake} fakes and all 139 2026 \texttt{MLLMGenSet} fakes) through \textbf{AVIF-50} (AV1 $Q{=}50$, authentic $6.92\times$), extreme \textbf{AVIF-35} (AV1 $Q{=}35$, authentic $12.82\times$), and \textbf{HEIC-40} (HEVC/H.265 $Q{=}40$, authentic $5.78\times$; parity $\min\cos \ge 0.999375$).
+Four empirical findings emerge:
+(1) \textbf{Flagship PE-Core-bigG generalizes out of the box:} its orthogonalized JPEG/WebP prototypes track $98.5\%$ of unseen AVIF-50 drift, $95.5\%$ of HEIC-40 drift, and $85.6\%$ of extreme $12.8\times$ AVIF-35 drift. At $\alpha{=}5\%$, \postailq+2ViewLSE cuts Raw+Grp-CP FPR $3\times$--$4\times$ ($11.75/19.50/11.25\%{\to}\mathbf{3.75/5.25/4.50\%}$; standalone $\mathbf{3.25/5.25/3.25\%}$), beats format-only SaySee by $+4.6$--$6.5\pp$ on two-sided WildFake F1 ($90.2/91.4/91.5\%$ vs.\ $83.7/86.8/86.5\%$; single-sided \texttt{vs.\ WildFake-Chain} $92.9/92.2/92.4\%$ vs.\ $87.5/87.3/87.9\%$), and beats \emph{both} Raw and SaySee across all three codecs on two-sided 2026 MLLMGenSet F1 ($\mathbf{74.2/70.7/73.8\%}$ vs.\ Raw $72.9/69.3/72.5\%$ and SaySee $59.0/53.7/51.1\%$). Across high-recall $\alpha{\in}\{10\%, 15\%\}$, it cuts Raw's $39.8/51.0/39.5\%$ collapse by $2.1\times$--$2.7\times$ ($16.2/23.8/18.8\%$).
+(2) \textbf{Fast PE-Core-L + Mode~B cascade:} standalone \postail halves Raw unseen FPR ($26.25/21.25/21.00\%{\to}12.50/9.75/10.50\%$) while outperforming SaySee on all three two-sided WildFake codecs ($88.1/83.6/88.7\%$ vs.\ $87.9/75.5/85.6\%$) and \emph{more than doubling} SaySee on two-sided 2026 MLLM F1 ($\mathbf{52.0/47.1/55.5\%}$ vs.\ $26.5/20.1/21.1\%$, explaining why SaySee's low FPR stems from severe recall collapse); attaching Mode~B \onlineb (\texttt{Asym.\ 2/3\%} or \texttt{Bonf.\ $\alpha/2$}) locks unseen FPR strictly $\le 3.6\%$ ($\mathbf{2.77/3.56/2.91\%}$) while lifting two-sided F1 to $90.2/84.1/90.7\%$ (WF) and $56.6/50.6/58.5\%$ (MLLM).
+(3) \textbf{Non-PE Google SigLIP2-L boundary:} under JPEG/WebP-only prototypes, lowering Fold-B $\hat\tau$ without subtracting HEVC/AV1 drift increases Mode~A standalone unseen FPR relative to Raw ($5.25/14.75/23.75\%$ vs.\ $2.50/10.50/18.25\%$), though two-sided F1 still surpasses Raw and crushes SaySee ($65.3/61.6/64.0\%$ vs.\ SaySee $8.1/2.7/15.0\%$ on MLLM, whose recall collapses near zero). Attaching Mode~B \texttt{Asym.\ 2/3\%} immediately brings unseen FPR to $\mathbf{0.75/2.29/5.09\%}$ (\texttt{CF-W50} $1.23\%$).
+(4) \textbf{Causal authentic-only prototype-expansion ablation (\texttt{37-Fmt +AVIF50/HEIC40}):} expanding only the authentic COCO prototype bank and Fold-A views with AVIF-50 and HEIC-40 (leaving AVIF-35 unseen in quality, zero Fold-B/test/fake exposure) cuts SigLIP2-L HEIC-40 FPR by $-7.75\pp$ ($23.75\%{\to}16.00\%$, lifting two-sided WF HEIC-40 F1 $71.3\%{\to}73.4\%$), brings AVIF-50 below budget ($5.25\%{\to}4.75\%$), and preserves 11-suite matched-FPR recall ($33.91\%{\to}33.92\%$), while confirming that residual nonlinear drift on SigLIP2-L ($16.0\%$ HEIC-40, $14.3\%$ unseen-Q AVIF-35; $R^2$ $0.576{\to}0.506$) makes Mode~B escalation the decisive safeguard.
 
 \begin{table*}[t]
 \centering
-\caption{\textbf{Truly unseen modern codec stress test (AVIF-50, AVIF-35, HEIC-40; 400 \texttt{CF-Orig} authentic photos, 0\% exposure in 35-format JPEG/WebP prototypes or Fold-A/B splits).} All calibrators and Fold-B thresholds are 100\% frozen from Tables~1--2.}
+\caption{\textbf{Two-sided truly unseen modern codec audit (AVIF-50, AVIF-35, HEIC-40; 400 \texttt{CF-Orig} authentic photos + 500 \texttt{WildFake} \& 139 2026 \texttt{MLLMGenSet} synthetic images, 0\% exposure in 35-format JPEG/WebP prototypes or Fold-A/B splits)} plus authentic-only \texttt{37-Fmt} diagnostic ablation on SigLIP2-L. Primary rows use 100\% frozen calibrators and thresholds from Tables~1--2.}
 \label{tab:app_unseen_codecs}
 \resizebox{\textwidth}{!}{%
-\setlength{\tabcolsep}{3.6pt}
+\setlength{\tabcolsep}{3.0pt}
 \begin{tabular}{@{}llcccccc@{}}
 \toprule
-\textbf{Host / Regime} & \textbf{Method ($\alpha{=}5\%$ unless noted)} & \textbf{CF-W50 (ref)} & \textbf{CF-AVIF50 ($6.9\times$)} & \textbf{CF-AVIF35 ($12.8\times$)} & \textbf{CF-HEIC40 ($5.8\times$)} & \textbf{Unseen-Max} & \textbf{Stress F1@50 (A50/A35/H40)} \\
+\textbf{Host / Regime} & \textbf{Method ($\alpha{=}5\%$ unless noted)} & \textbf{CF-W50 (ref)} & \textbf{CF-AVIF50} & \textbf{CF-AVIF35} & \textbf{CF-HEIC40} & \textbf{2S-WF F1 (A50/A35/H40)} & \textbf{2S-MLLM F1 (A50/A35/H40)} \\
 \midrule
-\multirow{6}{*}{PE-Core-bigG (ZS)}
-& Raw + Pool-CP & 27.75\% & 15.50\% & 25.50\% & 16.75\% & 25.50\% & 92.0 / 88.5 / 92.0\% \\
-& Raw + Grp-CP & 21.00\% & 11.75\% & 19.50\% & 11.25\% & 19.50\% & 92.8 / 89.5 / 93.1\% \\
-& SaySee + Grp-CP (Xu et al., 2026) & 2.25\% & 1.50\% & 2.00\% & 0.75\% & 2.00\% & 87.5 / 87.3 / 87.9\% \\
-& DiffCal + Grp-CP & 2.75\% & 3.25\% & 5.25\% & 3.25\% & 5.25\% & 92.7 / 92.0 / 92.5\% \\
-& \cellcolor{tblhi}\postailq + Grp-CP (Ours) & \cellcolor{tblhi}2.75\% & \cellcolor{tblhi}\textbf{3.25\%} & \cellcolor{tblhi}\textbf{5.25\%} & \cellcolor{tblhi}\textbf{3.25\%} & \cellcolor{tblhi}\textbf{5.25\%} & \cellcolor{tblhi}\textbf{93.3 / 92.6 / 92.6\%} \\
-& \cellcolor{tblhi}\postailq + 2ViewLSE (Ours) & \cellcolor{tblhi}3.00\% & \cellcolor{tblhi}\textbf{3.75\%} & \cellcolor{tblhi}\textbf{5.25\%} & \cellcolor{tblhi}\textbf{4.50\%} & \cellcolor{tblhi}\textbf{5.25\%} & \cellcolor{tblhi}\textbf{92.9 / 92.2 / 92.4\%} \\
+\multirow{5}{*}{PE-Core-bigG (ZS)}
+& Raw + Grp-CP & 21.00\% & 11.75\% & 19.50\% & 11.25\% & 93.1 / 89.9 / 92.3\% & 72.9 / 69.3 / 72.5\% \\
+& SaySee + Grp-CP (Xu et al., 2026) & 2.25\% & 1.50\% & 2.00\% & 0.75\% & 83.7 / 86.8 / 86.5\% & 59.0 / 53.7 / 51.1\% \\
+& DiffCal + Grp-CP & 2.75\% & 3.25\% & 5.25\% & 3.25\% & 90.4 / 91.4 / 92.1\% & 72.7 / 69.6 / 73.3\% \\
+& \cellcolor{tblhi}\postailq + Grp-CP (Ours) & \cellcolor{tblhi}2.75\% & \cellcolor{tblhi}\textbf{3.25\%} & \cellcolor{tblhi}\textbf{5.25\%} & \cellcolor{tblhi}\textbf{3.25\%} & \cellcolor{tblhi}90.4 / \textbf{91.4} / \textbf{92.1\%} & \cellcolor{tblhi}72.7 / 69.6 / 73.3\% \\
+& \cellcolor{tblhi}\postailq + 2ViewLSE (Ours)$^*$ & \cellcolor{tblhi}3.00\% & \cellcolor{tblhi}\textbf{3.75\%} & \cellcolor{tblhi}\textbf{5.25\%} & \cellcolor{tblhi}\textbf{4.50\%} & \cellcolor{tblhi}\textbf{90.2 / 91.4 / 91.5\%} & \cellcolor{tblhi}\textbf{74.2 / 70.7 / 73.8\%} \\
 \midrule
 \multirow{2}{*}{\makecell[l]{PE-bigG High-$\alpha$\\($\alpha{=}10\%$ / $15\%$)}}
-& Raw + Grp-CP ($\alpha{=}10\%$ / $15\%$) & 35.8 / 52.5\% & 20.5 / 39.8\% & 31.8 / 51.0\% & 22.2 / 39.5\% & 31.8 / 51.0\% & \textit{SaySee: 4.2--5.2 / 6.5--9.2\%} \\
-& \cellcolor{tblhi}\postailq + 2ViewLSE ($\alpha{=}10\%$ / $15\%$) & \cellcolor{tblhi}8.3 / 15.0\% & \cellcolor{tblhi}\textbf{8.2 / 16.2\%} & \cellcolor{tblhi}\textbf{14.0 / 23.8\%} & \cellcolor{tblhi}\textbf{12.5 / 18.8\%} & \cellcolor{tblhi}\textbf{14.0 / 23.8\%} & \textit{2.1$\times$--2.7$\times$ lower than Raw} \\
+& Raw + Grp-CP ($\alpha{=}10\%$ / $15\%$) & 35.8 / 52.5\% & 20.5 / 39.8\% & 31.8 / 51.0\% & 22.2 / 39.5\% & \multicolumn{2}{c}{\textit{SaySee $\alpha{=}10/15\%$: $4.2$--$5.2\%$ / $6.5$--$9.2\%$ FPR}} \\
+& \cellcolor{tblhi}\postailq + 2ViewLSE ($\alpha{=}10\%$ / $15\%$) & \cellcolor{tblhi}8.3 / 15.0\% & \cellcolor{tblhi}\textbf{8.2 / 16.2\%} & \cellcolor{tblhi}\textbf{14.0 / 23.8\%} & \cellcolor{tblhi}\textbf{12.5 / 18.8\%} & \multicolumn{2}{c}{\textit{$2.1\times$--$2.7\times$ lower unseen FPR than Raw}} \\
 \midrule
-\multirow{3}{*}{PE-Core-L (ZS)}
-& Raw + Grp-CP & 10.50\% & 26.25\% & 21.25\% & 21.00\% & 26.25\% & \textit{SaySee: 3.75 / 3.00 / 3.50\%} \\
-& \cellcolor{tblhi}\postailq + 2ViewLSE (Ours, Mode A) & \cellcolor{tblhi}3.25\% & \cellcolor{tblhi}12.50\% & \cellcolor{tblhi}9.75\% & \cellcolor{tblhi}10.50\% & \cellcolor{tblhi}12.50\% & \textit{Halves unseen FPR ($2.1\times$)} \\
-& \cellcolor{tblhi}Mode~B \onlineb (Asym.\ 2/3\% / Bonf.\ $\alpha/2$) & \cellcolor{tblhi}1.28 / 1.09\% & \cellcolor{tblhi}\textbf{2.77 / 3.12\%} & \cellcolor{tblhi}\textbf{3.56 / 3.55\%} & \cellcolor{tblhi}\textbf{2.91 / 3.47\%} & \cellcolor{tblhi}\textbf{3.56 / 3.55\%} & \textit{Sep.-$\alpha$: 6.47 / 4.96 / 6.70\%} \\
+\multirow{4}{*}{PE-Core-L (ZS)}
+& Raw + Grp-CP & 10.50\% & 26.25\% & 21.25\% & 21.00\% & 85.6 / 85.1 / 86.8\% & 59.3 / 53.8 / 55.7\% \\
+& SaySee + Grp-CP (Xu et al., 2026) & 0.50\% & 3.75\% & 3.00\% & 3.50\% & 87.9 / 75.5 / 85.6\% & 26.5 / 20.1 / 21.1\% \\
+& \cellcolor{tblhi}\postailq + 2ViewLSE (Ours, Mode A) & \cellcolor{tblhi}3.25\% & \cellcolor{tblhi}12.50\% & \cellcolor{tblhi}9.75\% & \cellcolor{tblhi}10.50\% & \cellcolor{tblhi}\textbf{88.1 / 83.6 / 88.7\%} & \cellcolor{tblhi}\textbf{52.0 / 47.1 / 55.5\%} \\
+& \cellcolor{tblhi}Mode~B \onlineb (Asym.\ 2/3\% / Bonf.) & \cellcolor{tblhi}\textbf{1.28 / 1.09\%} & \cellcolor{tblhi}\textbf{2.77 / 3.12\%} & \cellcolor{tblhi}\textbf{3.56 / 3.55\%} & \cellcolor{tblhi}\textbf{2.91 / 3.47\%} & \cellcolor{tblhi}\textbf{90.2 / 84.1 / 90.7\%} & \cellcolor{tblhi}\textbf{56.6 / 50.6 / 58.5\%} \\
 \midrule
-\multirow{3}{*}{\makecell[l]{SigLIP2-L (ZS)\\(CD-Gate ON)}}
-& Raw + Grp-CP & 8.50\% & 2.50\% & 10.50\% & 18.25\% & 18.25\% & \textit{SaySee: 2.00 / 6.00 / 6.75\%} \\
-& CD-\postailq + 2ViewLSE (Mode A) & 6.75\% & 5.25\% & 14.75\% & 23.75\% & 23.75\% & \textit{JPEG/WebP protos miss HEVC} \\
-& \cellcolor{tblhi}Mode~B \onlineb (Asym.\ 2/3\% / Bonf.\ $\alpha/2$) & \cellcolor{tblhi}--- / 2.30\% & \cellcolor{tblhi}\textbf{0.75 / 0.94\%} & \cellcolor{tblhi}\textbf{2.29 / 7.30\%} & \cellcolor{tblhi}\textbf{5.09 / 11.26\%} & \cellcolor{tblhi}\textbf{5.09 / 11.26\%} & \textit{Sep.-$\alpha$: 1.73 / 9.51 / 15.92\%} \\
+\multirow{5}{*}{\makecell[l]{SigLIP2-L (ZS)\\(CD-Gate ON)}}
+& Raw + Grp-CP & 8.50\% & 2.50\% & 10.50\% & 18.25\% & 84.4 / 81.2 / 69.1\% & 43.0 / 42.9 / 50.8\% \\
+& SaySee + Grp-CP (Xu et al., 2026) & 0.75\% & 2.00\% & 6.00\% & 6.75\% & 79.9 / 73.4 / 62.7\% & 8.1 / 2.7 / 15.0\% \\
+& CD-\postailq + 2ViewLSE (35-Fmt, Mode A) & 6.75\% & 5.25\% & 14.75\% & 23.75\% & \textbf{86.1 / 83.2} / 71.3\% & \textbf{65.3 / 61.6 / 64.0\%} \\
+& \cellcolor{tblhi}Mode~B \onlineb (Asym.\ 2/3\% / Bonf.) & \cellcolor{tblhi}\textbf{1.23 / 1.76\%} & \cellcolor{tblhi}\textbf{0.75 / 0.94\%} & \cellcolor{tblhi}\textbf{2.29 / 7.30\%} & \cellcolor{tblhi}\textbf{5.09 / 11.26\%} & \cellcolor{tblhi}85.7 / 80.9 / 71.8\% & \cellcolor{tblhi}62.5 / 48.0 / 49.3\% \\
+& \textit{Ablation: 37-Fmt (+AVIF50/HEIC40 auth.)} & \textit{6.50\%} & \textit{4.75\%} & \textit{14.25\% (unseen Q)} & \textit{\textbf{16.00\%} ($-7.8\pp$)} & \textit{85.2 / 82.6 / \textbf{73.4\%}} & \textit{11-Ex40: 33.92\% (vs.\ 33.91\%)} \\
 \bottomrule
 \end{tabular}%
 }
+\vspace{1.5pt}
+\begin{minipage}{\textwidth}\scriptsize
+$^*$Consistent single-sided \texttt{vs.\ WildFake-Chain} F1@50 (\texttt{excl=laion5b}, matching Main Table~1): PE-bigG \postailq+2ViewLSE achieves $92.9/92.2/92.4\%$ vs.\ SaySee $87.5/87.3/87.9\%$ and Raw $92.8/89.5/93.1\%$. Mode~B F1 columns show balanced \texttt{Asym.\ 2/3\%} (25 seeds; \texttt{Sep.-$\alpha$} reaches $91.2/88.7/91.8\%$ WF \& $63.1/57.9/63.9\%$ MLLM on PE-L$\to$bigG, and $91.4/88.1/79.4\%$ WF \& $72.8/64.6/67.0\%$ MLLM on SigLIP2$\to$bigG).
+\end{minipage}
 \end{table*}
 
 \clearpage

@@ -75,10 +75,25 @@ class OnlineBudgetCascade:
     |s1_norm - c1| <= R.
     """
 
-    def __init__(self, target_budget: float = 0.20, eta: float = 0.25, alpha: float = 0.05):
+    def __init__(
+        self,
+        target_budget: float = 0.20,
+        eta: float = 0.25,
+        alpha: float = 0.05,
+        audit_prob: float = 0.0,
+        audit_seed: int | None = None,
+    ):
         self.B = float(target_budget)
         self.eta = float(eta)
         self.alpha = float(alpha)
+        self.audit_prob = float(audit_prob)
+        if not (0.0 <= self.audit_prob < self.B):
+            raise ValueError(f"audit_prob must satisfy 0 <= audit_prob < target_budget ({self.B}), got {self.audit_prob}")
+        # Budget-preserving gray-zone target: B_gray + (1 - B_gray) * audit_prob == B
+        self.B_gray: float = (self.B - self.audit_prob) / (1.0 - self.audit_prob) if self.audit_prob > 0.0 else self.B
+        self._audit_seed = audit_seed
+        self._rng = np.random.default_rng(audit_seed)
+        self.last_was_audit: bool = False
 
         self.m1: float = 0.0
         self.sd1: float = 1.0
@@ -109,8 +124,8 @@ class OnlineBudgetCascade:
           - ``"strict_union_bound"``: independent Stage-1/Stage-2 thresholds at
             ``(alpha1_frac * alpha, (1 - alpha1_frac) * alpha)`` guaranteeing routing-agnostic
             ``P(FP_t) <= alpha1 + alpha2 = alpha`` for ANY adaptive/adversarial ``w_t`` via union bound.
-            Supports symmetric Bonferroni (``alpha1_frac=0.5``) and asymmetric alpha-spending
-            (e.g., ``alpha1_frac=0.2`` -> ``(0.01, 0.04)`` allocating 80% of risk budget to Stage-2).
+            Supports symmetric Bonferroni (``alpha1_frac=0.5``), recommended balanced asymmetric
+            (``alpha1_frac=0.4`` -> ``(0.02, 0.03)``), and Stage-2-priority (``alpha1_frac=0.2`` -> ``(0.01, 0.04)``).
           - ``"separate_alpha"``: independent Stage-1/Stage-2 thresholds at alpha (routing-agnostic
             union bound <= 2*alpha; modular for heterogeneous black-box hosts).
           - ``"joint_empirical"``: shared paired Fold-B threshold tau_j at alpha (empirical heuristic;
@@ -127,7 +142,7 @@ class OnlineBudgetCascade:
         s2n = (s2_fb - self.m2) / self.sd2
 
         self.c1 = std_group_conformal_quantile(s1n, tags1, self.alpha)
-        self.w0 = float(np.quantile(np.abs(s1n - self.c1), self.B))
+        self.w0 = float(np.quantile(np.abs(s1n - self.c1), self.B_gray))
         self.w_t = self.w0
 
         if threshold_mode is None:
@@ -159,19 +174,30 @@ class OnlineBudgetCascade:
 
     def reset_stream(self) -> None:
         self.w_t = self.w0
+        self._rng = np.random.default_rng(self._audit_seed)
+        self.last_was_audit = False
 
     def unconditional_upper_bound(self, horizon: int) -> float:
-        """Exact deterministic Theorem 2 upper bound on realized call rate over ``horizon`` steps."""
-        w_min = min(self.w0, -self.eta * (1.0 - self.B))
-        return float(self.B + (self.w0 - w_min) / (self.eta * max(1, int(horizon))))
+        """Exact deterministic Theorem 2 upper bound on gray-zone call rate (and total rate when audit_prob=0)."""
+        w_min = min(self.w0, -self.eta * (1.0 - self.B_gray))
+        return float(self.B_gray + (self.w0 - w_min) / (self.eta * max(1, int(horizon))))
+
+    def expected_total_upper_bound(self, horizon: int) -> float:
+        """Exact expected total call-rate upper bound under budget-preserving randomized audit."""
+        g_ub = self.unconditional_upper_bound(horizon)
+        return float(g_ub * (1.0 - self.audit_prob) + self.audit_prob)
 
     def step(self, s1_raw: float, stage2_fn: Callable[[], float]) -> tuple[bool, bool, str]:
         """
-        Process one streaming image with the unclipped signed dual controller.
+        Process one streaming image with the unclipped signed dual controller (plus optional
+        budget-preserving randomized audit escalation when audit_prob > 0).
         Returns: (is_fake, called_stage2, route_label in {'fast_real', 'fast_fake', 'escalated'}).
         """
         s1n = (float(s1_raw) - self.m1) / self.sd1
-        call = abs(s1n - self.c1) < self.w_t
+        gray_call = abs(s1n - self.c1) < self.w_t
+        audit_call = (not gray_call) and (self.audit_prob > 0.0) and (float(self._rng.random()) < self.audit_prob)
+        call = gray_call or audit_call
+        self.last_was_audit = audit_call
         if call:
             s2n = (float(stage2_fn()) - self.m2) / self.sd2
             is_fake = bool(s2n > self.tau2_n)
@@ -179,5 +205,5 @@ class OnlineBudgetCascade:
         else:
             is_fake = bool(s1n > self.tau1_n)
             route = "fast_fake" if is_fake else "fast_real"
-        self.w_t = self.w_t + self.eta * (self.B - (1.0 if call else 0.0))
+        self.w_t = self.w_t + self.eta * (self.B_gray - (1.0 if gray_call else 0.0))
         return is_fake, call, route

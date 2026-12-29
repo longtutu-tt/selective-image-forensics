@@ -179,15 +179,15 @@ def test_thm2_online_budget_burst():
     assert abs(cr - 0.20) < 0.015, f"Expected tight convergence near 20%, got {cr*100:.2f}%"
     n_ff = sum(r == "fast_fake" for r in routes)
 
-    # Also verify strict routing-agnostic union-bound modes (symmetric alpha/2 AND asymmetric 0.01/0.04)
-    for f1 in (0.5, 0.2):
+    # Also verify strict routing-agnostic union-bound modes: symmetric (0.5), balanced Asym 2/3% (0.4), and 1/4% (0.2)
+    for f1 in (0.5, 0.4, 0.2):
         casc_u = OnlineBudgetCascade(target_budget=0.20, eta=0.25, alpha=0.05).calibrate_fold_b(
             s1_fb, s2_fb, tags, paired=True, strict_union_bound=True, alpha1_frac=f1
         )
         fps = [casc_u.step(rng.normal(0.0, 1.0), stage2_fn=lambda: rng.normal(0.0, 1.0))[0] for _ in range(1000)]
         fpr_u = float(np.mean(fps))
         assert fpr_u <= 0.06, f"Strict union-bound (f1={f1}) FPR exceeded bound: {fpr_u:.4f}"
-    print(f"[PASS] Thm. 2A OnlineB20 Burst: call_rate={cr*100:.2f}% (bound<={upper_bound*100:.2f}%), fast_fake={n_ff}/{len(routes)}, union_FPR(sym/asym)={fpr_u*100:.2f}%")
+    print(f"[PASS] Thm. 2A OnlineB20 Burst: call_rate={cr*100:.2f}% (bound<={upper_bound*100:.2f}%), fast_fake={n_ff}/{len(routes)}, union_FPR(sym/2-3/1-4)={fpr_u*100:.2f}%")
 
 
 def test_thm2_adversarial_counterexamples():
@@ -236,10 +236,45 @@ def test_thm2_adversarial_counterexamples():
         )
 
 
+def test_thm2_randomized_cooldown_audit():
+    """Verify budget-preserving randomized audit eliminates deterministic w_t <= 0 cooldown blind spots."""
+    rng = np.random.default_rng(2028)
+    s1_fb = rng.normal(0.0, 1.0, size=500)
+    s2_fb = rng.normal(0.0, 1.0, size=500)
+    tags = np.array(["coco"] * 250 + ["laion"] * 250)
+    T = 2000
+
+    # Baseline (audit_prob=0.0) has 0% detection when adversary injects Stage-1-evading fakes during w_t <= 0
+    results = {}
+    for pa in (0.0, 0.05):
+        casc = OnlineBudgetCascade(target_budget=0.20, eta=0.25, alpha=0.05, audit_prob=pa, audit_seed=2028).calibrate_fold_b(
+            s1_fb, s2_fb, tags, threshold_mode="strict_union_bound", alpha1_frac=0.4
+        )
+        tot_calls = cool_n = cool_hits = 0
+        for _ in range(T):
+            in_cool = casc.w_t <= 0.0
+            s1_raw = casc.m1 + (casc.c1 - 2.0 if in_cool else casc.c1) * casc.sd1
+            _, called, _ = casc.step(s1_raw, stage2_fn=lambda: casc.m2 + (casc.tau2_n + 2.0) * casc.sd2)
+            tot_calls += int(called)
+            if in_cool:
+                cool_n += 1
+                cool_hits += int(called)
+        results[pa] = (tot_calls / T, cool_hits / max(1, cool_n), casc.expected_total_upper_bound(T))
+
+    assert results[0.0][1] == 0.0, f"Expected deterministic cooldown blind spot at audit_prob=0, got {results[0.0][1]}"
+    assert results[0.05][1] >= 0.03, f"Expected positive cooldown audit detection at audit_prob=0.05, got {results[0.05][1]}"
+    assert results[0.05][0] <= 0.22, f"Randomized audit exceeded budget tolerance: {results[0.05][0]}"
+    print(
+        f"[PASS] Thm. 2C Cooldown Audit: p=0% cool_detect=0.0% -> p=5% cool_detect={results[0.05][1]*100:.2f}% "
+        f"(total_call={results[0.05][0]*100:.2f}%, E[ub]={results[0.05][2]*100:.2f}%)"
+    )
+
+
 if __name__ == "__main__":
     test_prop1_sparse_patch_lse()
     test_prop2_postail_invariance_and_clean_preservation()
     test_thm1_exact_group_conformal()
     test_thm2_online_budget_burst()
     test_thm2_adversarial_counterexamples()
-    print("ALL 5 PLUGIN & THEOREM VERIFICATION CHECKS (INCLUDING ADVERSARIAL COUNTEREXAMPLES) PASSED!")
+    test_thm2_randomized_cooldown_audit()
+    print("ALL 6 PLUGIN & THEOREM VERIFICATION CHECKS (INCLUDING ADVERSARIAL & COOLDOWN AUDIT) PASSED!")
