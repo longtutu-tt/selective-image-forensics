@@ -232,8 +232,8 @@ Against selective/cascade baselines~\cite{zheng2026reside,jitkrittum2023cascade}
 \end{table}
 
 \paragraph{Causal falsification of active re-compression probes.}
-Early WeChat probes looked promising: JPEG-50 re-compression ($-\Delta s_{\mathrm{J50}}$) hit $85.6\%$ AUROC on PE-L, yet header audits exposed a real-JPEG vs.\ fake-PNG shortcut.
-Our 12-cohort $2{\times}2$ kill-test ($768$px JPEG-Q75; Supp.~\S B) falsified active probing, inverting $-\Delta s_{\mathrm{J50}}$ to $17.55\%$ AUROC ($-9.72\pp$ pAUC, $[-15.06,-5.33]$) on native-JPEG OpenFake-Reddit ($-8.50\pp$ Core) and motivating passive authentic-only calibration.
+Early WeChat probes ($-\Delta s_{\mathrm{J50}}$) hit $85.6\%$ AUROC on PE-L, yet header audits exposed a real-JPEG vs.\ fake-PNG shortcut.
+Our 12-cohort $2{\times}2$ kill-test ($768$px JPEG-Q75; Supp.~\S B) inverted $-\Delta s_{\mathrm{J50}}$ to $17.55\%$ AUROC ($-9.72\pp$ pAUC, $[-15.06,-5.33]$) on native-JPEG OpenFake-Reddit ($-8.50\pp$ Core), motivating passive authentic-only calibration.
 
 \paragraph{Zero-confound $768^2$ pooling and crop scaling.}
 Table~\ref{tab:causal_patch} and Fig.~\ref{fig:causal_wechat}a enforce matched $768^2$ geometry and formats, confirming $+3.01$--$6.57\pp$ Exact-Conformal gains ($4/4$ AUROC CIs $>0$) from zero-compute 5c-\patchlse.
@@ -242,5 +242,5 @@ At $M{=}5$, parameter-free \texttt{5c-Top2} performs comparably (edging \patchls
 
 \paragraph{Limitations, physical scope, and watermark audit.}
 (1) \emph{Contractive-channel trade-off}: on \texttt{wildfake\_chain}, reals shift $+0.012$ upward while fakes contract $-0.009$ downward toward the neutral manifold (Remark~\ref{rem:scope}), so authentic-only \postail subtracts $+0.010$ more on compressed fakes and trades pAUC ($84.2\%$ vs.\ $95.6\%$) for $18\pp$ WebP-50 safety.
-(2) \emph{Domain shift \& cohort size}: Fold-B holds $0.0\%$ FPR on camera DOCCI across both platforms, while web splits need 40 target reals (Ex40 restores $4.88\%$ FPR). WeChat and XHS share 199 source photos to isolate paired transcoding ($59$--$60$ post-Ex40 test reals, $\pm 2.8\pp$ SE); larger cohorts are future work.
+(2) \emph{Domain shift \& cohort size}: Fold-B holds $0.0\%$ DOCCI FPR across both platforms, while web splits need 40 target reals (Ex40 restores $4.88\%$). WeChat and XHS share 199 source photos ($59$--$60$ post-Ex40 test reals, $\pm 2.8\pp$ SE); larger cohorts are future work.
 (3) \emph{Watermarks \& bounds}: XHS's badge shifts Crop~4 by $+0.13\sigma$ on bigG (\texttt{4c-NoBR} $55.1\%$, \texttt{XHS-NoWM} $54.4\%$ confirm transcoding dominates), while strict $\le\alpha$ bounds trade $4.7$--$4.9\pp$ frozen recall vs.\ Sep.-$\alpha$.

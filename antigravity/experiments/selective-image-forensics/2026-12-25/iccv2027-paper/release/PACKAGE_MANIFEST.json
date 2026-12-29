@@ -4,8 +4,8 @@
   "pdf_metadata_checked": true,
   "overleaf_zip": {
     "path": "iccv2027_overleaf_latex.zip",
-    "bytes": 2420316,
-    "sha256": "ba37ab5a72ed8e61c4521a18f0514454d07820e621f04a4a36d81eb1ef15e565",
+    "bytes": 2420214,
+    "sha256": "390c42b13eff196ea93eebeff6246a5804325ac54793ce1522c22e707aab19c4",
     "file_count": 17,
     "files": [
       {
@@ -60,13 +60,13 @@
       },
       {
         "path": "sec/4_experiments.tex",
-        "bytes": 26543,
-        "sha256": "633b3ca3408037cbfb400da195e71086dd9c9c8f031778e67da0d5a670f3484a"
+        "bytes": 26428,
+        "sha256": "f3611e234e75a8b1d60dfc0f6801fa8900bf36dc4ab1ddc9627c7caf6955e8e2"
       },
       {
         "path": "sec/5_conclusion.tex",
-        "bytes": 755,
-        "sha256": "57c2493a9a43bfa28d833f2459bf604436d7cb20b05e7ac5b227f749fa7663c6"
+        "bytes": 647,
+        "sha256": "c042b422c1cfa53c1d93904b04e421bdb82e52c178557ee036b3e9c8ac65e193"
       },
       {
         "path": "figures/fig1_pipeline.pdf",
@@ -98,7 +98,7 @@
   "code_zip": {
     "path": "iccv2027_code_anonymous.zip",
     "bytes": 22781,
-    "sha256": "1cd90290af316b540b09dc6e7719e5d11ba28c7fa59a7362ae9ee4ee78c6ee3f",
+    "sha256": "21c1588db6d4ac5c86ce82950bb87a119a0fdf4678a342d0216b078edd7dcd3a",
     "file_count": 10,
     "files": [
       {
