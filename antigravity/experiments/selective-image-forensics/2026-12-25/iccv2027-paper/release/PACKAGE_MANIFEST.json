@@ -4,8 +4,8 @@
   "pdf_metadata_checked": true,
   "overleaf_zip": {
     "path": "iccv2027_overleaf_latex.zip",
-    "bytes": 2420214,
-    "sha256": "390c42b13eff196ea93eebeff6246a5804325ac54793ce1522c22e707aab19c4",
+    "bytes": 2421017,
+    "sha256": "7b07f2543986719499dfc2dd31a3f116e8327392e68b3374d35ef3f3fb910a79",
     "file_count": 17,
     "files": [
       {
@@ -15,8 +15,8 @@
       },
       {
         "path": "suppl_main.tex",
-        "bytes": 84445,
-        "sha256": "85d2424948179f423bd50274e74a90d240727a1c223f77bb19b266b6bb71645d"
+        "bytes": 86546,
+        "sha256": "03556e64a2351f3e45e4262c4180778298f42581aa29048bf5035348466389b9"
       },
       {
         "path": "preamble.tex",
@@ -98,7 +98,7 @@
   "code_zip": {
     "path": "iccv2027_code_anonymous.zip",
     "bytes": 22781,
-    "sha256": "21c1588db6d4ac5c86ce82950bb87a119a0fdf4678a342d0216b078edd7dcd3a",
+    "sha256": "4d4c08afe03195c7ee8497b3be53c9884ba99259ae648b1894f82488ba475346",
     "file_count": 10,
     "files": [
       {

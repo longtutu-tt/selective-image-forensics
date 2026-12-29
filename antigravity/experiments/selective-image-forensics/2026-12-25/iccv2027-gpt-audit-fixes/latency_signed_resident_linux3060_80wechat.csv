@@ -1,0 +1,7 @@
+strategy,n,mean_ms,p50_ms,p95_ms,max_ms,spike_gt3x_p50_frac,realized_call_rate,speedup_vs_matched_bigg,speedup_vs_bigg2v
+PE-L_PosTail_2ViewLSE,80,103.91,103.87,104.96,105.74,0.0,0.0,6.7,6.7
+PE-L_PosTail_5cLSE,80,104.0,103.97,104.85,106.14,0.0,0.0,6.7,6.7
+bigG_PosTail_2ViewLSE,80,696.39,696.14,699.65,699.9,0.0,1.0,1.0,1.0
+bigG_PosTail_5cLSE,80,696.39,696.62,699.63,701.7,0.0,1.0,1.0,1.0
+Signed_OnlineB20_2ViewLSE,80,260.08,104.2,800.3,803.13,0.0,0.225,2.68,2.68
+Signed_OnlineB20_5cLSE,80,251.36,104.2,799.54,803.29,0.0,0.2125,2.77,2.77

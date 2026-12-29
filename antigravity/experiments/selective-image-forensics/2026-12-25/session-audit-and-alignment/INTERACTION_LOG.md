@@ -688,3 +688,16 @@
   4. **理论与跨家族边界措辞收紧**：摘要限定 SigLIP2 为 `(bounded in Mode B)`；§3.4 与 Supp. §A.4 / Table 7 脚注明确启用随机冷却审计 `p_audit > 0` 时总调用率上界为**期望上界**（并修正 §3.4 对 `Supp. §F` 的章节交叉引用）。
   5. **文档与跨表号同步**：更新上层 `2026-12-25/README.md`（`suppl.pdf` 12 页表 1–12、`verify_plugin_package.py` 6/6 PASS），并将补充材料对主文表格的引用统一为 `Main Table 1 / 3 / 4`。
 - **终验结果**：`tectonic` 复编后 `main.pdf` **严格 8.00 页正文（共 10 页，参考文献始于第 9 页，0 `??`）**，`suppl.pdf` **12 页（0 `??`）**，`package_iccv2027_overleaf.py` **0 文本/PDF 元数据泄露**并同步刷新 `release/` 与 `D:\research\iccv2027_submission_ready\`，`verify_plugin_package.py` **6/6 PASS**，`check_agent_scope.py --agent antigravity` 校验通过。
+
+
+---
+
+### Round 42（2026-12-29）：双引擎 Overleaf `pdflatex` 8.00 页修复 + 零换页 Linux 12 GB 单卡复测 + `RIGID` 基线闭环 `[C005]`
+
+- **环境调度与零干扰执行（严格遵守 `COMPUTE_ENVIRONMENT_POLICY.md`）**：
+  - 全部凭据仅内存使用、零落盘；所有远端临时文件均置于 `/tmp` 并在任务结束第一时间 `rm -rf` 清空；GPU 启动前/运行中/结束后强制核验 `nvidia-smi --query-compute-apps`（竞争进程 = `0`）。
+  - 巡检中发现一台 Linux 12 GB GPU 机被其他任务动态占用（`10,592 MiB / 100%`），立即按隔离红线绕行；另一台 Linux 12 GB GPU 机实测 `379 / 12,288 MiB`（`0%` 占用、`30°C`、0 竞争进程），用于独占完成实验 A 与实验 B。
+- **核心成果**：
+  1. **原生 Overleaf `pdflatex` 严格 8.00 页闭环（提交 `460c3e3`）**：实编抓出 `pdflatex` 结论第 9 页 2 行溢出风险，无损精简 3 行后，验证本地 `tectonic` 与远端原生 `pdflatex + bibtex` 均严格输出 **`main.pdf` 10 页（8.00 页正文，参考文献始于第 9 页，0 Overfull/Underfull 警告）** 与 **`suppl.pdf` 12 页（0 警告）**。
+  2. **实验 A — 零换页原生 Linux CUDA 双塔常驻测速（`latency_signed_resident_linux3060_*`）**：在空闲 12 GB Linux `RTX 3060` 复跑 80 帧微信交错匹配配置测速（`zero_competing_throughout=True`，`min_cos=0.999997`，峰显存 `4,702.4 MB`，**全部 6 策略 `>3× p50` 换页尖峰率 = `0.0%`**）：`PE-L` `103.91 ms`（`2ViewLSE`）vs `104.00 ms`（`5c-PatchLSE`，仅差 `0.09 ms`）、`PE-bigG` `696.39 ms`（`6.70×`）、无截断 `OnlineB20` `251.36 ms`（`2.77×` @ `21.25%` 调用，稳态 `20.1%` 为 `2.85×`，与可加模型偏差仅 `0.25%`），已写入 `suppl_main.tex` §E。
+  3. **实验 B — 忠实无训练基线 `RIGID`（He et al., 2024）闭环 CCFA `[C005]`（`rigid_baseline_audit_*`）**：在官方 `DINOv2-L/14` 与 `DINOv3-L/16`（$K=5, \lambda\in\{0.03, 0.05, 0.10\}$）实测：无压缩干净图 `CF-Orig` 上 `RIGID`（$\lambda=0.05$）达到 `80.0%` MLLM / `64.7%` WildFake AUROC（`DINOv3-L` `80.9%/71.2%`），证实实现与方向完全忠实；但在真实微信 199 与小红书 200 上跨全部 $\lambda$ 发生彻底符号反转与崩塌（`DINOv2-L` 微信 `31.30%` AUROC / `0.01%` Ex40，小红书 `29.63%` / `0.00%`；`DINOv3-L` `CF-WebP50` 误报 `25.5%`、`HEIC-40` `23.0%`），双侧未见 AVIF/HEIC 上 `2S-WF Ex40` 仅 `11.7/13.8/12.3%`。已写入 `suppl_main.tex` Table 11(e) 并将 `CCFA_REVIEW_REPORT_ICCV2027.md` `[C005]` 标为 `resolved`。

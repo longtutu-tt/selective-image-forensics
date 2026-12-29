@@ -1,0 +1,118 @@
+{
+  "hardware": "NVIDIA GeForce RTX 3060 Laptop GPU",
+  "os_cuda_isolation": "native_linux_cuda_zero_wddm_paging",
+  "pre_flight": {
+    "gpu_name": "NVIDIA GeForce RTX 3060 Laptop GPU",
+    "mem_used_mib": 379,
+    "mem_total_mib": 12288,
+    "mem_free_mib": 11909,
+    "gpu_util_pct": 0,
+    "temp_c": 30,
+    "competing_compute_procs": []
+  },
+  "mid_flight_checks": [
+    {
+      "pos": 20,
+      "competing": 0,
+      "temp_c": 55,
+      "mem_used_mib": 5440
+    },
+    {
+      "pos": 40,
+      "competing": 0,
+      "temp_c": 60,
+      "mem_used_mib": 5440
+    },
+    {
+      "pos": 60,
+      "competing": 0,
+      "temp_c": 64,
+      "mem_used_mib": 5440
+    },
+    {
+      "pos": 80,
+      "competing": 0,
+      "temp_c": 67,
+      "mem_used_mib": 5440
+    }
+  ],
+  "post_flight_competing_procs": 0,
+  "zero_competing_throughout": true,
+  "peak_vram_mb": 4702.4,
+  "min_cos_vs_cached": 0.9999972996715852,
+  "rows": [
+    {
+      "strategy": "PE-L_PosTail_2ViewLSE",
+      "n": 80,
+      "mean_ms": 103.91,
+      "p50_ms": 103.87,
+      "p95_ms": 104.96,
+      "max_ms": 105.74,
+      "spike_gt3x_p50_frac": 0.0,
+      "realized_call_rate": 0.0,
+      "speedup_vs_matched_bigg": 6.7,
+      "speedup_vs_bigg2v": 6.7
+    },
+    {
+      "strategy": "PE-L_PosTail_5cLSE",
+      "n": 80,
+      "mean_ms": 104.0,
+      "p50_ms": 103.97,
+      "p95_ms": 104.85,
+      "max_ms": 106.14,
+      "spike_gt3x_p50_frac": 0.0,
+      "realized_call_rate": 0.0,
+      "speedup_vs_matched_bigg": 6.7,
+      "speedup_vs_bigg2v": 6.7
+    },
+    {
+      "strategy": "bigG_PosTail_2ViewLSE",
+      "n": 80,
+      "mean_ms": 696.39,
+      "p50_ms": 696.14,
+      "p95_ms": 699.65,
+      "max_ms": 699.9,
+      "spike_gt3x_p50_frac": 0.0,
+      "realized_call_rate": 1.0,
+      "speedup_vs_matched_bigg": 1.0,
+      "speedup_vs_bigg2v": 1.0
+    },
+    {
+      "strategy": "bigG_PosTail_5cLSE",
+      "n": 80,
+      "mean_ms": 696.39,
+      "p50_ms": 696.62,
+      "p95_ms": 699.63,
+      "max_ms": 701.7,
+      "spike_gt3x_p50_frac": 0.0,
+      "realized_call_rate": 1.0,
+      "speedup_vs_matched_bigg": 1.0,
+      "speedup_vs_bigg2v": 1.0
+    },
+    {
+      "strategy": "Signed_OnlineB20_2ViewLSE",
+      "n": 80,
+      "mean_ms": 260.08,
+      "p50_ms": 104.2,
+      "p95_ms": 800.3,
+      "max_ms": 803.13,
+      "spike_gt3x_p50_frac": 0.0,
+      "realized_call_rate": 0.225,
+      "speedup_vs_matched_bigg": 2.68,
+      "speedup_vs_bigg2v": 2.68
+    },
+    {
+      "strategy": "Signed_OnlineB20_5cLSE",
+      "n": 80,
+      "mean_ms": 251.36,
+      "p50_ms": 104.2,
+      "p95_ms": 799.54,
+      "max_ms": 803.29,
+      "spike_gt3x_p50_frac": 0.0,
+      "realized_call_rate": 0.2125,
+      "speedup_vs_matched_bigg": 2.77,
+      "speedup_vs_bigg2v": 2.77
+    }
+  ],
+  "elapsed_s": 177.4
+}

@@ -192,13 +192,13 @@ Status / 状态: resolved
 ### C005: Training-Free Baselines (`AEROBLADE`, `RIGID`) and Closed-Source MLLMs Cited But Not Tabulated
 Type / 类型: clarification
 Severity / 严重程度: minor
-Location / 位置: Sec. 2 (p.2, lines 121–124), Sec. 4.1 (p.5)
-Evidence / 证据: `AEROBLADE` and `RIGID` are described as degrading under lossy social compression in Related Work, but empirical comparisons focus on `SaySee (2026)`, `DiffCal`, `Pool-CP`, and 6 published 2024–2025 supervised SOTAs.
-Countercheck / 反证复核: Checked Table 1, Table 2, and Supp. Tables 1–6; neither `AEROBLADE` nor `RIGID` is numerically tabulated, though `SaySee` is the closest 2026 zero-fake VFM competitor.
-Judgment / 判断: Minor scope gap; adding `RIGID` (or clarifying that `AEROBLADE` targets latent diffusion autoencoders rather than 2026 autoregressive/MLLM generators) would tighten completeness without altering the central verdict.
+Location / 位置: Sec. 2 (p.2, lines 121–124), Sec. 4.1 (p.5), `suppl.pdf` Table 11(e)
+Evidence / 证据: Resolved in Round 42 via faithful GPU reproduction of `RIGID` (He et al., 2024, `K=5`, `lambda in {0.03, 0.05, 0.10}`) on both official `DINOv2-L/14` and `DINOv3-L/16` across clean `CF-Orig`, Real WeChat 199, Real Xiaohongshu 200, `CF-WebP50`, and two-sided unseen `AVIF-50/AVIF-35/HEIC-40` (`iccv2027-gpt-audit-fixes/rigid_baseline_audit_*`).
+Countercheck / 反证复核: On uncompressed `CF-Orig`, faithful `RIGID` (`lambda=0.05`) achieves `80.0%` AUROC (`84.5%` at `lambda=0.03`) on MLLMGenSet and `64.7%` on WildFake (`DINOv3-L`: `80.9%/71.2%`), proving correct implementation and orientation. Under real social transcoding, however, `RIGID` suffers complete sign inversion across all `lambda`: `DINOv2-L` collapses to `31.30%` AUROC / `0.01%` Ex40 on WeChat and `29.63%` / `0.00%` on Xiaohongshu (`DINOv3-L`: `33.72%`/`0.01%` WeChat, `42.08%`/`0.55%` XHS, with clean-calibrated FPR spiking to `25.5%` WebP-50 and `23.0%` HEIC-40), and reaches only `11.7/13.8/12.3%` WF Ex40 on two-sided unseen AVIF/HEIC.
+Judgment / 判断: Fully resolved—empirical `RIGID` numbers directly substantiate Related Work's claim and reinforce the causal pivot to passive authentic-only calibration.
 Criterion / 维度: Evidence
-Resolution / 解决或改判条件: Clarify scope in one clause in Sec. 2 or add a `RIGID` row on WeChat 199 in supplementary if compute permits.
-Status / 状态: unresolved
+Resolution / 解决或改判条件: Completed in Round 42 (`suppl_main.tex` Table 11(e), `iccv2027-gpt-audit-fixes/rigid_baseline_audit_*`).
+Status / 状态: resolved
 
 ### C006: Missing Explicit Broader Impact / Adaptive Evasion Disclosure Paragraph
 Type / 类型: clarification

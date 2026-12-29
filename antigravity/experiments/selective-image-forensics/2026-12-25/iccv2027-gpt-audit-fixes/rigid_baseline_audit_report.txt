@@ -1,0 +1,12 @@
+================================================================================================================
+FAITHFUL TRAINING-FREE RIGID (He et al., 2024) BASELINE AUDIT — CLOSES CCFA [C005]
+Real Mobile WeChat 199 | Real Xiaohongshu 200 | 400 CF-Orig + WebP50/AVIF50/AVIF35/HEIC40 + 2-Sided WF & MLLM
+================================================================================================================
+  RIGID_DINOv2_L14 (lam=0.05) | Wx AUC=31.30% Ex40= 0.01% (F1=  0.0%) | XHS AUC=29.63% Ex40= 0.00% (F1=  0.0%) | Orig WF/MLLM AUC= 64.7/ 80.0% | CF-W50 FPR=  5.5%
+    -> Unseen 2-Sided (lam=0.05): CF FPR (W50/A50/A35/H40) = 5.5/6.5/6.0/6.5% | 2S-WF Ex40=11.7/13.8/12.3% | 2S-MLLM Ex40=35.1/34.0/35.1%
+  RIGID_DINOv2_L14 (lam=0.03) | Wx AUC=31.41% Ex40= 0.03% (F1=  0.1%) | XHS AUC=29.56% Ex40= 0.01% (F1=  0.0%) | Orig WF/MLLM AUC= 68.1/ 84.5% | CF-W50 FPR=  7.8%
+  RIGID_DINOv2_L14 (lam=0.10) | Wx AUC=29.43% Ex40= 0.22% (F1=  0.4%) | XHS AUC=28.63% Ex40= 0.15% (F1=  0.3%) | Orig WF/MLLM AUC= 59.4/ 73.8% | CF-W50 FPR=  4.8%
+  RIGID_DINOv3_L16 (lam=0.05) | Wx AUC=33.72% Ex40= 0.01% (F1=  0.0%) | XHS AUC=42.08% Ex40= 0.55% (F1=  1.0%) | Orig WF/MLLM AUC= 71.2/ 80.9% | CF-W50 FPR= 25.5%
+    -> Unseen 2-Sided (lam=0.05): CF FPR (W50/A50/A35/H40) = 25.5/18.0/11.8/23.0% | 2S-WF Ex40=7.6/7.4/5.5% | 2S-MLLM Ex40=10.3/13.8/9.0%
+  RIGID_DINOv3_L16 (lam=0.03) | Wx AUC=37.41% Ex40= 0.12% (F1=  0.2%) | XHS AUC=47.88% Ex40= 1.72% (F1=  3.2%) | Orig WF/MLLM AUC= 75.5/ 84.9% | CF-W50 FPR= 41.0%
+  RIGID_DINOv3_L16 (lam=0.10) | Wx AUC=27.27% Ex40= 0.05% (F1=  0.1%) | XHS AUC=34.56% Ex40= 0.24% (F1=  0.4%) | Orig WF/MLLM AUC= 66.1/ 74.0% | CF-W50 FPR=  9.0%
